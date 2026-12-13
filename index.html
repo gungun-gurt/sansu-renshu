@@ -21,6 +21,7 @@ h1{font-size:34px;margin:0 0 14px}
 a.app{display:flex;align-items:center;gap:16px;background:#fff;border:3px solid var(--line);border-radius:22px;padding:16px 20px;margin-bottom:16px;color:inherit;text-decoration:none;font-size:24px}
 a.app img{width:72px;height:72px;border-radius:16px}
 p{font-size:15px;font-weight:500;color:var(--mute);line-height:1.7}
+.card{background:#fff;border:3px solid var(--line);border-radius:22px;padding:12px 18px;margin-bottom:16px}.card h3{margin:0 0 8px;font-size:19px}
 .hi{font-size:22px;font-weight:900;margin-bottom:2px}
 details{background:#fff;border:3px solid var(--line);border-radius:22px;padding:12px 18px;margin-top:8px}
 summary{font-weight:900;font-size:18px;cursor:pointer;min-height:44px;display:flex;align-items:center}
@@ -31,6 +32,7 @@ h4{margin:12px 0 4px;font-size:17px}.pt{margin:4px 0 10px}
 <body><main>
 <h1>さんすう れんしゅう</h1>
 <div class="me" id="me"></div>
+<div id="gm"></div>
 <a class="app" href="shikaku/"><img src="shikaku/icon-180.png" alt="">□に入る数を見つけよう</a>
 <a class="app" href="bunpai/"><img src="bunpai/icon-180.png" alt="">かっこで計算をかんたんに</a>
 <a class="app" href="hissan/"><img src="hissan/icon-180.png" alt="">かけ算・わり算の筆算</a>
@@ -218,13 +220,13 @@ function bindWear(root,redraw){root.querySelectorAll('[data-wear]').forEach(b=>b
  if(W.includes(id))W=W.filter(k=>k!==id);else W=W.filter(k=>SLOT[k]!==SLOT[id]).concat(id);CUTE.setWear(W);redraw()})}
 /* クリア画面の上の部分。before は LOG に たす前の snap() */
 function reward(before,fallback){const a=snap();
- if(a.h<=before.h)return fallback||'';
+ if(a.h<=before.h)return (fallback||'')+GAME.clearBtn();
  let h=`<div class="hgain">${CUTE.heartSvg(120)}<b>+1</b></div><div class="hsum">${yobi()}ハート ぜんぶで <b>${a.h}</b> こ</div>`;
  const {c}=chains(),td=ymd(new Date());
  if(!before.today&&MILES.includes(c[td]))h+=`<div class="hbonus">${CUTE.crownSvg(54)}<div>${c[td]}日 れんぞく たっせい！<small>カレンダーに おうかんが ついたよ</small></div></div>`;
  a.own.filter(k=>!before.own.includes(k)).forEach(k=>{const it=ITEMS.find(x=>x.id===k);
   h+=`<div class="hbonus">${CUTE.mascot('cheer',80,[k])}<div>${yobi()}あたらしい きせかえ「${it.name}」を もらったよ！<small>はじめの画面の「うさぎの きせかえ」で きられるよ</small></div></div>`});
- return h}
+ return h+GAME.clearBtn()}
 function make(prefix,courses){
  const K=prefix+'-plan-v1';let P=null;
  try{P=JSON.parse(localStorage.getItem(K)||'null')}catch(e){}
@@ -262,10 +264,97 @@ function make(prefix,courses){
  }}
 return {make,getName,yobi,nameForm,bindName,snap,reward,streak,crowns,crownMark:()=>`<span class="crn">${CUTE.crownSvg(24)}</span>`};
 })();
+/* ---- ミニゲーム「にんじんキャッチ」（2026-12-13 追加）----
+   きょうの もんだいを どれか1つ クリアした日に、3つのアプリ あわせて 1日1回 あそべる。30びょう。
+   うさぎを ゆびで 左右に うごかして、おちてくる にんじん（+1）・きんの にんじん（+3）を あつめる。へるものは なし。 */
+const GAME=(()=>{
+const PKEY='carrot-play-v1',BKEY='carrot-best-v1';
+const ymd=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+const get=k=>{try{return localStorage.getItem(k)}catch(e){return null}};
+const set=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}};
+const best=()=>+(get(BKEY)||0);
+const played=()=>get(PKEY)===ymd(new Date());
+const unlocked=()=>DAILY.snap().today;
+const CSS=`.gmov{position:fixed;inset:0;z-index:9999;background:linear-gradient(#cdeeff,#fff6e3 70%,#d8f5c8 70%,#bfeaa8);touch-action:none;user-select:none;-webkit-user-select:none}
+.gmov canvas{position:absolute;inset:0;width:100%;height:100%}
+.gmend{position:absolute;inset:0;display:grid;place-items:center;background:rgba(255,246,227,.6)}
+.gmend>div{background:#fff;border:3px solid #efe2c8;border-radius:28px;padding:20px 28px;text-align:center;max-width:88vw;font-weight:900;color:#2b2433}
+.gmend h2{margin:4px 0;font-size:30px}.gmend .sc{font-size:56px;color:#ff7a1a;line-height:1.1}.gmend p{margin:6px 0 14px;font-size:18px}
+.gmend button,.gmbtn{min-height:56px;border:0;border-radius:20px;background:#ff8a3d;color:#fff;font:inherit;font-weight:900;font-size:22px;padding:8px 24px;box-shadow:0 5px 0 #d9661c}
+.gmcard{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.gmcard .gmt{flex:1;min-width:180px;font-weight:700;font-size:17px;color:var(--mute,#7a6f80)}.gmcard .gmt b{color:var(--ink,#2b2433);font-size:20px}
+.gmbtn:disabled{background:#d9d2c3;box-shadow:none}
+.gmline{margin:10px 0 4px}`;
+function css(){if(!document.getElementById('gamecss')){const st=document.createElement('style');st.id='gamecss';st.textContent=CSS;document.head.appendChild(st)}}
+function carrot(c,x,y,s,gold){c.save();c.translate(x,y);c.rotate(.25);
+ c.fillStyle=gold?'#ffd43b':'#ff8a3d';c.strokeStyle=gold?'#e0a400':'#e86a1c';c.lineWidth=s*.06;
+ c.beginPath();c.moveTo(-s*.28,-s*.3);c.quadraticCurveTo(0,-s*.42,s*.28,-s*.3);c.lineTo(0,s*.55);c.closePath();c.fill();c.stroke();
+ c.strokeStyle=gold?'#f0b400':'#e86a1c';c.lineWidth=s*.04;for(const t of [-.05,.12,.28]){c.beginPath();c.moveTo(-s*.2*(1-t),s*t);c.lineTo(-s*.05,s*t+s*.03);c.stroke()}
+ c.fillStyle='#51cf66';for(const a of [-.5,0,.5]){c.beginPath();c.ellipse(Math.sin(a)*s*.14,-s*.48,s*.08,s*.2,a,0,Math.PI*2);c.fill()}
+ if(gold){c.fillStyle='#fff';c.beginPath();c.arc(-s*.08,-s*.15,s*.05,0,7);c.fill()}
+ c.restore()}
+function img(svg){const i=new Image();i.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg.replace('<svg ','<svg xmlns="http://www.w3.org/2000/svg" '));return i}
+function open(){css();if(document.querySelector('.gmov'))return;
+ const ov=document.createElement('div');ov.className='gmov';ov.innerHTML='<canvas></canvas>';document.body.appendChild(ov);
+ const cv=ov.querySelector('canvas'),c=cv.getContext('2d');let W,H,R;
+ const fit=()=>{R=window.devicePixelRatio||1;W=innerWidth;H=innerHeight;cv.width=W*R;cv.height=H*R;c.setTransform(R,0,0,R,0,0)};fit();addEventListener('resize',fit);
+ const imN=img(CUTE.mascot('happy',200)),imC=img(CUTE.mascot('cheer',200));
+ const name=DAILY.getName();
+ let bx=W/2,tx=W/2,items=[],score=0,t0=0,last=0,spawn=0,joy=0,pops=[],state='count',raf=0;
+ const DUR=30000;
+ const move=e=>{const r=cv.getBoundingClientRect();tx=(e.touches?e.touches[0].clientX:e.clientX)-r.left};
+ cv.addEventListener('pointerdown',move);cv.addEventListener('pointermove',move);cv.addEventListener('touchmove',e=>{e.preventDefault();move(e)},{passive:false});
+ const start=performance.now();
+ function frame(now){raf=requestAnimationFrame(frame);const dt=Math.min(50,now-(last||now));last=now;
+  const S=Math.min(W,H),rs=Math.max(110,S*.22),gy=H*.7;
+  c.clearRect(0,0,W,H);
+  // くも
+  c.fillStyle='rgba(255,255,255,.9)';for(const [cx,cy,k] of [[.2,.12,1],[.75,.2,.8],[.5,.08,.6]]){const x=((cx*W+now*.01*k)%(W+200))-100;c.beginPath();c.ellipse(x,cy*H,60*k+30,24*k+10,0,0,7);c.ellipse(x+40*k,cy*H-14,40*k,22*k,0,0,7);c.fill()}
+  const el=state==='play'?now-t0:0,left=Math.max(0,DUR-el);
+  if(state==='count'){const n=3-Math.floor((now-start)/800);
+   if(n<=0){state='play';t0=now}
+   c.fillStyle='#2b2433';c.textAlign='center';c.font=`900 ${S*.08}px ZM,"Hiragino Maru Gothic ProN",sans-serif`;
+   c.fillText(name?name+'、にんじんを あつめよう！':'にんじんを あつめよう！',W/2,H*.3);
+   c.font=`900 ${S*.06}px ZM,"Hiragino Maru Gothic ProN",sans-serif`;c.fillText('ゆびで うさぎを うごかしてね',W/2,H*.3+S*.09);
+   if(n>0){c.font=`900 ${S*.22}px ZM,sans-serif`;c.fillStyle='#ff5c8a';c.fillText(n,W/2,H*.55)}}
+  if(state==='play'){
+   const speed=1+el/DUR*1.2;spawn-=dt;
+   if(spawn<=0){spawn=(700-el/DUR*350)*(0.7+Math.random()*.6);const g=Math.random()<.12;items.push({x:30+Math.random()*(W-60),y:-40,v:(H/3200)*speed*(0.85+Math.random()*.3),g,s:g?S*.11:S*.1,r:Math.random()*6})}
+   items.forEach(it=>{it.y+=it.v*dt;it.r+=dt*.002});
+   items=items.filter(it=>{const hit=Math.abs(it.x-bx)<rs*.45&&it.y>gy-rs*.5&&it.y<gy+rs*.2;
+    if(hit){score+=it.g?3:1;joy=400;pops.push({x:it.x,y:gy-rs*.6,t:700,txt:it.g?'+3':'+1',g:it.g});return false}return it.y<H+60});
+   if(left<=0){state='end';end()}}
+  bx+=(tx-bx)*Math.min(1,dt*.015);bx=Math.max(rs*.4,Math.min(W-rs*.4,bx));joy-=dt;
+  items.forEach(it=>carrot(c,it.x,it.y,it.s,it.g));
+  const im=joy>0?imC:imN;if(im.complete)c.drawImage(im,bx-rs/2,gy-rs*.62,rs,rs*130/140);
+  // かご
+  c.fillStyle='#c99a6a';c.beginPath();c.roundRect?c.roundRect(bx-rs*.32,gy+rs*.22,rs*.64,rs*.2,rs*.06):c.rect(bx-rs*.32,gy+rs*.22,rs*.64,rs*.2);c.fill();
+  pops=pops.filter(p=>{p.t-=dt;p.y-=dt*.06;c.globalAlpha=Math.max(0,p.t/700);c.fillStyle=p.g?'#e0a400':'#ff5c8a';c.textAlign='center';c.font=`900 ${S*.07}px ZM,sans-serif`;c.fillText(p.txt,p.x,p.y);c.globalAlpha=1;return p.t>0});
+  // スコアと のこり時間
+  c.textAlign='left';c.fillStyle='#2b2433';c.font=`900 ${S*.065}px ZM,sans-serif`;carrot(c,40,46,S*.08,false);c.fillText('× '+score,70,46+S*.025);
+  if(state!=='count'){c.fillStyle='rgba(255,255,255,.8)';c.fillRect(W*.45,30,W*.5,22);c.fillStyle=left<5000?'#ff5c8a':'#69db7c';c.fillRect(W*.45,30,W*.5*left/DUR,22);c.strokeStyle='#efe2c8';c.lineWidth=3;c.strokeRect(W*.45,30,W*.5,22)}
+ }
+ raf=requestAnimationFrame(frame);
+ function end(){const b=best(),nb=score>b;if(nb)set(BKEY,String(score));
+  const d=document.createElement('div');d.className='gmend';
+  d.innerHTML=`<div>${CUTE.mascot('cheer',120)}<h2>${name?DAILY.yobi(''):''}${name?'、':''}おつかれさま！</h2><div class="sc">にんじん ${score}こ</div><p>${nb?'あたらしい きろく！ すごい！':'いままでの いちばんは '+b+'こ'}<br>また あした あそぼうね</p><button>おわる</button></div>`;
+  ov.appendChild(d);d.querySelector('button').onclick=close}
+ function close(){cancelAnimationFrame(raf);removeEventListener('resize',fit);ov.remove();refresh()}
+}
+function cardHtml(){css();const u=unlocked(),p=played(),b=best();
+ const txt=p?`きょうは もう あそんだよ。また あした！`:u?`きょうの もんだいが できたから 1回 あそべるよ！`:`きょうの もんだいを クリアすると 1回 あそべるよ`;
+ return `<div class="gmcard"><button class="gmbtn" data-game${u&&!p?'':' disabled'}>にんじんキャッチ</button><div class="gmt">${txt}${b?`<br>いちばん：<b>${b}</b>こ`:''}</div></div>`}
+function card(){return `<div class="card gamecard"><h3>ミニゲーム</h3>${cardHtml()}</div>`}
+function clearBtn(){css();return unlocked()&&!played()?`<div class="gmline"><button class="gmbtn" data-game>ごほうびゲームで あそぶ</button></div>`:''}
+function refresh(){document.querySelectorAll('.gamecard').forEach(el=>el.innerHTML='<h3>ミニゲーム</h3>'+cardHtml());document.querySelectorAll('.gmline').forEach(el=>el.remove())}
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-game]');if(!b||b.disabled)return;
+ if(!unlocked()||played())return;set(PKEY,ymd(new Date()));open()});
+return {card,clearBtn,open,played,best};
+})();
 
 function draw(){const s=DAILY.snap(),st=DAILY.streak();
 document.getElementById('me').innerHTML=`<div>${CUTE.mascot('happy',110)}</div><div>${DAILY.getName()?`<div class="hi">${DAILY.yobi('、')}きょうも がんばろう！</div>`:''}<div class="hc">${CUTE.heartSvg(36)} ハート <b>${s.h}</b> こ</div><div class="st">${CUTE.crownSvg(24)} いま <b>${st}</b> 日 れんぞく</div></div>`;
-const nb=document.getElementById('nmbox');nb.innerHTML=DAILY.nameForm();DAILY.bindName(nb,draw)}
+document.getElementById('gm').innerHTML=GAME.card();const nb=document.getElementById('nmbox');nb.innerHTML=DAILY.nameForm();DAILY.bindName(nb,draw)}
 draw();
 addEventListener('pageshow',e=>{if(e.persisted)location.reload()});
 try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}

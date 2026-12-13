@@ -21,6 +21,11 @@ h1{font-size:34px;margin:0 0 14px}
 a.app{display:flex;align-items:center;gap:16px;background:#fff;border:3px solid var(--line);border-radius:22px;padding:16px 20px;margin-bottom:16px;color:inherit;text-decoration:none;font-size:24px}
 a.app img{width:72px;height:72px;border-radius:16px}
 p{font-size:15px;font-weight:500;color:var(--mute);line-height:1.7}
+.hi{font-size:22px;font-weight:900;margin-bottom:2px}
+details{background:#fff;border:3px solid var(--line);border-radius:22px;padding:12px 18px;margin-top:8px}
+summary{font-weight:900;font-size:18px;cursor:pointer;min-height:44px;display:flex;align-items:center}
+h4{margin:12px 0 4px;font-size:17px}.pt{margin:4px 0 10px}
+.nmrow{display:flex;gap:8px;flex-wrap:wrap}.nmrow input{font:inherit;font-size:20px;min-height:48px;border-radius:14px;border:2px solid var(--line);padding:4px 12px;background:var(--bg);color:var(--ink);flex:1;min-width:0;max-width:280px}.nmrow button{min-height:48px;border-radius:14px;border:0;background:var(--pink);color:#fff;font:inherit;font-weight:900;padding:6px 18px}
 </style>
 </head>
 <body><main>
@@ -29,7 +34,7 @@ p{font-size:15px;font-weight:500;color:var(--mute);line-height:1.7}
 <a class="app" href="shikaku/"><img src="shikaku/icon-180.png" alt="">□に入る数を見つけよう</a>
 <a class="app" href="bunpai/"><img src="bunpai/icon-180.png" alt="">かっこで計算をかんたんに</a>
 <a class="app" href="hissan/"><img src="hissan/icon-180.png" alt="">かけ算・わり算の筆算</a>
-<p>おうちの方へ：この ページを Safari で開き、共有ボタン →「ホーム画面に追加」で アイコンを1つだけ 置いてください。3つのアプリは この中から えらびます。ハートと れんぞく記録は 3つのアプリの合計になります（アプリごとに置いた 前のアイコンとは 記録が別になるので、前のアイコンは 消してOKです）。</p>
+<details id="par"><summary>おうちの方へ</summary><p class="pt">この ページを Safari で開き、共有ボタン →「ホーム画面に追加」で アイコンを1つだけ 置いてください。3つのアプリは この中から えらびます。ハートと れんぞく記録は 3つのアプリの合計になります（アプリごとに置いた 前のアイコンとは 記録が別になるので、前のアイコンは 消してOKです）。</p><div id="nmbox"></div></details>
 </main>
 <script>
 /* 共通のかわいい絵（3つのアプリで共用。うさぎは 2026-12-13 に ふんわり系に描きなおし）
@@ -155,6 +160,7 @@ const CSS=`.today{display:grid;grid-template-columns:auto minmax(0,1fr);gap:8px 
 .rw .wg button.on{border-color:var(--pink);background:light-dark(#ffe6ee,#4a2a3c)}
 .rw .wg button.on::after{content:'きてる';font-size:11px;color:#fff;background:var(--pink);border-radius:8px;padding:0 6px;margin-top:2px}
 .rw .wg button:disabled{color:var(--mute)}.rw .wg button:disabled svg{filter:grayscale(1);opacity:.35}
+.nmrow{display:flex;gap:8px;flex-wrap:wrap}.nmrow input{font:inherit;font-size:20px;min-height:48px;border-radius:14px;border:2px solid var(--line);padding:4px 12px;background:var(--bg);color:var(--ink);flex:1;min-width:0;max-width:280px}.nmrow button{min-height:48px;border-radius:14px;border:0;background:var(--pink);color:#fff;font:inherit;font-weight:900;padding:6px 18px}
 .rw .rwn{font-size:14px;color:var(--mute);margin:10px 0 0;line-height:1.6}
 button.day{position:relative}
 .tomenu{display:inline-flex;align-items:center;min-height:44px;padding:4px 14px;margin:0 0 6px;border-radius:14px;border:2px solid var(--line);background:var(--card);color:var(--ink);font-weight:700;font-size:16px;text-decoration:none}
@@ -167,6 +173,15 @@ button.day{position:relative}
 @media(max-width:620px){.rw .wg{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media(max-width:620px){.today{grid-template-columns:1fr}.scard .sg{grid-template-columns:repeat(5,minmax(0,1fr))}}`;
 
+/* ---- よびかける なまえ（このiPadの中だけに保存。公開のコードには入れない） ---- */
+const NKEY='sansu-name-v1';
+const esc=t=>String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function getName(){try{return (localStorage.getItem(NKEY)||'').trim()}catch(e){return ''}}
+const yobi=(after='、')=>{const n=getName();return n?esc(n)+after:''};
+function nameForm(){return `<h4>よびかける なまえ</h4><p class="pt">うさぎが よびかけるときの 名前です（れい：はなちゃん）。このiPadの中にだけ 保存されます。3つのアプリで 同じ名前を つかいます。</p>
+ <div class="nmrow"><input id="nmin" type="text" maxlength="12" autocomplete="off" value="${esc(getName())}" placeholder="れい：はなちゃん"><button id="nmsave">ほぞん</button></div>`}
+function bindName(root,redraw){const b=root.querySelector('#nmsave'),i=root.querySelector('#nmin');if(!b||!i)return;
+ b.onclick=()=>{try{localStorage.setItem(NKEY,i.value.trim().slice(0,12))}catch(e){}redraw()}}
 /* ---- ハート・れんぞく・きせかえ ---- */
 const LOGS=['bunpai-log-v1','shikaku-log-v1','hissan-log-v1'];
 const ITEMS=[{id:'flower',name:'花かんむり',need:10},{id:'glasses',name:'まるメガネ',need:20},{id:'beret',name:'ベレーぼう',need:30},{id:'scarf',name:'マフラー',need:40},{id:'wand',name:'ほしの ステッキ',need:50},{id:'witch',name:'まじょの ぼうし',need:60},{id:'wings',name:'てんしの はね',need:70},{id:'tiara',name:'ティアラ',need:80},{id:'crown',name:'おうかん',streak:7}];
@@ -193,7 +208,7 @@ function rewardCard(){const h=hearts(),{best}=chains(),s=streak(),own=owned(h,be
  const pct=nx?Math.round((h-base)/10*100):100;
  const nm=MILES.find(m=>m>s);
  const grid=ITEMS.map(it=>{const ok=own.includes(it.id);return `<button data-wear="${it.id}" class="${W.includes(it.id)?'on':''}"${ok?'':' disabled'}>${CUTE.mascot('happy',76,[it.id])}${ok?it.name:it.need?`ハート ${it.need}こ`:`れんぞく ${it.streak}日`}</button>`}).join('');
- return `<div class="card rw"><h3>うさぎの きせかえ</h3><div class="rwtop"><div>${CUTE.mascot('happy',120)}</div><div>
+ return `<div class="card rw"><h3>${yobi('の ')}うさぎの きせかえ</h3><div class="rwtop"><div>${CUTE.mascot('happy',120)}</div><div>
  <div class="hc">${CUTE.heartSvg(40)} ハート <b>${h}</b> こ</div>
  ${nx?`<div class="bar"><i style="width:${pct}%"></i></div><div class="nx">つぎの きせかえ まで あと <b>${nx.need-h}</b> こ</div>`:'<div class="nx">ハートの きせかえは ぜんぶ あつめたよ！</div>'}
  <div class="stk">${CUTE.crownSvg(26)} いま <b>${s}</b> 日 れんぞく${nm?`（${nm}日で おうかん）`:''}</div></div></div>
@@ -204,11 +219,11 @@ function bindWear(root,redraw){root.querySelectorAll('[data-wear]').forEach(b=>b
 /* クリア画面の上の部分。before は LOG に たす前の snap() */
 function reward(before,fallback){const a=snap();
  if(a.h<=before.h)return fallback||'';
- let h=`<div class="hgain">${CUTE.heartSvg(120)}<b>+1</b></div><div class="hsum">ハート ぜんぶで <b>${a.h}</b> こ</div>`;
+ let h=`<div class="hgain">${CUTE.heartSvg(120)}<b>+1</b></div><div class="hsum">${yobi()}ハート ぜんぶで <b>${a.h}</b> こ</div>`;
  const {c}=chains(),td=ymd(new Date());
  if(!before.today&&MILES.includes(c[td]))h+=`<div class="hbonus">${CUTE.crownSvg(54)}<div>${c[td]}日 れんぞく たっせい！<small>カレンダーに おうかんが ついたよ</small></div></div>`;
  a.own.filter(k=>!before.own.includes(k)).forEach(k=>{const it=ITEMS.find(x=>x.id===k);
-  h+=`<div class="hbonus">${CUTE.mascot('cheer',80,[k])}<div>あたらしい きせかえ「${it.name}」を もらったよ！<small>はじめの画面の「うさぎの きせかえ」で きられるよ</small></div></div>`});
+  h+=`<div class="hbonus">${CUTE.mascot('cheer',80,[k])}<div>${yobi()}あたらしい きせかえ「${it.name}」を もらったよ！<small>はじめの画面の「うさぎの きせかえ」で きられるよ</small></div></div>`});
  return h}
 function make(prefix,courses){
  const K=prefix+'-plan-v1';let P=null;
@@ -230,7 +245,7 @@ function make(prefix,courses){
    return `<a class="tomenu" href="../">‹ アプリを えらぶ</a><section class="today"><h1>${title}</h1>
    <div class="tb">${CUTE.mascot(doneToday?'cheer':'happy',140)}</div>
    <div><button class="gotoday${doneToday?' again':''}" data-s="${c.id}-n">${doneToday?'もう1回 やる':'きょうの もんだい'}<small>${c.name}・${c.n||5}問</small></button>
-   <div class="bub2">${doneToday?'きょうの ぶんは できたね！ またあしたね。':'ボタンを おして はじめよう！'}</div></div>
+   <div class="bub2">${yobi()}${doneToday?'きょうの ぶんは できたね！ またあしたね。':'ボタンを おして はじめよう！'}</div></div>
    <div class="prog">いまの れんしゅう：<b>${c.name}</b>${last?'':`<span class="pp">${'●'.repeat(p)}${'○'.repeat(3-p)}</span><span>●が 3つで つぎの れんしゅうへ</span>`}</div></section>`},
   stampCard(LOG){const n=days(LOG).length,start=Math.floor(Math.max(n-1,0)/20)*20;
    let h='';for(let i=0;i<20;i++){const k=start+i;h+=k<n?`<div class="on">${CUTE.stampSvg(k,60)}</div>`:`<div>${k+1}</div>`}
@@ -238,18 +253,20 @@ function make(prefix,courses){
   parents(extra){return `<details class="parents"><summary>おうちの方へ（せってい・ほかの問題）</summary>
    <p class="pt">ふだんは上の「きょうの もんだい」を 1日1回 おすだけです。毎回ちがう問題が出ます。ミス2回までで クリアすると ●が1つたまり、●3つで 次の れんしゅうに すすみます（ミスが多い日は ●はふえず、次の日も 同じれんしゅう）。できた日ごとに がんばりカードに スタンプが1こ おされます。</p>
    <h4>いまの れんしゅうを えらびなおす</h4><div class="plans">${courses.map((c,i)=>`<button class="${i===idx()?'on':''}" data-plan="${i}">${i+1}. ${c.name}</button>`).join('')}</div>
-   ${extra||''}</details>`},
+   ${nameForm()}${extra||''}</details>`},
   rewardCard,
-  bind(root,redraw){root.querySelectorAll('[data-plan]').forEach(b=>b.onclick=()=>{P.cur=+b.dataset.plan;P.pass=0;save();redraw()});bindWear(root,redraw)},
-  msg(r){if(r.moved)return `●が 3つ たまったよ！ つぎからは「${r.moved.name}」に すすむよ。`;
-   if(!r.passed)return 'ミスは あったけど、さいごまで できたね。あしたも 同じ れんしゅうを しよう。';
-   return idx()===courses.length-1?'クリア！ この ちょうしで つづけよう。':`クリア！ ●が ${P.pass}こ になったよ。`}
+  bind(root,redraw){root.querySelectorAll('[data-plan]').forEach(b=>b.onclick=()=>{P.cur=+b.dataset.plan;P.pass=0;save();redraw()});bindWear(root,redraw);bindName(root,redraw)},
+  msg(r){const y=yobi();if(r.moved)return `${y}●が 3つ たまったよ！ つぎからは「${r.moved.name}」に すすむよ。`;
+   if(!r.passed)return y+'ミスは あったけど、さいごまで できたね。あしたも 同じ れんしゅうを しよう。';
+   return idx()===courses.length-1?`${y}クリア！ この ちょうしで つづけよう。`:`${y}クリア！ ●が ${P.pass}こ になったよ。`}
  }}
-return {make,snap,reward,streak,crowns,crownMark:()=>`<span class="crn">${CUTE.crownSvg(24)}</span>`};
+return {make,getName,yobi,nameForm,bindName,snap,reward,streak,crowns,crownMark:()=>`<span class="crn">${CUTE.crownSvg(24)}</span>`};
 })();
 
-(function(){const s=DAILY.snap(),st=DAILY.streak();
-document.getElementById('me').innerHTML=`<div>${CUTE.mascot('happy',110)}</div><div><div class="hc">${CUTE.heartSvg(36)} ハート <b>${s.h}</b> こ</div><div class="st">${CUTE.crownSvg(24)} いま <b>${st}</b> 日 れんぞく</div></div>`})();
+function draw(){const s=DAILY.snap(),st=DAILY.streak();
+document.getElementById('me').innerHTML=`<div>${CUTE.mascot('happy',110)}</div><div>${DAILY.getName()?`<div class="hi">${DAILY.yobi('、')}きょうも がんばろう！</div>`:''}<div class="hc">${CUTE.heartSvg(36)} ハート <b>${s.h}</b> こ</div><div class="st">${CUTE.crownSvg(24)} いま <b>${st}</b> 日 れんぞく</div></div>`;
+const nb=document.getElementById('nmbox');nb.innerHTML=DAILY.nameForm();DAILY.bindName(nb,draw)}
+draw();
 addEventListener('pageshow',e=>{if(e.persisted)location.reload()});
 try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}
 try{if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{})}catch(e){}

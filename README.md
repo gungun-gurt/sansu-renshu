@@ -1,4 +1,4 @@
-# sansu-renshu（さんすう・かんじ れんしゅうアプリ）
+# sansu-renshu（さんすう・かんじ・えいご れんしゅうアプリ）
 
 ## アプリをひらく
 
@@ -6,6 +6,7 @@
 | --- | --- |
 | 🧮 **さんすう れんしゅう**（3つのアプリ） | https://gungun-gurt.github.io/sansu-renshu/ |
 | ✏️ **かんじ と けん** | https://gungun-gurt.github.io/sansu-renshu/kanji/ |
+| 🔤 **えいご ABC**（アルファベット・かんたんな えいご） | https://gungun-gurt.github.io/sansu-renshu/eigo/ |
 
 ### さんすう れんしゅう に入っているアプリ
 

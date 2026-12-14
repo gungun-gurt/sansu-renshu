@@ -330,20 +330,25 @@ function make(prefix,courses){
 return {make,getName,yobi,nameForm,bindName,snap,reward,streak,crowns,crownMark:()=>`<span class="crn">${CUTE.crownSvg(24)}</span>`};
 })();
 /* ---- ミニゲーム（2026-12-13 にんじんキャッチ、2026-12-14 えらべる3しゅるいに）----
-   きょうの もんだいを どれか1つ クリアした日に、3つのアプリ あわせて 1日1回、すきな ゲームを えらんで あそべる。どれも 30びょう。
+   きょうの もんだいを 1回 クリアするごとに 1回、すきな ゲームを えらんで あそべる（3つのアプリ あわせて。おなじ日に もう1回 やれば もう1回）。どれも 30びょう。
    ・にんじんキャッチ：ゆびで うさぎを 左右に。にんじん+1、きんの にんじん+3。
        にじにんじん＝5びょう にんじん どっさり／とけい＝のこり+5びょう／じしゃく＝5びょう にんじんが よってくる／はち＝さける（1びょう とまる・点は へらない）
    ・ひょっこりうさぎ：あなから でてくる うさぎを タップ。+1、リボンが きんいろの うさぎは +3。
    ・ふうせんジャンプ：うさぎが くもで はねる。ゆびで 左右に。のぼった たかさ（m）が とくてん。ふうせんに さわると 大ジャンプ。おちても くもに もどれる。
-   記録：carrot-play-v1（あそんだ日）、game-best-v1（ゲームごとの いちばん。前の carrot-best-v1 も よみこむ） */
+   記録：game-play-v2（きょう あそんだ 回数）、carrot-play-v1（前の しくみの あそんだ日）、game-best-v1（ゲームごとの いちばん。前の carrot-best-v1 も よみこむ） */
 const GAME=(()=>{
-const PKEY='carrot-play-v1',BKEY='game-best-v1';
+const PKEY='carrot-play-v1',UKEY='game-play-v2',BKEY='game-best-v1';
 const ymd=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
 const get=k=>{try{return localStorage.getItem(k)}catch(e){return null}};
 const set=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}};
 function bests(){let b={};try{b=JSON.parse(get(BKEY)||'{}')||{}}catch(e){}const old=+(get('carrot-best-v1')||0);if(old>(b.carrot||0))b.carrot=old;return b}
-const played=()=>get(PKEY)===ymd(new Date());
-const unlocked=()=>DAILY.snap().today;
+/* 2026-12-14：きょうの もんだいを クリアした 回数だけ あそべる（3つのアプリ あわせて）。おなじ日に もう1回 やれば もう1回 あそべる */
+function clears(){const td=ymd(new Date());let n=0;for(const k of ['bunpai-log-v1','shikaku-log-v1','hissan-log-v1']){try{const a=JSON.parse(get(k)||'[]');if(Array.isArray(a))n+=a.filter(x=>x&&x.d===td&&String(x.set).endsWith('-n')).length}catch(e){}}return n}
+function used(){const td=ymd(new Date());let u=null;try{u=JSON.parse(get(UKEY)||'null')}catch(e){}if(u&&u.d===td)return u.n|0;return get(PKEY)===td?1:0}
+const useOne=()=>set(UKEY,JSON.stringify({d:ymd(new Date()),n:used()+1}));
+const left=()=>Math.max(0,clears()-used());
+const played=()=>clears()>0&&left()===0;
+const unlocked=()=>left()>0;
 const FONT='ZM,"Hiragino Maru Gothic ProN",sans-serif';
 const CSS=`.gmov{position:fixed;inset:0;z-index:9999;background:linear-gradient(#cdeeff,#fff6e3 70%,#d8f5c8 70%,#bfeaa8);touch-action:none;user-select:none;-webkit-user-select:none;font-family:${FONT}}
 .gmov canvas{position:absolute;inset:0;width:100%;height:100%}
@@ -459,7 +464,7 @@ function pick(){css();if(document.querySelector('.gmov'))return;
  const ov=document.createElement('div');ov.className='gmov';const b=bests(),name=DAILY.getName();
  ov.innerHTML=`<div class="gmpick"><div>${CUTE.mascot('cheer',110)}</div><h2>${name?DAILY.yobi():''}どの ゲームで あそぶ？</h2>${Object.entries(GAMES).map(([id,G])=>`<button class="gc" data-g="${id}"><i></i><b>${G.name}</b><span>${G.desc}</span><em>${b[id]?'いちばん '+b[id]+G.unit:'まだ あそんでないよ'}</em></button>`).join('')}</div>`;
  document.body.appendChild(ov);
- ov.querySelectorAll('[data-g]').forEach(bt=>{bt.querySelector('i').replaceWith(iconCanvas(bt.dataset.g,110,90));bt.onclick=()=>{set(PKEY,ymd(new Date()));ov.remove();run(bt.dataset.g)}})}
+ ov.querySelectorAll('[data-g]').forEach(bt=>{bt.querySelector('i').replaceWith(iconCanvas(bt.dataset.g,110,90));bt.onclick=()=>{if(left()<=0){ov.remove();refresh();return}useOne();ov.remove();run(bt.dataset.g)}})}
 function run(id){css();const G=GAMES[id];
  const ov=document.createElement('div');ov.className='gmov';ov.innerHTML='<canvas></canvas>';if(id==='jump')ov.style.background='linear-gradient(#bfe6ff,#e8f6ff 60%,#fff6e3)';if(id==='pop')ov.style.background='linear-gradient(#cdeeff,#d8f5c8 20%,#bfeaa8)';document.body.appendChild(ov);
  const cv=ov.querySelector('canvas'),c=cv.getContext('2d');
@@ -488,19 +493,19 @@ function run(id){css();const G=GAMES[id];
  raf=requestAnimationFrame(frame);
  function end(){const b=bests(),old=b[id]||0,nb=g.score>old;if(nb){b[id]=g.score;set(BKEY,JSON.stringify(b))}
   const d=document.createElement('div');d.className='gmend';
-  d.innerHTML=`<div>${CUTE.mascot('cheer',120)}<h2>${name?DAILY.yobi():''}おつかれさま！</h2><div class="sc">${g.score} ${G.unit}</div><p>${nb?'あたらしい きろく！ すごい！':'いままでの いちばんは '+old+G.unit}<br>また あした あそぼうね</p><button>おわる</button></div>`;
+  d.innerHTML=`<div>${CUTE.mascot('cheer',120)}<h2>${name?DAILY.yobi():''}おつかれさま！</h2><div class="sc">${g.score} ${G.unit}</div><p>${nb?'あたらしい きろく！ すごい！':'いままでの いちばんは '+old+G.unit}<br>${left()>0?'まだ あと '+left()+'回 あそべるよ':'また もんだいを やったら あそぼうね'}</p><button>おわる</button></div>`;
   ov.appendChild(d);d.querySelector('button').onclick=close}
  function close(){cancelAnimationFrame(raf);removeEventListener('resize',fit);ov.remove();refresh()}
 }
-function cardHtml(){css();const u=unlocked(),p=played(),b=bests();
- const txt=p?`きょうは もう あそんだよ。また あした！`:u?`きょうの もんだいが できたから 1回 あそべるよ！`:`きょうの もんだいを クリアすると 1回 あそべるよ`;
+function cardHtml(){css();const n=left(),u=n>0,p=played(),b=bests();
+ const txt=u?`あと <b>${n}</b>回 あそべるよ！`:p?`もう1回 もんだいを やると、また 1回 あそべるよ`:`きょうの もんだいを クリアすると 1回 あそべるよ`;
  const bl=Object.entries(GAMES).map(([id,G])=>`${G.name} <b>${b[id]||0}${G.unit}</b>`).join('　');
  return `<div class="gmcard"><button class="gmbtn" data-game${u&&!p?'':' disabled'}>ゲームを えらぶ</button><div class="gmt">${txt}<br>いちばん：${bl}</div></div>`}
 function card(){return `<div class="card gamecard"><h3>ミニゲーム</h3>${cardHtml()}</div>`}
-function clearBtn(){css();return unlocked()&&!played()?`<div class="gmline"><button class="gmbtn" data-game>ごほうびゲームで あそぶ</button></div>`:''}
+function clearBtn(){css();return unlocked()?`<div class="gmline"><button class="gmbtn" data-game>ごほうびゲームで あそぶ</button></div>`:''}
 function refresh(){document.querySelectorAll('.gamecard').forEach(el=>el.innerHTML='<h3>ミニゲーム</h3>'+cardHtml());document.querySelectorAll('.gmline').forEach(el=>el.remove())}
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-game]');if(!b||b.disabled)return;
- if(!unlocked()||played())return;pick()});
+ if(!unlocked())return;pick()});
 return {card,clearBtn,pick,run,played,bests};
 })();
 

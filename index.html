@@ -112,8 +112,10 @@ const STAMPS=[
  c=>`${['#ff6b6b','#ffa94d','#ffd43b','#69db7c','#4dabf7'].map((k,i)=>`<path d="M${16+i*6} 66a${34-i*6} ${34-i*6} 0 0 1 ${68-i*12} 0" stroke="${k}" stroke-width="6" fill="none"/>`).join('')}<circle cx="22" cy="70" r="9" fill="#fff" stroke="${c}" stroke-width="2"/><circle cx="78" cy="70" r="9" fill="#fff" stroke="${c}" stroke-width="2"/>`
 ];
 const SCOL=['#ff6b9d','#ffb000','#b197fc','#ff922b','#fa5252','#4dabf7'];
-function stampSvg(i,size=60){i=((i%STAMPS.length)+STAMPS.length)%STAMPS.length;
- return `<svg viewBox="0 0 100 100" width="${size}" height="${size}" aria-hidden="true"><circle cx="50" cy="50" r="46" fill="#fff" stroke="${SCOL[i]}" stroke-width="4" stroke-dasharray="2 5" stroke-linecap="round"/>${STAMPS[i](SCOL[i])}</svg>`}
+/* 2026-12-14：やった日のスタンプは ぜんぶ ハートに（「ハートがもらえる」に そろえる）。色だけ 日ごとに かわる */
+const HCOL=['#ff6b9d','#f06595','#ff8fab','#e64980','#da77f2','#ff922b'];
+function stampSvg(i,size=60){i=((i%HCOL.length)+HCOL.length)%HCOL.length;
+ return `<svg viewBox="0 0 100 100" width="${size}" height="${size}" aria-hidden="true"><circle cx="50" cy="50" r="46" fill="#fff" stroke="${HCOL[i]}" stroke-width="4" stroke-dasharray="2 5" stroke-linecap="round"/>${STAMPS[0](HCOL[i])}</svg>`}
 const getWear=()=>WEAR.slice();
 function setWear(w){WEAR=w.filter(k=>ACC[k]);try{localStorage.setItem(WKEY,JSON.stringify(WEAR))}catch(e){}}
 function heartSvg(size=40){return `<svg viewBox="0 0 100 100" width="${size}" height="${size}" aria-hidden="true"><path d="M50 88C18 66 8 46 18 30c9-14 26-12 32 2c6-14 23-16 32-2c10 16 0 36-32 58z" fill="#ff6b9d"/><path d="M28 36q4-8 12-8" stroke="#fff" stroke-width="5" fill="none" stroke-linecap="round" opacity=".7"/></svg>`}

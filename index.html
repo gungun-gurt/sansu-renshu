@@ -716,9 +716,9 @@ function defaults(){return {
  ev:[{wd:2,name:'塾（国語）',juku:1,hana:1},{wd:4,name:'塾（算数）',juku:1,hana:1},{wd:6,name:'英語教室',hana:1},{wd:0,name:'フラダンス',hana:0}],
  hol:[{from:'2026-12-22',to:'2027-01-06',name:'塾の お休み（冬期講習の日だけ）',juku:1},
       {from:'2026-12-24',to:'2027-01-06',name:'学校の 冬休み',school:1}],
- extra:{},off:{},evOff:{},st:{},hana:0,big:0,migB:1,all:{},pin:'',rw:[],usedB:0,got:[],ot:[{id:'ofuro',name:'おふろそうじ',need:2,yen:100,cnt:0,wait:0,paid:0}],otLog:[]}}
+ extra:{},off:{},evOff:{},st:{},hana:0,big:0,migB:1,all:{},pin:'',rw:[{name:'バスボム 1こ',cost:5},{name:'ガチャガチャ 1回',cost:5}],rwSeed:1,usedB:0,got:[],ot:[{id:'ofuro',name:'おふろそうじ',need:2,yen:100,cnt:0,wait:0,paid:0}],otLog:[]}}
 let S;
-function load(){try{const v=JSON.parse(localStorage.getItem(K));if(v&&v.items){S=Object.assign(defaults(),v);if(!v.migB){S.hana+=3*(S.big||0);S.big=0;S.migB=1}S.ev.forEach(x=>{if(x.hana===undefined)x.hana=(x.juku||/英語/.test(x.name))?1:0});return}}catch(e){}S=defaults()}
+function load(){try{const v=JSON.parse(localStorage.getItem(K));if(v&&v.items){S=Object.assign(defaults(),v);if(!v.rwSeed){if(!(v.rw&&v.rw.length))S.rw=[{name:'バスボム 1こ',cost:5},{name:'ガチャガチャ 1回',cost:5}];S.rwSeed=1}if(!v.migB){S.hana+=3*(S.big||0);S.big=0;S.migB=1}S.ev.forEach(x=>{if(x.hana===undefined)x.hana=(x.juku||/英語/.test(x.name))?1:0});return}}catch(e){}S=defaults()}
 function save(){try{localStorage.setItem(K,JSON.stringify(S))}catch(e){}}
 load();
 
@@ -893,7 +893,7 @@ function drawSet(box){const d=setD,L=(()=>{const off=S.off[d]||[];S.off[d]=[];co
  <h4>⑤ はなまるの ごほうび</h4>
  <p>小さい はなまる 30こで おおきな はなまる 1こ。ぜんぶ できた日は 小さい はなまる +3。おおきな はなまるが たまると、お子さんが「こうかん！」を おせます（ママの ばんごうで OK）。</p>
  <ul class="chk">${(S.rw||[]).map((r,i)=>`<li>${esc(r.name)}（おおきな はなまる ${r.cost}こ） <button class="del" data-delr="${i}">けす</button></li>`).join('')||'<li>まだ ありません</li>'}</ul>
- <div class="row"><input id="ysRn" placeholder="ごほうび（れい：すきな おやつ）">おおきな はなまる <input type="number" id="ysRc" min="1" max="999" value="30" style="width:90px"> こ <button data-s="addr">ついか</button></div>
+ <div class="row"><input id="ysRn" placeholder="ごほうび（れい：すきな おやつ）">おおきな はなまる <input type="number" id="ysRc" min="1" max="999" value="5" style="width:90px"> こ <button data-s="addr">ついか</button></div>
  ${(S.got||[]).length?`<p>こうかんした きろく：${S.got.slice(0,10).map(g=>esc(g.d.slice(5).replace('-','/'))+' '+esc(g.name)).join('、')}</p>`:''}
  <p>あつめた はなまる ${S.hana}こ（おおきな はなまる ${bigAll()}こぶん）／こうかんに つかった おおきな はなまる ${S.usedB||0}こ／いま つかえる ${bigLeft()}こ</p>
  <h4>⑥ おてつだい</h4>

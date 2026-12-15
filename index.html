@@ -870,15 +870,19 @@ function drawSet(box){const d=setD,L=(()=>{const off=S.off[d]||[];S.off[d]=[];co
 
 /* ---- かんじ・えいごの きろくの ひっこし ---- */
 const MOVE=/^(kanji-|ken-|neko-|star-|pair-|bubble-|fish-|eigo-|inu-|dia-|epair-|hone-)/;
-function importCode(code){code=String(code||'').trim();const m=code.match(/^HIKKOSHI1:([A-Za-z0-9+/=]+)$/);if(!m)return 'コードが よめませんでした。ぜんぶ コピーして はりつけてください。';
- let o;try{o=JSON.parse(decodeURIComponent(escape(atob(m[1]))))}catch(e){return 'コードが こわれているようです。もう一度 コピーしてください。'}
+function importCode(code){const raw=String(code||''),cs=raw.replace(/\s+/g,'').split('HIKKOSHI1:').slice(1).map(x=>(x.match(/^[A-Za-z0-9+/=]+/)||[''])[0]).filter(Boolean).map(x=>'HIKKOSHI1:'+x);
+ if(!cs.length)return raw.trim()?'ひっこしコードでは ない 文字が はりつけられています（コピーが できていなかった ようです）。前の アイコンで コードの らんを ながおし →「すべてを選択」→「コピー」して、もう一度 はりつけてください。':'ここに ひっこしコードを はりつけてください。';
+ let n=0,bad=0;for(const c of cs){const r=importOne(c.slice(10));if(r<0)bad++;else n+=r}
+ if(bad&&!n)return 'コードが こわれているようです。もう一度 コピーしてください。';
+ return n?`うけとりました（${cs.length-bad}つの コード、${n}こ の きろく）。`:'うつす きろくが ありませんでした。'}
+function importOne(b64){let o;try{o=JSON.parse(decodeURIComponent(escape(atob(b64))))}catch(e){return -1}
  let n=0;for(const [k,v] of Object.entries(o)){if(!MOVE.test(k)||typeof v!=='string')continue;
   if(/-log-v1$/.test(k)){let a=[],b=[];try{a=JSON.parse(localStorage.getItem(k)||'[]')}catch(e){}try{b=JSON.parse(v)}catch(e){}
    if(!Array.isArray(a))a=[];if(!Array.isArray(b))b=[];const seen=new Set(a.map(x=>x&&x.t));b.forEach(x=>{if(x&&!seen.has(x.t))a.push(x)});a.sort((x,y)=>(x.t||0)-(y.t||0));localStorage.setItem(k,JSON.stringify(a))}
   else localStorage.setItem(k,v);n++}
  if(o['sansu-name-v1']&&!localStorage.getItem('sansu-name-v1'))localStorage.setItem('sansu-name-v1',o['sansu-name-v1']);
- return n?`うけとりました（${n}こ の きろく）。`:'うつす きろくが ありませんでした。'}
-function moveForm(box){box.innerHTML=`<p>前の「かんじ」「えいご」の アイコンで「おうちの方へ」→「ひっこしコード」を コピーして、ここに はりつけてください。</p>
+ return n}
+function moveForm(box){box.innerHTML=`<p>前の「かんじ」「えいご」の アイコンで「おうちの方へ」→「ひっこしコードを コピー」を おして、ここに はりつけて「うけとる」を おします。かんじと えいごは 1つずつでも、2つ つづけて はりつけても だいじょうぶです。</p>
  <textarea id="hkIn" rows="3" placeholder="HIKKOSHI1:..."></textarea><div class="nmrow"><button id="hkGo">うけとる</button></div><p class="ok" id="hkMsg"></p>`;
  box.querySelector('#hkGo').onclick=()=>{const r=importCode(box.querySelector('#hkIn').value);box.querySelector('#hkMsg').textContent=r;if(r.startsWith('うけとり'))setTimeout(()=>location.reload(),1500)}}
 

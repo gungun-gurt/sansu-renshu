@@ -1,5 +1,5 @@
 // 一度開いたら ネットなしでも動くように ファイルをとっておく
-const C='eigo-4ce06570';
+const C='eigo-ab6938f7';
 const FILES=['./','index.html','manifest.webmanifest','icon-180.png','icon-512.png'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(C).then(c=>c.addAll(FILES)));self.skipWaiting()});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k.startsWith('eigo-')&&k!==C).map(k=>caches.delete(k)))));self.clients.claim()});

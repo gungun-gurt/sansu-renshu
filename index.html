@@ -761,7 +761,7 @@ function hana(size=56,anim=false,seed=3){const r=rng(seed),j1=r()*6,j2=r()*6,j3=
   const lp=Math.exp(-Math.pow(Math.sin(k)/.09,2))*2.2;
   const rr=R0+amp*Math.pow(s,.55)+1.2*Math.sin(t*17+j3)-lp;
   const tw=lp*.9*Math.cos(k*2);
-  b+=(i?'L':'M')+f(50+rr*Math.cos(ph+tw*.03))+' '+f(50+rr*Math.sin(ph+tw*.03))}
+  b+=(i?'L':'M')+f(50-rr*Math.cos(ph+tw*.03))+' '+f(50+rr*Math.sin(ph+tw*.03))}
  const id='hm'+seed+'_'+Math.round(r()*1e6);
  return `<svg class="hana${anim?' draw':''}" viewBox="0 0 100 100" width="${size}" height="${size}"><defs><filter id="${id}" x="-5%" y="-5%" width="110%" height="110%"><feTurbulence type="fractalNoise" baseFrequency="1.6" numOctaves="2" seed="${seed}" result="n"/><feColorMatrix in="n" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 -1.5 1.45" result="m"/><feComposite in="SourceGraphic" in2="m" operator="in"/></filter></defs><g ${size>=90?`filter="url(#${id})"`:''} fill="none" stroke="#dc4a2a" stroke-width="${size>=90?2.2:size>=50?3.6:4.4}" stroke-linecap="round" stroke-linejoin="round"><path d="${a}" pathLength="1"/><path d="${b}" pathLength="1"/></g></svg>`}
 

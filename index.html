@@ -870,7 +870,8 @@ function drawSet(box){const d=setD,L=(()=>{const off=S.off[d]||[];S.off[d]=[];co
 
 /* ---- かんじ・えいごの きろくの ひっこし ---- */
 const MOVE=/^(kanji-|ken-|neko-|star-|pair-|bubble-|fish-|eigo-|inu-|dia-|epair-|hone-)/;
-function importCode(code){const cs=String(code||'').match(/HIKKOSHI1:[A-Za-z0-9+/=]+/g);if(!cs)return 'コードが よめませんでした。ぜんぶ コピーして はりつけてください。';
+function importCode(code){const raw=String(code||''),cs=raw.replace(/\s+/g,'').split('HIKKOSHI1:').slice(1).map(x=>(x.match(/^[A-Za-z0-9+/=]+/)||[''])[0]).filter(Boolean).map(x=>'HIKKOSHI1:'+x);
+ if(!cs.length)return raw.trim()?'ひっこしコードでは ない 文字が はりつけられています（コピーが できていなかった ようです）。前の アイコンで コードの らんを ながおし →「すべてを選択」→「コピー」して、もう一度 はりつけてください。':'ここに ひっこしコードを はりつけてください。';
  let n=0,bad=0;for(const c of cs){const r=importOne(c.slice(10));if(r<0)bad++;else n+=r}
  if(bad&&!n)return 'コードが こわれているようです。もう一度 コピーしてください。';
  return n?`うけとりました（${cs.length-bad}つの コード、${n}こ の きろく）。`:'うつす きろくが ありませんでした。'}

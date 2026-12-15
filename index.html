@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>さんすう れんしゅう</title>
+<title>きょうの やること</title>
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="さんすう">
@@ -27,16 +27,61 @@ details{background:#fff;border:3px solid var(--line);border-radius:22px;padding:
 summary{font-weight:900;font-size:18px;cursor:pointer;min-height:44px;display:flex;align-items:center}
 h4{margin:12px 0 4px;font-size:17px}.pt{margin:4px 0 10px}
 .nmrow{display:flex;gap:8px;flex-wrap:wrap}.nmrow input{font:inherit;font-size:20px;min-height:48px;border-radius:14px;border:2px solid var(--line);padding:4px 12px;background:var(--bg);color:var(--ink);flex:1;min-width:0;max-width:280px}.nmrow button{min-height:48px;border-radius:14px;border:0;background:var(--pink);color:#fff;font:inherit;font-weight:900;padding:6px 18px}
+.yr-head{display:grid;grid-template-columns:auto minmax(0,1fr);gap:12px;align-items:center;background:#fff;border:3px solid var(--line);border-radius:26px;padding:12px 16px;margin-bottom:12px}
+.yr-head h1{margin:0;font-size:32px;line-height:1.2}.yr-date{font-size:19px;color:var(--mute)}
+.yr-tag{display:inline-block;margin-left:8px;background:#e7f5ff;color:#1c7ed6;border-radius:99px;padding:0 10px;font-size:15px}
+.yr-ev{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0}.yr-ev span{background:#fff0f5;border:2px solid #ffc9da;color:#c2255c;border-radius:99px;padding:0 12px;font-size:16px}
+.yr-bub{font-size:18px;margin-top:4px}
+.yr-cnt{display:flex;flex-wrap:wrap;align-items:center;gap:6px 16px;margin:0 4px 10px;font-size:17px}.yr-cnt span{display:flex;align-items:center;gap:4px}.yr-cnt b{font-size:26px;color:#e03131}.yr-cnt .yr-n{margin-left:auto;font-size:22px}
+.yr-list{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+.yr-q{display:grid;grid-template-columns:60px minmax(0,1fr) auto;gap:12px;align-items:center;background:#fff;border:3px solid var(--line);border-radius:22px;padding:10px 12px;min-height:76px}
+.yr-q .ic{width:60px;height:60px;display:grid;place-items:center;background:#fff8ec;border-radius:16px;overflow:hidden}.yr-q.isapp .ic{background:#fff0f5}
+.yr-q .tx b{font-size:21px;line-height:1.3;display:block}.yr-q .tx small{display:block;font-size:15px;color:var(--mute);font-weight:700;line-height:1.45}.yr-q .tx small.w{color:#e8590c}
+.yr-q.wait{border-color:#ffd43b;background:#fffbea}.yr-q.ok{border-color:#ffc9c9;background:#fff5f5}.yr-q.ok .tx b{color:var(--mute)}
+.yr-go{display:inline-flex;align-items:center;justify-content:center;min-height:56px;min-width:110px;border:0;border-radius:18px;background:var(--pink);color:#fff;font:inherit;font-size:21px;font-weight:900;padding:0 14px;box-shadow:0 4px 0 #d6336c;text-decoration:none;cursor:pointer}
+.yr-go.yrapp{background:#4dabf7;box-shadow:0 4px 0 #1c7ed6}.yr-go:active{transform:translateY(3px);box-shadow:none}
+.yr-acts{display:flex;flex-direction:column;align-items:flex-end;gap:2px}
+.yr-mama{min-height:52px;border:0;border-radius:16px;background:#ffd43b;color:#5c3d00;font:inherit;font-size:19px;font-weight:900;padding:0 16px;box-shadow:0 4px 0 #e0a400;cursor:pointer}.yr-mama.big{width:100%;margin-top:12px;min-height:60px;font-size:21px}
+.yr-undo{background:none;border:0;color:var(--mute);font:inherit;font-size:14px;text-decoration:underline;min-height:36px;cursor:pointer}
+.yr-none{background:#fff;border:3px dashed var(--line);border-radius:22px;padding:18px;text-align:center}
+.yr-done{display:flex;align-items:center;gap:12px;justify-content:center;background:#fff;border:3px solid #ffc9c9;border-radius:22px;padding:10px;margin-top:12px;font-size:22px;color:#e03131}
+.hana path{fill:none;stroke:#e8364f;stroke-width:4.2;stroke-linecap:round;stroke-linejoin:round}
+.hana.draw path{stroke-dasharray:1;stroke-dashoffset:1;animation:hdraw .75s ease-in-out forwards}.hana.draw path+path{animation-duration:1s;animation-delay:.7s}
+@keyframes hdraw{to{stroke-dashoffset:0}}
+.yr-pop{position:fixed;inset:0;display:grid;place-items:center;background:rgba(255,246,227,.82);z-index:50;text-align:center;font-size:30px;font-weight:900;color:#e8364f}.yr-pop p{margin:4px 0 0;font-size:34px;font-weight:900;color:#e8364f;line-height:1.4}
+.yr-pin{position:fixed;inset:0;background:rgba(43,36,51,.45);display:grid;place-items:center;z-index:60}
+.yr-pin .box{background:#fff;border-radius:26px;padding:18px 22px;width:min(340px,92vw);text-align:center}.yr-pin h3{margin:0 0 10px;font-size:20px}
+.yr-pin .dots{display:flex;justify-content:center;gap:14px;margin-bottom:12px}.yr-pin .dots i{width:18px;height:18px;border-radius:50%;border:3px solid #ffa8c5}.yr-pin .dots i.on{background:#ff5c8a;border-color:#ff5c8a}
+.yr-pin .keys{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.yr-pin .keys button{min-height:58px;border:0;border-radius:16px;background:#fff0f5;font:inherit;font-size:24px;font-weight:900;color:var(--ink);cursor:pointer}
+.yr-set h4{margin:16px 0 4px}.yr-set .row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:6px 0}
+.yr-set input:not([type=checkbox]),.yr-set select,#hkIn{font:inherit;font-size:17px;min-height:44px;border-radius:12px;border:2px solid var(--line);padding:4px 10px;background:var(--bg);color:var(--ink);min-width:0}
+.yr-set .row input:not([type=checkbox]):not([type=date]){flex:1;min-width:180px}#hkIn{width:100%;box-sizing:border-box;font-size:13px}
+.yr-set button,#yrOpen,#hkGo{min-height:44px;border:0;border-radius:12px;background:var(--pink);color:#fff;font:inherit;font-weight:900;padding:4px 14px;cursor:pointer}
+.yr-set .del{background:#fff;color:#e03131;border:2px solid #ffc9c9}
+.yr-set ul{list-style:none;padding:0;margin:4px 0}.yr-set .chk li{min-height:40px;display:flex;align-items:center;gap:8px;font-size:17px}.yr-set .chk input{width:22px;height:22px}
+.yr-set .items li{display:flex;flex-wrap:wrap;gap:6px;align-items:center;border-bottom:2px dashed var(--line);padding:8px 0}.yr-set .items li>input{flex:1;min-width:160px}
+.yr-set .wd{display:flex;gap:3px}.yr-set .wd button{min-height:40px;width:40px;padding:0;background:#f1f3f5;color:var(--mute)}.yr-set .wd button.on{background:#ff8fab;color:#fff}
+.yr-set .sch{font-size:15px;display:flex;align-items:center;gap:4px}.yr-set .note{font-size:14px;color:var(--mute)}.ok{color:#2b8a3e}
+.sec{font-size:22px;margin:22px 4px 10px}
+@media(prefers-reduced-motion:reduce){.hana.draw path{animation:none;stroke-dashoffset:0}}
 </style>
 </head>
 <body><main>
-<h1>さんすう れんしゅう</h1>
+<div id="yr"></div>
+<h2 class="sec" id="apps">べんきょう アプリ</h2>
 <div class="me" id="me"></div>
 <div id="gm"></div>
 <a class="app" href="shikaku/"><img src="shikaku/icon-180.png" alt="">□に入る数を見つけよう</a>
 <a class="app" href="bunpai/"><img src="bunpai/icon-180.png" alt="">かっこで計算をかんたんに</a>
 <a class="app" href="hissan/"><img src="hissan/icon-180.png" alt="">かけ算・わり算の筆算</a>
-<details id="par"><summary>おうちの方へ</summary><p class="pt"><b>3つのアプリとも 自動モードです。</b>「きょうの もんだい」を やるだけで、問題は 毎回かわり、れんしゅうも 自動で すすみます。おうちの方の 設定は いりません。</p><p class="pt">この ページを Safari で開き、共有ボタン →「ホーム画面に追加」で アイコンを1つだけ 置いてください。3つのアプリは この中から えらびます。ハートと れんぞく記録は 3つのアプリの合計になります（アプリごとに置いた 前のアイコンとは 記録が別になるので、前のアイコンは 消してOKです）。</p><div id="nmbox"></div></details>
+<a class="app" href="kanji/?top=1"><img src="kanji/icon-180.png" alt="">かんじ と けん</a>
+<a class="app" href="eigo/?top=1"><img src="eigo/icon-180.png" alt="">えいご ABC</a>
+<details id="par"><summary>おうちの方へ</summary>
+<h4>やることの せってい（ママの ばんごう）</h4><p class="pt">曜日ごとの やること、その日だけ「なし」にする、お休みの期間、よていを 変えられます。ひらくときに ママの ばんごう（4けた）を 入れます。</p><div id="yrset"><button id="yrOpen">せっていを ひらく</button></div>
+<h4>ママOK と はなまる</h4><p class="pt">お子さんが「できた！」を おしたら、ママが「ママOK」→ ばんごう で はなまるが つきます（ばんごうを 入れてから 3分間は ばんごう なしで つけられます）。さんすう・かんじ・えいごは アプリで やると 自動で はなまるに なります。塾の宿題は カレンダーの写真から 日ごとに 入れています。</p>
+<h4>かんじ・えいごの きろくを うつす（はじめに 1回だけ）</h4><div id="hk"></div>
+<h4>アイコン</h4><p class="pt">いま つかっている この アイコンを そのまま つかってください（アイコンを 消したり 追加しなおすと、中の きろくが 消えます）。かんじ・えいごも この中から ひらけます。きろくを うつしたら、前の「かんじ」「えいご」の アイコンは 消してOKです。</p>
+<p class="pt"><b>さんすうの 3つのアプリは 自動モードです。</b>「きょうの もんだい」を やるだけで、問題は 毎回かわり、れんしゅうも 自動で すすみます。ハートと れんぞく記録は 3つの さんすうアプリの合計です。</p><div id="nmbox"></div></details>
 </main>
 <script>
 /* 共通のかわいい絵（3つのアプリで共用。うさぎは 2026-12-13 に ふんわり系に描きなおし）
@@ -462,11 +507,387 @@ document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest
 return {card,clearBtn,pick,run,played,bests};
 })();
 
+/* 漢字アプリの かわいい絵（さんすうアプリの cute.js を もとに、キャラを ふんわり ねこ に。きせかえ小物は同じ形）
+   mascot(mood, size)  mood: 'normal' | 'happy' | 'think' | 'cheer'
+   stampSvg(i, size)   i: 0..5 のスタンプ絵（くり返し使う）
+   どちらも SVG 文字列を返す。外部ファイル不要。
+   mascot(mood,size,wear) の wear はきせかえ小物の配列（省略時は保存中のもの）。setWear/getWear、heartSvg、crownSvg も。 */
+const NEKO=(()=>{
+let __mid=0;
+/* きせかえ（2026-12-13 追加）：ハートや れんぞく記録で ふえる 小物。うさぎの上に かさねて描く */
+const WKEY='neko-wear-v1';
+let WEAR=[];try{const w=JSON.parse(localStorage.getItem(WKEY)||'[]');if(Array.isArray(w))WEAR=w}catch(e){}
+const ACC={
+ wings:{back:1,svg:`<g fill="#fff" stroke="#cfe0f2" stroke-width="2" stroke-linejoin="round"><path d="M36 76C22 50 0 48 2 64c-8 6-4 20 8 19c0 11 15 13 26 3z"/><path d="M104 76c14-26 36-28 34-12c8 6 4 20-8 19c0 11-15 13-26 3z"/></g><path d="M8 68q12 4 22 12M12 84q10 0 20 0M132 68q-12 4-22 12M128 84q-10 0-20 0" stroke="#cfe0f2" stroke-width="1.6" fill="none" stroke-linecap="round"/>`},
+ scarf:{svg:`<path d="M29 103q41 15 82 0l2 9q-43 16-86 0z" fill="#7cc4f0"/><path d="M38 108l2-8M52 112l1-8M66 114v-8M80 113l-1-8M94 110l-2-8" stroke="#fff" stroke-width="2.4" opacity=".8"/><path d="M88 110l5 15 11-3-4-14z" fill="#62b2e6"/><path d="M93 125l2 4M98 124l2 4" stroke="#62b2e6" stroke-width="2" stroke-linecap="round"/>`},
+ glasses:{svg:`<g fill="#ffffff" fill-opacity=".25" stroke="#9a6f5f" stroke-width="2.6"><circle cx="52" cy="78" r="11.5"/><circle cx="88" cy="78" r="11.5"/></g><path d="M63.5 77q6.5-4 13 0M40.5 75.5l-8-3M99.5 75.5l8-3" stroke="#9a6f5f" stroke-width="2.6" fill="none" stroke-linecap="round"/>`},
+ wand:{svg:`<path d="M113 117l13-33" stroke="#c99a6a" stroke-width="4.2" stroke-linecap="round"/><path d="M128 64l3.8 7.6 8.2 1.2-6 5.8 1.5 8.2-7.5-4-7.5 4 1.5-8.2-6-5.8 8.2-1.2z" fill="#ffd43b" stroke="#eeb000" stroke-width="1.4" stroke-linejoin="round"/>`},
+ flower:{head:1,svg:[[37,64,'#ffb3c7'],[46,54,'#d0bfff'],[58,48.5,'#ffd8a8'],[70,46.5,'#ffb3c7'],[82,48.5,'#d0bfff'],[94,54,'#ffd8a8'],[103,64,'#ffb3c7']].map(([x,y,c])=>`<g transform="translate(${x} ${y})"><circle cx="0" cy="-4" r="3.6" fill="${c}"/><circle cx="3.8" cy="-1.2" r="3.6" fill="${c}"/><circle cx="2.4" cy="3.3" r="3.6" fill="${c}"/><circle cx="-2.4" cy="3.3" r="3.6" fill="${c}"/><circle cx="-3.8" cy="-1.2" r="3.6" fill="${c}"/><circle r="2.4" fill="#ffe066"/></g>`).join('')},
+ beret:{head:1,svg:`<g transform="rotate(-14 66 46)"><path d="M40 47c0-13 14-19 28-19s28 6 28 19c-8 4-48 4-56 0z" fill="#ff6f8a"/><path d="M40 47c8 4 48 4 56 0" stroke="#d9486a" stroke-width="2.4" fill="none"/><path d="M68 28v-6" stroke="#d9486a" stroke-width="3.4" stroke-linecap="round"/></g>`},
+ witch:{head:1,svg:`<path d="M51 47q5-28 30-40q-8 16-2 40z" fill="#9f86e8"/><ellipse cx="66" cy="47" rx="31" ry="7" fill="#8667d6"/><path d="M53 41q13 4 26 0l.6 5.5q-13.5 4-27.2 0z" fill="#ffb3c7"/><path d="M69 26l1.6 3.4 3.6.5-2.6 2.5.6 3.6-3.2-1.7-3.2 1.7.6-3.6-2.6-2.5 3.6-.5z" fill="#ffe066"/>`},
+ tiara:{head:1,svg:`<g transform="translate(70 50) scale(1.35) translate(-70 -50)"><path d="M53 51l3-13 7 7 7-11 7 11 7-7 3 13q-17 4-34 0z" fill="#eef1fa" stroke="#aeb8d8" stroke-width="1.6" stroke-linejoin="round"/><circle cx="70" cy="40" r="3.2" fill="#ff8fab"/><circle cx="58" cy="46" r="1.8" fill="#9cd6ff"/><circle cx="82" cy="46" r="1.8" fill="#9cd6ff"/></g>`},
+ crown:{head:1,svg:`<path d="M51 51l-3-20 11 9 11-15 11 15 11-9-3 20q-19 5-38 0z" fill="#ffd43b" stroke="#e0a400" stroke-width="2" stroke-linejoin="round"/><circle cx="48" cy="31" r="3" fill="#ffd43b" stroke="#e0a400" stroke-width="1.6"/><circle cx="70" cy="24" r="3" fill="#ffd43b" stroke="#e0a400" stroke-width="1.6"/><circle cx="92" cy="31" r="3" fill="#ffd43b" stroke="#e0a400" stroke-width="1.6"/><circle cx="70" cy="44" r="3.6" fill="#ff6b9d"/><circle cx="58" cy="45" r="2.2" fill="#74c0fc"/><circle cx="82" cy="45" r="2.2" fill="#74c0fc"/>`}
+};
+function mascot(mood='normal',size=120,wear){
+ const id='nk'+(++__mid);
+ const W=(wear||WEAR).filter(k=>ACC[k]);
+ const back=W.filter(k=>ACC[k].back).map(k=>ACC[k].svg).join('');
+ const hasHead=W.some(k=>ACC[k].head);
+ const front=W.filter(k=>!ACC[k].back).map(k=>ACC[k].svg).join('');
+ const ink='#6b4f4f',line='#efd6c4';
+ const eyes=mood==='happy'||mood==='cheer'
+  ?`<path d="M47 80q5-5.5 10 0M83 80q5-5.5 10 0" stroke="${ink}" stroke-width="3.2" fill="none" stroke-linecap="round"/>`
+  :mood==='think'
+  ?`<ellipse cx="52" cy="79" rx="3.8" ry="4.4" fill="${ink}"/><ellipse cx="88" cy="79" rx="3.8" ry="4.4" fill="${ink}"/><circle cx="53.3" cy="77.4" r="1.4" fill="#fff"/><circle cx="89.3" cy="77.4" r="1.4" fill="#fff"/>`
+  :`<ellipse cx="52" cy="79" rx="4.8" ry="5.6" fill="${ink}"/><ellipse cx="88" cy="79" rx="4.8" ry="5.6" fill="${ink}"/><circle cx="53.8" cy="76.8" r="1.9" fill="#fff"/><circle cx="89.8" cy="76.8" r="1.9" fill="#fff"/><circle cx="50.6" cy="81.4" r=".9" fill="#fff"/><circle cx="86.6" cy="81.4" r=".9" fill="#fff"/>`;
+ const mouth=mood==='think'
+  ?`<path d="M66 92q4-2 8 0" stroke="${ink}" stroke-width="2.2" fill="none" stroke-linecap="round"/>`
+  :mood==='happy'||mood==='cheer'
+  ?`<path d="M63.5 89q3.25 3.5 6.5 0q3.25 3.5 6.5 0" stroke="${ink}" stroke-width="2.2" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="M66.5 91.5q3.5 5.5 7 0z" fill="#f59ab0"/>`
+  :`<path d="M63.5 89q3.25 3.5 6.5 0q3.25 3.5 6.5 0" stroke="${ink}" stroke-width="2.2" fill="none" stroke-linecap="round" stroke-linejoin="round"/>`;
+ const whisk=`<path d="M34 86l-12-2M34 91l-12 2M106 86l12-2M106 91l12 2" stroke="#d9bfae" stroke-width="1.6" stroke-linecap="round"/>`;
+ const paws=mood==='cheer'
+  ?`<ellipse cx="30" cy="97" rx="9" ry="11" transform="rotate(-30 30 97)" fill="url(#${id}b)" stroke="${line}" stroke-width="2"/><ellipse cx="110" cy="97" rx="9" ry="11" transform="rotate(30 110 97)" fill="url(#${id}b)" stroke="${line}" stroke-width="2"/>
+    <path d="M18 66l2.8 5.6 6.2.9-4.5 4.4 1 6.1-5.5-2.9-5.5 2.9 1-6.1-4.5-4.4 6.2-.9z" fill="#ffd43b"/><path d="M122 60l2.5 5 5 1-5 1.6-2.5 5-2-5-5-1.6 5-1z" fill="#ffd66b"/><circle cx="128" cy="84" r="2.4" fill="#bfe3ff"/>`
+  :`<ellipse cx="56" cy="115" rx="9" ry="6" fill="url(#${id}b)" stroke="${line}" stroke-width="2"/><ellipse cx="84" cy="115" rx="9" ry="6" fill="url(#${id}b)" stroke="${line}" stroke-width="2"/><path d="M53 115v3M56 115v3.4M59 115v3M81 115v3M84 115v3.4M87 115v3" stroke="#f0c9b8" stroke-width="1.3" stroke-linecap="round"/>`;
+ const extra=mood==='think'
+  ?`<path d="M112 46q0-7 7-7t7 7q0 5-5 6v3" stroke="#9cc3ea" stroke-width="3" fill="none" stroke-linecap="round"/><circle cx="121" cy="60.5" r="2" fill="#9cc3ea"/>`:'';
+ return `<svg viewBox="0 0 140 130" width="${size}" height="${size*130/140}" aria-hidden="true">
+ <defs><radialGradient id="${id}b" cx="45%" cy="38%" r="70%"><stop offset="0" stop-color="#ffffff"/><stop offset=".7" stop-color="#fff7ee"/><stop offset="1" stop-color="#fde6d2"/></radialGradient>
+ <linearGradient id="${id}e" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffd2de"/><stop offset="1" stop-color="#ffbfd0"/></linearGradient></defs>
+ <ellipse cx="70" cy="123" rx="40" ry="5" fill="#000" opacity=".06"/>${back}
+ <path d="M108 108c14 2 24-6 22-18c-1-6-7-7-9-2c2 8-4 12-14 11z" fill="url(#${id}b)" stroke="${line}" stroke-width="2"/><path d="M124 94c3 1 5 0 6-2M119 101c2 2 5 2 7 1" stroke="#f6c89f" stroke-width="2.4" fill="none" stroke-linecap="round"/>
+ <path d="M34 66C30 50 31 34 36 26c5-3 18 8 26 20z" fill="url(#${id}b)" stroke="${line}" stroke-width="2.2" stroke-linejoin="round"/>
+ <path d="M38 58c-2-9-1-19 2-24c4 1 11 7 15 13z" fill="url(#${id}e)"/>
+ <path d="M106 66c4-16 3-32-2-40c-5-3-18 8-26 20z" fill="url(#${id}b)" stroke="${line}" stroke-width="2.2" stroke-linejoin="round"/>
+ <path d="M102 58c2-9 1-19-2-24c-4 1-11 7-15 13z" fill="url(#${id}e)"/>
+ <path d="M70 44c31 0 47 19 47 41c0 25-20 35-47 35s-47-10-47-35c0-22 16-41 47-41z" fill="url(#${id}b)" stroke="${line}" stroke-width="2.2"/>
+ <path d="M24 80l-4 2 4 2M116 80l4 2-4 2M23 92l-4 3 5 1M117 92l4 3-5 1" stroke="${line}" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+ <path d="M63 50q1 6 0 10M70 48v11M77 50q-1 6 0 10" stroke="#f6c89f" stroke-width="3" fill="none" stroke-linecap="round"/>
+ <ellipse cx="40" cy="93" rx="9" ry="6" fill="#ffc6d3" opacity=".7"/><ellipse cx="100" cy="93" rx="9" ry="6" fill="#ffc6d3" opacity=".7"/>
+ ${eyes}${whisk}<path d="M67 85.5h6l-3 3z" fill="#f39bb0" stroke="#f39bb0" stroke-width="1.6" stroke-linejoin="round"/>${mouth}${paws}${extra}
+ ${hasHead?'':`<g transform="translate(96 50) rotate(18)"><path d="M0 0C-4-8-14-8-13 0C-14 8-4 8 0 0z" fill="#a9d8ff" stroke="#86c3f2" stroke-width="1.2"/><path d="M0 0C4-8 14-8 13 0C14 8 4 8 0 0z" fill="#a9d8ff" stroke="#86c3f2" stroke-width="1.2"/><circle r="3.4" fill="#74b9f0"/></g>`}${front}
+ </svg>`;
+}
+const STAMPS=[
+ // ハート
+ c=>`<path d="M50 82C20 62 14 44 24 32c8-10 22-8 26 4c4-12 18-14 26-4c10 12 4 30-26 50z" fill="${c}"/>`,
+ // 星
+ c=>`<path d="M50 14l10 22 24 3-18 16 5 24-21-12-21 12 5-24-18-16 24-3z" fill="${c}"/>`,
+ // 花
+ c=>`${[0,72,144,216,288].map(a=>`<circle cx="${50+20*Math.sin(a*Math.PI/180)}" cy="${50-20*Math.cos(a*Math.PI/180)}" r="15" fill="${c}"/>`).join('')}<circle cx="50" cy="50" r="12" fill="#ffd43b"/>`,
+ // ねこ
+ c=>`<path d="M22 40l6-24 16 14h12l16-14 6 24c4 30-14 42-28 42S18 70 22 40z" fill="${c}"/><circle cx="40" cy="50" r="4" fill="#fff"/><circle cx="60" cy="50" r="4" fill="#fff"/><path d="M45 62q5 4 10 0" stroke="#fff" stroke-width="3" fill="none"/>`,
+ // いちご
+ c=>`<path d="M50 86C28 74 22 54 28 40c8-6 36-6 44 0c6 14 0 34-22 46z" fill="${c}"/><path d="M32 38l8-10 10 6 10-6 8 10z" fill="#51cf66"/>${[[40,52],[58,50],[48,64],[38,68],[62,66],[50,78]].map(([x,y])=>`<ellipse cx="${x}" cy="${y}" rx="2" ry="3" fill="#fff"/>`).join('')}`,
+ // にじ
+ c=>`${['#ff6b6b','#ffa94d','#ffd43b','#69db7c','#4dabf7'].map((k,i)=>`<path d="M${16+i*6} 66a${34-i*6} ${34-i*6} 0 0 1 ${68-i*12} 0" stroke="${k}" stroke-width="6" fill="none"/>`).join('')}<circle cx="22" cy="70" r="9" fill="#fff" stroke="${c}" stroke-width="2"/><circle cx="78" cy="70" r="9" fill="#fff" stroke="${c}" stroke-width="2"/>`
+];
+const SCOL=['#ff6b9d','#ffb000','#b197fc','#ff922b','#fa5252','#4dabf7'];
+function stampSvg(i,size=60){i=((i%STAMPS.length)+STAMPS.length)%STAMPS.length;
+ return `<svg viewBox="0 0 100 100" width="${size}" height="${size}" aria-hidden="true"><circle cx="50" cy="50" r="46" fill="#fff" stroke="${SCOL[i]}" stroke-width="4" stroke-dasharray="2 5" stroke-linecap="round"/>${STAMPS[i](SCOL[i])}</svg>`}
+const getWear=()=>WEAR.slice();
+function setWear(w){WEAR=w.filter(k=>ACC[k]);try{localStorage.setItem(WKEY,JSON.stringify(WEAR))}catch(e){}}
+function heartSvg(size=40){return `<svg viewBox="0 0 100 100" width="${size}" height="${size}" aria-hidden="true"><path d="M50 88C18 66 8 46 18 30c9-14 26-12 32 2c6-14 23-16 32-2c10 16 0 36-32 58z" fill="#ff6b9d"/><path d="M28 36q4-8 12-8" stroke="#fff" stroke-width="5" fill="none" stroke-linecap="round" opacity=".7"/></svg>`}
+function starSvg(size=40){return `<svg viewBox="0 0 100 100" width="${size}" height="${size}" aria-hidden="true"><path d="M50 6l13 27 29 4-21 20 5 29-26-14-26 14 5-29-21-20 29-4z" fill="#ffc929" stroke="#f0a800" stroke-width="4" stroke-linejoin="round"/><path d="M36 40q4-8 12-10" stroke="#fff" stroke-width="5" fill="none" stroke-linecap="round" opacity=".75"/></svg>`}
+function crownSvg(size=24){return `<svg viewBox="44 20 52 36" width="${size}" height="${size*36/52}" aria-hidden="true">${ACC.crown.svg}</svg>`}
+return {mascot,stampSvg,N:STAMPS.length,getWear,setWear,heartSvg,starSvg,crownSvg};
+})();
+
+/* 英語アプリの かわいい絵：茶色の トイプードル「ゴロー」がモデルの 男の子（リボンなし。ねこ・うさぎと 同じ 140×130 の わくで、きせかえ小物も 同じ形を かさねる）
+   mascot(mood, size, wear)  mood: 'normal' | 'happy' | 'think' | 'cheer'
+   noteSvg(size)  ごほうびの 青い ダイヤ、crownSvg(size)、stampSvg(i,size)
+   setWear/getWear（inu-wear-v1） */
+const INU=(()=>{
+let __mid=0;
+const WKEY='inu-wear-v1';
+let WEAR=[];try{const w=JSON.parse(localStorage.getItem(WKEY)||'[]');if(Array.isArray(w))WEAR=w}catch(e){}
+const ACC={
+ wings:{back:1,svg:`<g fill="#fff" stroke="#cfe0f2" stroke-width="2" stroke-linejoin="round"><path d="M30 76C16 50-6 48-4 64c-8 6-4 20 8 19c0 11 15 13 26 3z"/><path d="M110 76c14-26 36-28 34-12c8 6 4 20-8 19c0 11-15 13-26 3z"/></g>`},
+ scarf:{svg:`<path d="M31 106q39 14 78 0l2 9q-41 15-82 0z" fill="#7cc4f0"/><path d="M40 111l2-8M54 114l1-8M68 116v-8M82 115l-1-8M96 112l-2-8" stroke="#fff" stroke-width="2.4" opacity=".8"/><path d="M88 112l5 14 11-3-4-14z" fill="#62b2e6"/>`},
+ glasses:{svg:`<g fill="#ffffff" fill-opacity=".25" stroke="#5b3a22" stroke-width="2.6"><circle cx="54" cy="77" r="11.5"/><circle cx="86" cy="77" r="11.5"/></g><path d="M65.5 76q4.5-3 9 0" stroke="#5b3a22" stroke-width="2.6" fill="none" stroke-linecap="round"/>`},
+ wand:{svg:`<path d="M113 117l13-33" stroke="#c99a6a" stroke-width="4.2" stroke-linecap="round"/><path d="M128 64l3.8 7.6 8.2 1.2-6 5.8 1.5 8.2-7.5-4-7.5 4 1.5-8.2-6-5.8 8.2-1.2z" fill="#ffd43b" stroke="#eeb000" stroke-width="1.4" stroke-linejoin="round"/>`},
+ flower:{head:1,svg:[[37,58,'#ffb3c7'],[46,47,'#d0bfff'],[58,41,'#ffd8a8'],[70,39,'#ffb3c7'],[82,41,'#d0bfff'],[94,47,'#ffd8a8'],[103,58,'#ffb3c7']].map(([x,y,c])=>`<g transform="translate(${x} ${y})"><circle cx="0" cy="-4" r="3.6" fill="${c}"/><circle cx="3.8" cy="-1.2" r="3.6" fill="${c}"/><circle cx="2.4" cy="3.3" r="3.6" fill="${c}"/><circle cx="-2.4" cy="3.3" r="3.6" fill="${c}"/><circle cx="-3.8" cy="-1.2" r="3.6" fill="${c}"/><circle r="2.4" fill="#ffe066"/></g>`).join('')},
+ beret:{head:1,svg:`<g transform="rotate(-14 66 40)"><path d="M40 41c0-13 14-19 28-19s28 6 28 19c-8 4-48 4-56 0z" fill="#ff6f8a"/><path d="M40 41c8 4 48 4 56 0" stroke="#d9486a" stroke-width="2.4" fill="none"/><path d="M68 22v-6" stroke="#d9486a" stroke-width="3.4" stroke-linecap="round"/></g>`},
+ witch:{head:1,svg:`<path d="M51 41q5-28 30-40q-8 16-2 40z" fill="#9f86e8"/><ellipse cx="66" cy="41" rx="31" ry="7" fill="#8667d6"/><path d="M53 35q13 4 26 0l.6 5.5q-13.5 4-27.2 0z" fill="#ffb3c7"/><path d="M69 20l1.6 3.4 3.6.5-2.6 2.5.6 3.6-3.2-1.7-3.2 1.7.6-3.6-2.6-2.5 3.6-.5z" fill="#ffe066"/>`},
+ tiara:{head:1,svg:`<g transform="translate(70 44) scale(1.35) translate(-70 -50)"><path d="M53 51l3-13 7 7 7-11 7 11 7-7 3 13q-17 4-34 0z" fill="#eef1fa" stroke="#aeb8d8" stroke-width="1.6" stroke-linejoin="round"/><circle cx="70" cy="40" r="3.2" fill="#ff8fab"/><circle cx="58" cy="46" r="1.8" fill="#9cd6ff"/><circle cx="82" cy="46" r="1.8" fill="#9cd6ff"/></g>`},
+ crown:{head:1,svg:`<g transform="translate(0 -6)"><path d="M51 51l-3-20 11 9 11-15 11 15 11-9-3 20q-19 5-38 0z" fill="#ffd43b" stroke="#e0a400" stroke-width="2" stroke-linejoin="round"/><circle cx="48" cy="31" r="3" fill="#ffd43b" stroke="#e0a400" stroke-width="1.6"/><circle cx="70" cy="24" r="3" fill="#ffd43b" stroke="#e0a400" stroke-width="1.6"/><circle cx="92" cy="31" r="3" fill="#ffd43b" stroke="#e0a400" stroke-width="1.6"/><circle cx="70" cy="44" r="3.6" fill="#ff6b9d"/><circle cx="58" cy="45" r="2.2" fill="#74c0fc"/><circle cx="82" cy="45" r="2.2" fill="#74c0fc"/></g>`}
+};
+const FUR='#d1a073',FUR2='#c08d61',EAR='#dfb88e',LINE='#8a5a36',LIGHT='#e6c39b';
+/* もこもこ：まるを たくさん かさねる（ふちどり → なか の じゅんで かくと 外がわだけ 線が出る） */
+function puff(pts,fill,line,w=2.4){return `<g>${pts.map(([x,y,r])=>`<circle cx="${x}" cy="${y}" r="${r+w}" fill="${line}"/>`).join('')}${pts.map(([x,y,r])=>`<circle cx="${x}" cy="${y}" r="${r}" fill="${fill}"/>`).join('')}</g>`}
+function ring(cx,cy,rx,ry,n,r,a0=0){const o=[];for(let i=0;i<n;i++){const a=a0+i/n*Math.PI*2;o.push([cx+Math.cos(a)*rx,cy+Math.sin(a)*ry,r])}return o}
+function mascot(mood='normal',size=120,wear){
+ const id='iu'+(++__mid);
+ const W=(wear||WEAR).filter(k=>ACC[k]);
+ const back=W.filter(k=>ACC[k].back).map(k=>ACC[k].svg).join('');
+ const hasHead=W.some(k=>ACC[k].head);
+ const front=W.filter(k=>!ACC[k].back).map(k=>ACC[k].svg).join('');
+ const ink='#3b2416';
+ const eyes=mood==='happy'||mood==='cheer'
+  ?`<path d="M49 79q5-5.5 10 0M81 79q5-5.5 10 0" stroke="${ink}" stroke-width="3.2" fill="none" stroke-linecap="round"/>`
+  :mood==='think'
+  ?`<ellipse cx="54" cy="78" rx="3.8" ry="4.4" fill="${ink}"/><ellipse cx="86" cy="78" rx="3.8" ry="4.4" fill="${ink}"/><circle cx="55.3" cy="76.4" r="1.4" fill="#fff"/><circle cx="87.3" cy="76.4" r="1.4" fill="#fff"/>`
+  :`<ellipse cx="54" cy="78" rx="5" ry="5.8" fill="${ink}"/><ellipse cx="86" cy="78" rx="5" ry="5.8" fill="${ink}"/><circle cx="55.9" cy="75.7" r="2" fill="#fff"/><circle cx="87.9" cy="75.7" r="2" fill="#fff"/><circle cx="52.6" cy="80.4" r=".9" fill="#fff"/><circle cx="84.6" cy="80.4" r=".9" fill="#fff"/>`;
+ const mouth=mood==='think'
+  ?`<path d="M66 99q4-2 8 0" stroke="${ink}" stroke-width="2.2" fill="none" stroke-linecap="round"/>`
+  :mood==='happy'||mood==='cheer'
+  ?`<path d="M70 91v4M62 95q4 4 8 0q4 4 8 0" stroke="${ink}" stroke-width="2.2" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="M66 98q4 9 8 0z" fill="#ff8fa3" stroke="${ink}" stroke-width="1.4" stroke-linejoin="round"/>`
+  :`<path d="M70 91v4M62 95q4 4 8 0q4 4 8 0" stroke="${ink}" stroke-width="2.2" fill="none" stroke-linecap="round" stroke-linejoin="round"/>`;
+ const paws=mood==='cheer'
+  ?`<path d="M14 64l2.8 5.6 6.2.9-4.5 4.4 1 6.1-5.5-2.9-5.5 2.9 1-6.1-4.5-4.4 6.2-.9z" fill="#ffd43b"/><path d="M124 56h10l4 5-9 10-9-10z" fill="#74c0fc" stroke="#1971c2" stroke-width="1.6" stroke-linejoin="round"/>`
+  :'';
+ /* 前足（肉球が 見える形・顔の下） */
+ const paw=(x,y)=>`<g transform="translate(${x} ${y})"><ellipse rx="12.5" ry="11" fill="${FUR}" stroke="${LINE}" stroke-width="2.2"/><ellipse cy="3" rx="5.2" ry="4.2" fill="#8a5a44"/><ellipse cx="-6.2" cy="-4" rx="2.4" ry="2.9" fill="#8a5a44"/><ellipse cx="-2" cy="-6.8" rx="2.4" ry="2.9" fill="#8a5a44"/><ellipse cx="2.4" cy="-6.8" rx="2.4" ry="2.9" fill="#8a5a44"/><ellipse cx="6.4" cy="-4" rx="2.4" ry="2.9" fill="#8a5a44"/></g>`;
+ const front2=mood==='cheer'||mood==='think'?'':paw(50,116)+paw(90,116);
+ const extra=mood==='think'?`<path d="M114 40q0-7 7-7t7 7q0 5-5 6v3" stroke="#9cc3ea" stroke-width="3" fill="none" stroke-linecap="round"/><circle cx="123" cy="54.5" r="2" fill="#9cc3ea"/>`:'';
+ // あたま・みみ・しっぽ（もこもこ）
+ const ears=[...ring(24,84,8,20,7,10.5),[23,106,11]].concat([...ring(116,84,8,20,7,10.5),[117,106,11]]);
+ const head=ring(70,78,40,36,16,12).concat([[70,78,39]]);
+ const top=ring(70,52,26,9,9,10);
+ return `<svg viewBox="0 0 140 130" width="${size}" height="${size*130/140}" aria-hidden="true">
+ <defs><radialGradient id="${id}m" cx="50%" cy="40%" r="60%"><stop offset="0" stop-color="#f7dcbc"/><stop offset="1" stop-color="${LIGHT}"/></radialGradient></defs>
+ <ellipse cx="70" cy="124" rx="42" ry="5" fill="#000" opacity=".07"/>${back}
+ ${puff(top,FUR,LINE)}${puff(head,FUR,LINE)}
+ <g fill="${FUR2}" opacity=".35">${ring(70,80,30,26,10,3.2,.3).map(([x,y,r])=>`<circle cx="${x}" cy="${y}" r="${r}"/>`).join('')}</g>
+ ${puff(ears,EAR,LINE)}
+ <ellipse cx="70" cy="95" rx="17" ry="12.5" fill="url(#${id}m)"/>
+ ${front2}${eyes}<g fill="${FUR}"><circle cx="52" cy="68" r="6"/><circle cx="88" cy="68" r="6"/></g><ellipse cx="70" cy="88" rx="7.4" ry="5.8" fill="${ink}"/><ellipse cx="68" cy="86.6" rx="2" ry="1.2" fill="#fff" opacity=".8"/>${mouth}${paws}${extra}
+ ${front}
+ </svg>`;
+}
+/* ごほうびの 青い ダイヤ */
+function noteSvg(size=40){return `<svg viewBox="0 0 100 100" width="${size}" height="${size}" aria-hidden="true"><path d="M28 16h44l22 26-44 50L6 42z" fill="#4dabf7" stroke="#1971c2" stroke-width="4" stroke-linejoin="round"/><path d="M6 42h88M28 16l10 26 12 50 12-50 10-26M38 42l12-26 12 26" fill="none" stroke="#1971c2" stroke-width="2.6" stroke-linejoin="round"/><path d="M28 16l10 26H6z" fill="#a5d8ff"/><path d="M50 16l-12 26h24z" fill="#d0ebff"/><path d="M38 42l12 50L6 42z" fill="#74c0fc"/><path d="M62 42l32 0-44 50z" fill="#339af0"/><path d="M20 30l6-7" stroke="#fff" stroke-width="4" stroke-linecap="round"/></svg>`}
+function crownSvg(size=24){return `<svg viewBox="44 14 52 36" width="${size}" height="${size*36/52}" aria-hidden="true">${ACC.crown.svg}</svg>`}
+function boneSvg(size=40,c='#fff4e0',d='#d9a066'){return `<svg viewBox="0 0 100 100" width="${size}" height="${size}" aria-hidden="true"><path d="M30 38a10 10 0 1 1 4-18a10 10 0 1 1 14 12l20 20a10 10 0 1 1 12 14a10 10 0 1 1-18 4L42 52a10 10 0 1 1-12-14z" fill="${c}" stroke="${d}" stroke-width="4" stroke-linejoin="round" transform="rotate(10 50 50)"/></svg>`}
+const STAMPS=[
+ c=>`<path d="M50 82C20 62 14 44 24 32c8-10 22-8 26 4c4-12 18-14 26-4c10 12 4 30-26 50z" fill="${c}"/>`,
+ c=>`<path d="M42 70V30l28-7v38" stroke="${c}" stroke-width="6" fill="none"/><ellipse cx="34" cy="72" rx="11" ry="8" fill="${c}"/><ellipse cx="62" cy="64" rx="11" ry="8" fill="${c}"/>`,
+ c=>`${[0,72,144,216,288].map(a=>`<circle cx="${50+20*Math.sin(a*Math.PI/180)}" cy="${50-20*Math.cos(a*Math.PI/180)}" r="15" fill="${c}"/>`).join('')}<circle cx="50" cy="50" r="12" fill="#ffd43b"/>`,
+ c=>`<ellipse cx="50" cy="60" rx="16" ry="14" fill="${c}"/>${[[30,40],[44,30],[58,30],[72,40]].map(([x,y])=>`<ellipse cx="${x}" cy="${y}" rx="7" ry="9" fill="${c}"/>`).join('')}`,
+ c=>`<path d="M30 38a8 8 0 1 1 3-14a8 8 0 1 1 11 9l23 23a8 8 0 1 1 10 11a8 8 0 1 1-14 3L40 47a8 8 0 1 1-10-9z" fill="${c}"/>`,
+ c=>`${['#ff6b6b','#ffa94d','#ffd43b','#69db7c','#4dabf7'].map((k,i)=>`<path d="M${16+i*6} 66a${34-i*6} ${34-i*6} 0 0 1 ${68-i*12} 0" stroke="${k}" stroke-width="6" fill="none"/>`).join('')}<circle cx="22" cy="70" r="9" fill="#fff" stroke="${c}" stroke-width="2"/><circle cx="78" cy="70" r="9" fill="#fff" stroke="${c}" stroke-width="2"/>`
+];
+const SCOL=['#ff6b9d','#7048e8','#b197fc','#c0874f','#ff922b','#4dabf7'];
+function stampSvg(i,size=60){i=((i%STAMPS.length)+STAMPS.length)%STAMPS.length;
+ return `<svg viewBox="0 0 100 100" width="${size}" height="${size}" aria-hidden="true"><circle cx="50" cy="50" r="46" fill="#fff" stroke="${SCOL[i]}" stroke-width="4" stroke-dasharray="2 5" stroke-linecap="round"/>${STAMPS[i](SCOL[i])}</svg>`}
+const getWear=()=>WEAR.slice();
+function setWear(w){WEAR=w.filter(k=>ACC[k]);try{localStorage.setItem(WKEY,JSON.stringify(WEAR))}catch(e){}}
+return {mascot,noteSvg,crownSvg,boneSvg,stampSvg,N:STAMPS.length,getWear,setWear};
+})();
+
+const JUKU={"2026-11-30": {"k": ["漢字練習帳 p.68 上下 1〜25"]}, "2026-12-01": {"s": ["算数ドリル p.109"], "k": ["ごいトレ p.14 その23（★おぼえる）"]}, "2026-12-02": {"s": ["算数ドリル p.110"], "k": ["コア p.78〜79 音読"]}, "2026-12-03": {"s": ["算数ドリル p.91"], "k": ["漢字練習帳 p.70 上 1〜10"]}, "2026-12-04": {"s": ["ほーぷドリル p.40〜41・p.42〜43"], "k": ["漢字練習帳 p.70 上 11〜25"]}, "2026-12-05": {"s": ["算数ドリル p.92"], "k": ["コア p.78〜79 とく"]}, "2026-12-07": {"s": ["ほーぷテスト 6①-1・6①-2・6②-1・6②-2"], "k": ["漢字練習帳 p.70 上 1〜25"]}, "2026-12-08": {"s": ["算数ドリル p.93"], "k": ["ごいトレ p.14 その23（★おぼえる）"]}, "2026-12-09": {"s": ["算数ドリル p.94"], "k": ["コア p.80〜81 音読"]}, "2026-12-10": {"s": ["算数ドリル p.95"], "k": ["漢字練習帳 p.70 下 1〜10"]}, "2026-12-11": {"s": ["ほーぷドリル p.46〜47・p.48〜49"], "k": ["漢字練習帳 p.70 下 11〜25"]}, "2026-12-12": {"s": ["算数ドリル p.96"], "k": ["コア p.80〜81"]}, "2026-12-14": {"s": ["ほーぷテスト 6④-1・6④-2・6⑤-1・6⑤-2"], "k": ["漢字練習帳 p.70 下 1〜25"]}, "2026-12-15": {"s": ["算数ドリル p.147"], "k": ["ごいトレ p.15 その24（★おぼえる）"]}, "2026-12-16": {"s": ["算数ドリル p.148"], "k": ["コア p.82〜83 音読"]}, "2026-12-17": {"s": ["算数ドリル p.149"], "k": ["漢字練習帳 p.70 上 1〜25"]}, "2026-12-18": {"s": ["ほーぷドリル p.44〜45"], "k": ["漢字練習帳 p.70 下 1〜25"]}, "2026-12-19": {"s": ["算数ドリル p.150"], "k": ["コア p.82〜83 とく"]}, "2026-12-21": {"s": ["ほーぷテスト 6③-1・6③-2"], "k": ["漢字練習帳 p.70 上下 1〜25"]}, "2026-12-22": {"s": ["算数ドリル p.151"]}, "2026-12-23": {"s": ["算数ドリル p.152"], "w": ["冬期講習（12/27 の ほしゅう）の 宿題"]}, "2026-12-24": {"w": ["冬期講習の 宿題"]}, "2026-12-26": {"w": ["冬期講習の 宿題"]}, "2026-12-28": {"w": ["冬期講習の 宿題"]}, "2026-12-29": {"w": ["冬期講習の 宿題"]}};
+/* きょうの やること（トップ画面）
+   ・曜日ごとの やること＋学校/塾の お休み期間＋この日だけの やること・なし
+   ・塾の宿題は JUKU（juku.txt から作る）で 日ごとに出す
+   ・さんすう/かんじ/えいご は その日の 記録（*-log-v1）が あれば 自動で はなまる
+   ・ママOK は ママの ばんごう（4けた）→ 手書きふうの はなまる
+   記録：localStorage yarukoto-v1 */
+const YR=(()=>{
+const K='yarukoto-v1';
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const pad=n=>String(n).padStart(2,'0');
+const ymd=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+const pd=s=>{const [y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d)};
+const WD='日月火水木金土';
+const ALL=[1,1,1,1,1,1,1],WK=[0,1,1,1,1,1,0];
+function defaults(){return {
+ items:[
+  {id:'coat',name:'上着を かける',icon:'coat',days:WK.slice(),school:1},
+  {id:'bag',name:'給食袋を 洗濯に 出す',icon:'bag',days:WK.slice(),school:1},
+  {id:'gym',name:'体操着と 上履きを 出す',icon:'gym',days:[0,0,0,0,0,1,0],school:1},
+  {id:'shuku',name:'学校の 宿題',icon:'pencil',days:WK.slice(),school:1},
+  {id:'eng',name:'英語教室の 宿題',icon:'abc',days:WK.slice(),school:0},
+  {id:'a-sansu',name:'さんすう れんしゅう',app:'sansu',days:ALL.slice()},
+  {id:'a-kanji',name:'かんじ と けん',app:'kanji',days:ALL.slice()},
+  {id:'a-eigo',name:'えいご ABC',app:'eigo',days:ALL.slice()}],
+ ev:[{wd:2,name:'塾（国語）',juku:1},{wd:4,name:'塾（算数）',juku:1},{wd:6,name:'英語教室'},{wd:0,name:'フラダンス'}],
+ hol:[{from:'2026-12-22',to:'2027-01-06',name:'塾の お休み（冬期講習の日だけ）',juku:1},
+      {from:'2026-12-24',to:'2027-01-06',name:'学校の 冬休み',school:1}],
+ extra:{},off:{},evOff:{},st:{},hana:0,big:0,all:{},pin:''}}
+let S;
+function load(){try{const v=JSON.parse(localStorage.getItem(K));if(v&&v.items){S=Object.assign(defaults(),v);return}}catch(e){}S=defaults()}
+function save(){try{localStorage.setItem(K,JSON.stringify(S))}catch(e){}}
+load();
+
+/* ---- その日の やること ---- */
+const inR=(d,r)=>d>=r.from&&d<=r.to;
+const schoolOff=d=>S.hol.some(r=>r.school&&inR(d,r));
+const jukuOff=d=>S.hol.some(r=>r.juku&&inR(d,r));
+function jukuOf(d){const J=(typeof JUKU!=='undefined'&&JUKU[d])||{},o=[];
+ if(J.s)o.push({id:'j-s',name:'塾 さんすうの 宿題',sub:J.s,icon:'juku'});
+ if(J.k)o.push({id:'j-k',name:'塾 こくごの 宿題',sub:J.k,icon:'juku'});
+ if(J.w)o.push({id:'j-w',name:J.w.join('・'),icon:'juku'});
+ return o}
+function listOf(d){const wd=pd(d).getDay(),off=S.off[d]||[],so=schoolOff(d);
+ const base=S.items.filter(q=>q.days[wd]&&!(q.school&&so));
+ const life=base.filter(q=>!q.app),apps=base.filter(q=>q.app);
+ const ex=(S.extra[d]||[]).map(x=>({...x,icon:x.icon||'star'}));
+ return [...life,...jukuOf(d),...ex,...apps].filter(q=>!off.includes(q.id))}
+function eventsOf(d){const wd=pd(d).getDay(),eo=S.evOff[d]||[],jo=jukuOff(d),J=(typeof JUKU!=='undefined'&&JUKU[d])||{};
+ const e=S.ev.map((x,i)=>({...x,i})).filter(x=>x.wd===wd&&!(x.juku&&jo)&&!eo.includes(x.i)).map(x=>x.name);
+ if(J.w)e.unshift('冬期講習');return e}
+
+/* ---- べんきょうアプリの きろく ---- */
+const LOGS={sansu:['shikaku-log-v1','bunpai-log-v1','hissan-log-v1'],kanji:['kanji-log-v1'],eigo:['eigo-log-v1']};
+function didApp(app,d){return (LOGS[app]||[]).some(k=>{try{const a=JSON.parse(localStorage.getItem(k)||'[]');return Array.isArray(a)&&a.some(x=>x&&x.d===d)}catch(e){return false}})}
+const APPURL={sansu:'#apps',kanji:'kanji/?top=1',eigo:'eigo/?top=1'};
+
+/* ---- 絵 ---- */
+const IC={
+ coat:'<path d="M14 10l6-4h8l6 4 8 8-5 6-4-3v19H15V21l-4 3-5-6z" fill="#ffc9d9" stroke="#e07a9a" stroke-width="2.5" stroke-linejoin="round"/><path d="M24 8v32" stroke="#e07a9a" stroke-width="2"/><circle cx="27" cy="20" r="1.6" fill="#e07a9a"/><circle cx="27" cy="28" r="1.6" fill="#e07a9a"/>',
+ bag:'<path d="M16 14q8-8 16 0" stroke="#7fb8e6" stroke-width="3" fill="none" stroke-linecap="round"/><rect x="10" y="14" width="28" height="26" rx="8" fill="#cfe6fa" stroke="#7fb8e6" stroke-width="2.5"/><circle cx="18" cy="24" r="2.2" fill="#ffb3c7"/><circle cx="26" cy="30" r="2.2" fill="#ffe08a"/><circle cx="31" cy="22" r="2.2" fill="#b8e6b0"/>',
+ gym:'<path d="M12 10l6-3q6 4 12 0l6 3 5 7-5 3-2-2v14H14V18l-2 2-5-3z" fill="#fff" stroke="#9aa7c7" stroke-width="2.5" stroke-linejoin="round"/><path d="M14 22h20" stroke="#ff9fbf" stroke-width="3"/><path d="M8 40q0-6 6-6h6q3 0 3 3v3z" fill="#bfe3ff" stroke="#7fb8e6" stroke-width="2" stroke-linejoin="round"/><path d="M26 40q0-6 6-6h6q3 0 3 3v3z" fill="#bfe3ff" stroke="#7fb8e6" stroke-width="2" stroke-linejoin="round"/>',
+ pencil:'<rect x="9" y="8" width="24" height="32" rx="5" fill="#fff" stroke="#c9b48a" stroke-width="2.5"/><path d="M14 17h13M14 23h13M14 29h9" stroke="#d9c9a6" stroke-width="2.2" stroke-linecap="round"/><path d="M38 12l4 4-14 14-5 1 1-5z" fill="#ffd66b" stroke="#d9a520" stroke-width="2" stroke-linejoin="round"/>',
+ juku:'<path d="M6 12q9-5 18 0v28q-9-5-18 0z" fill="#ffd1e0" stroke="#e07a9a" stroke-width="2.2" stroke-linejoin="round"/><path d="M42 12q-9-5-18 0v28q9-5 18 0z" fill="#d6ecff" stroke="#7fb8e6" stroke-width="2.2" stroke-linejoin="round"/><path d="M11 19h8M11 25h8M29 19h8M29 25h8" stroke="#fff" stroke-width="2.4" stroke-linecap="round"/>',
+ abc:'<rect x="5" y="11" width="38" height="26" rx="13" fill="#ffe08a" stroke="#e0b030" stroke-width="2.2"/><text x="24" y="29" text-anchor="middle" font-family="Arial Rounded MT Bold,Arial,sans-serif" font-weight="900" font-size="13" fill="#9a6a00">ABC</text>',
+ star:'<path d="M24 6l5 11 12 1-9 8 3 12-11-6-11 6 3-12-9-8 12-1z" fill="#ffe08a" stroke="#e0b030" stroke-width="2.2" stroke-linejoin="round"/>'};
+const icon=(k,s=44)=>`<svg viewBox="0 0 48 48" width="${s}" height="${s}" aria-hidden="true">${IC[k]||IC.star}</svg>`;
+function face(q,s=52){if(q.app==='sansu'&&typeof CUTE!=='undefined')return CUTE.mascot('happy',s);
+ if(q.app==='kanji'&&typeof NEKO!=='undefined')return NEKO.mascot('happy',s);
+ if(q.app==='eigo'&&typeof INU!=='undefined')return INU.mascot('happy',s);return icon(q.icon)}
+
+/* ---- 手書きふうの はなまる ---- */
+function hanaPaths(seed){let k=seed||1;const rnd=()=>{k=(k*9301+49297)%233280;return k/233280};
+ const j1=rnd()*6,j2=rnd()*6,P=[];
+ let a='';const T=1.85*2*Math.PI,a0=-0.6;          // まんなかの うずまき
+ for(let i=0;i<=90;i++){const t=i/90,th=a0+t*T,r=5+19*t+1.2*Math.sin(t*9+j1);
+  a+=(i?'L':'M')+(50+r*Math.cos(th)*1.06).toFixed(1)+' '+(50+r*Math.sin(th)*.94).toFixed(1)}
+ P.push(a);let b='';const n=7,b0=-1.9;               // まわりの はなびら
+ for(let i=0;i<=150;i++){const t=i/150,ph=b0+t*(2*Math.PI+.35),r=30+13*Math.abs(Math.sin((ph-b0)*n/2))+.9*Math.sin(t*13+j2);
+  b+=(i?'L':'M')+(50+r*Math.cos(ph)).toFixed(1)+' '+(50+r*Math.sin(ph)*.97).toFixed(1)}
+ P.push(b);return P}
+function hana(size=56,anim=false,seed=3){const [a,b]=hanaPaths(seed);
+ return `<svg class="hana${anim?' draw':''}" viewBox="0 0 100 100" width="${size}" height="${size}" aria-label="はなまる"><path d="${a}" pathLength="1"/><path d="${b}" pathLength="1"/></svg>`}
+
+/* ---- ママの ばんごう ---- */
+let openUntil=0;
+function pinPad(title,cb){const el=document.createElement('div');el.className='yr-pin';let v='';
+ const draw=()=>{el.innerHTML=`<div class="box"><h3>${title}</h3><div class="dots">${[0,1,2,3].map(i=>`<i class="${i<v.length?'on':''}"></i>`).join('')}</div>
+  <div class="keys">${[1,2,3,4,5,6,7,8,9,'けす',0,'やめる'].map(x=>`<button data-k="${x}">${x}</button>`).join('')}</div></div>`};
+ draw();document.body.appendChild(el);
+ el.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const x=b.dataset.k;
+  if(x==='やめる'){el.remove();return}if(x==='けす'){v=v.slice(0,-1);draw();return}
+  if(v.length<4)v+=x;draw();if(v.length===4)setTimeout(()=>{const ok=cb(v);if(ok!==false)el.remove();else{v='';draw();el.querySelector('h3').textContent='ちがう ばんごう です'}},150)})}
+function mama(then){if(Date.now()<openUntil){then();return}
+ if(!S.pin){pinPad('ママの ばんごうを きめてね（4けた）',a=>{setTimeout(()=>pinPad('もう一度 おなじ ばんごう',b=>{if(a!==b)return false;S.pin=b;save();openUntil=Date.now()+180000;then()}),50)});return}
+ pinPad('ママの ばんごう',v=>{if(v!==S.pin)return false;openUntil=Date.now()+180000;then()})}
+
+/* ---- はなまるを つける ---- */
+const today=()=>ymd(new Date());
+function st(d){return S.st[d]||(S.st[d]={})}
+function give(d,id){const s=st(d);if(s[id]==='ok')return false;s[id]='ok';S.hana++;
+ const L=listOf(d);if(L.length&&L.every(q=>s[q.id]==='ok')&&!S.all[d]){S.all[d]=1;S.big++}return true}
+function show(big){const el=document.createElement('div');el.className='yr-pop'+(big?' big':'');
+ el.innerHTML=`<div>${hana(big?300:220,true,(Date.now()%97)+1)}<p>${big?'ぜんぶ できた！<br>おおきな はなまる！':'はなまる！'}</p></div>`;
+ document.body.appendChild(el);el.onclick=()=>el.remove();setTimeout(()=>el.remove(),big?3600:2200)}
+function prune(){const ks=Object.keys(S.st).sort();while(ks.length>60)delete S.st[ks.shift()];
+ for(const m of [S.off,S.extra,S.evOff])for(const k of Object.keys(m))if(k<ymd(new Date(Date.now()-40*864e5)))delete m[k]}
+
+/* ---- 画面 ---- */
+let root=null;
+function render(){if(!root)return;const d=today(),dt=new Date(),s=st(d),L=listOf(d),ev=eventsOf(d);
+ let auto=0;L.forEach(q=>{if(q.app&&s[q.id]!=='ok'&&didApp(q.app,d)){give(d,q.id);auto++}});if(auto){prune();save()}
+ const ok=L.filter(q=>s[q.id]==='ok').length,wait=L.filter(q=>s[q.id]==='wait').length,done=L.length&&ok===L.length;
+ const nm=(typeof DAILY!=='undefined'&&DAILY.getName())?DAILY.yobi('、'):'';
+ root.innerHTML=`<section class="yr-head"><div class="yr-m">${typeof CUTE!=='undefined'?CUTE.mascot(done?'cheer':'happy',120):''}</div>
+ <div><h1>きょうの やること</h1><div class="yr-date">${dt.getMonth()+1}月${dt.getDate()}日（${WD[dt.getDay()]}）${schoolOff(d)?'<span class="yr-tag">学校 お休み</span>':''}</div>
+ ${ev.length?`<div class="yr-ev">${ev.map(e=>`<span>${esc(e)}</span>`).join('')}</div>`:''}
+ <div class="yr-bub">${nm}${done?'ぜんぶ できたね！ すごい！':ok?`あと ${L.length-ok}こ！ がんばれ！`:'きょうも いっしょに がんばろう！'}</div></div></section>
+ <div class="yr-cnt"><span>${hana(40)} はなまる <b>${S.hana}</b> こ</span><span>${hana(30)}${hana(30)} おおきな はなまる <b>${S.big}</b> こ</span><span class="yr-n">${ok} / ${L.length}</span></div>
+ <ul class="yr-list">${L.map(q=>row(q,s[q.id]||'todo')).join('')||'<li class="yr-none">きょうの やることは ありません。ゆっくり やすもう！</li>'}</ul>
+ ${wait>=2?`<button class="yr-mama big" data-a="okall">まとめて ママOK（${wait}こ）</button>`:''}
+ ${done?`<div class="yr-done">${hana(120)}<b>ぜんぶ できた！ おおきな はなまる！</b></div>`:''}`}
+function row(q,t){const sub=q.sub?`<small>${q.sub.map(esc).join('<br>')}</small>`:'';let act;
+ if(t==='ok')act=hana(64,false,q.id.length*7+3);
+ else if(q.app)act=`<a class="yr-go yrapp" href="${APPURL[q.app]}">やる ▶</a>`;
+ else if(t==='wait')act=`<div class="yr-acts"><button class="yr-mama" data-a="ok" data-id="${esc(q.id)}">ママOK</button><button class="yr-undo" data-a="undo" data-id="${esc(q.id)}">まだだった</button></div>`;
+ else act=`<button class="yr-go" data-a="done" data-id="${esc(q.id)}">できた！</button>`;
+ const msg=t==='wait'?'<small class="w">ママに 見てもらってね</small>':q.app&&t!=='ok'?'<small>アプリで やると 自動で はなまる</small>':'';
+ return `<li class="yr-q ${t}${q.app?' isapp':''}"><div class="ic">${face(q)}</div><div class="tx"><b>${esc(q.name)}</b>${sub}${msg}</div><div class="ac">${act}</div></li>`}
+function onClick(e){const b=e.target.closest('[data-a]');if(!b||!root.contains(b))return;const a=b.dataset.a,id=b.dataset.id,d=today(),s=st(d);
+ if(a==='done'){s[id]='wait';save();render()}
+ else if(a==='undo'){delete s[id];save();render()}
+ else if(a==='ok'||a==='okall')mama(()=>{const ids=a==='ok'?[id]:listOf(d).filter(q=>s[q.id]==='wait').map(q=>q.id);
+  const had=!!S.all[d];ids.forEach(i=>give(d,i));prune();save();render();show(!had&&!!S.all[d])})}
+function mount(el){root=el;root.addEventListener('click',onClick);render();
+ const t=setInterval(()=>{if(root.dataset.day!==today()){root.dataset.day=today();render()}},60000);root.dataset.day=today()}
+
+/* ---- ママの せってい ---- */
+let setD=null;
+function settings(box){mama(()=>{setD=setD||today();drawSet(box)})}
+function chips(arr,key){return `<span class="wd">${[1,2,3,4,5,6,0].map(w=>`<button class="${arr[w]?'on':''}" data-${key}="${w}">${WD[w]}</button>`).join('')}</span>`}
+function drawSet(box){const d=setD,L=(()=>{const off=S.off[d]||[];S.off[d]=[];const all=listOf(d);S.off[d]=off;if(!off.length)delete S.off[d];return all})(),off=S.off[d]||[];
+ const wd=pd(d).getDay(),evs=S.ev.map((x,i)=>({...x,i})).filter(x=>x.wd===wd),eo=S.evOff[d]||[];
+ box.innerHTML=`<div class="yr-set">
+ <h4>① 日にちを えらんで 変える</h4>
+ <div class="row"><input type="date" id="ysD" value="${d}"><span>（${WD[wd]}）</span></div>
+ <p>その日だけ「なし」に したい やることの チェックを はずします（塾の宿題が ない日 など）。</p>
+ <ul class="chk">${L.map(q=>`<li><label><input type="checkbox" data-off="${esc(q.id)}" ${off.includes(q.id)?'':'checked'}> ${esc(q.name)}</label></li>`).join('')}</ul>
+ ${evs.length?`<p>この日の よてい（お休みなら チェックを はずす）</p><ul class="chk">${evs.map(x=>`<li><label><input type="checkbox" data-evoff="${x.i}" ${eo.includes(x.i)?'':'checked'}> ${esc(x.name)}</label></li>`).join('')}</ul>`:''}
+ <div class="row"><input id="ysX" placeholder="この日だけの やること（れい：絵の具を もっていく）"><button data-s="addx">ついか</button></div>
+ ${(S.extra[d]||[]).length?`<ul class="chk">${S.extra[d].map((x,i)=>`<li>${esc(x.name)} <button class="del" data-delx="${i}">けす</button></li>`).join('')}</ul>`:''}
+ <h4>② いつもの やること（曜日）</h4>
+ <ul class="items">${S.items.map((q,i)=>`<li><input data-nm="${i}" value="${esc(q.name)}">${chips(q.days,'dw-'+i)}
+  ${q.app?'<span class="note">アプリ</span>':`<label class="sch"><input type="checkbox" data-sch="${i}" ${q.school?'checked':''}> 学校が お休みの日は 出さない</label>`}
+  <button class="del" data-deli="${i}">けす</button></li>`).join('')}</ul>
+ <div class="row"><input id="ysN" placeholder="あたらしい やること"><button data-s="addi">ふやす</button></div>
+ <h4>③ よてい（曜日）</h4>
+ <ul class="chk">${S.ev.map((x,i)=>`<li>${WD[x.wd]}曜　${esc(x.name)}${x.juku?'（塾）':''} <button class="del" data-dele="${i}">けす</button></li>`).join('')}</ul>
+ <div class="row"><select id="ysEw">${[1,2,3,4,5,6,0].map(w=>`<option value="${w}">${WD[w]}曜</option>`).join('')}</select><input id="ysEn" placeholder="よていの 名前"><label class="sch"><input type="checkbox" id="ysEj"> 塾</label><button data-s="adde">ついか</button></div>
+ <h4>④ お休みの 期間</h4>
+ <p>学校の お休み：「学校が お休みの日は 出さない」やることが 出なくなります。塾の お休み：塾の よていが 出なくなります（塾の宿題は カレンダーの とおり 出ます）。</p>
+ <ul class="chk">${S.hol.map((r,i)=>`<li>${r.from.slice(5).replace('-','/')}〜${r.to.slice(5).replace('-','/')}　${esc(r.name)}（${r.school?'学校':''}${r.school&&r.juku?'・':''}${r.juku?'塾':''}） <button class="del" data-delh="${i}">けす</button></li>`).join('')}</ul>
+ <div class="row"><input type="date" id="ysHf"> 〜 <input type="date" id="ysHt"><input id="ysHn" placeholder="名前（れい：春休み）"><label class="sch"><input type="checkbox" id="ysHs" checked> 学校</label><label class="sch"><input type="checkbox" id="ysHj"> 塾</label><button data-s="addh">ついか</button></div>
+ <h4>⑤ ママの ばんごう</h4><div class="row"><button data-s="pin">ばんごうを かえる</button></div>
+ <p class="ok" id="ysMsg"></p></div>`;
+ const msg=t=>{const m=box.querySelector('#ysMsg');if(m)m.textContent=t};
+ const done=t=>{prune();save();drawSet(box);msg(t||'ほぞん しました');render()};
+ box.querySelector('#ysD').onchange=e=>{if(e.target.value){setD=e.target.value;drawSet(box)}};
+ box.onchange=e=>{const x=e.target;
+  if(x.dataset.off){const a=S.off[d]||[],id=x.dataset.off;S.off[d]=x.checked?a.filter(i=>i!==id):[...a,id];done()}
+  else if(x.dataset.evoff!=null){const a=S.evOff[d]||[],i=+x.dataset.evoff;S.evOff[d]=x.checked?a.filter(j=>j!==i):[...a,i];done()}
+  else if(x.dataset.nm!=null){const v=x.value.trim();if(v){S.items[+x.dataset.nm].name=v;done()}}
+  else if(x.dataset.sch!=null){S.items[+x.dataset.sch].school=x.checked?1:0;done()}};
+ box.onclick=e=>{const b=e.target.closest('button');if(!b)return;const ds=b.dataset;
+  for(const k of Object.keys(ds))if(k.startsWith('dw-')){const q=S.items[+k.slice(3)],w=+ds[k];q.days[w]=q.days[w]?0:1;done();return}
+  if(ds.deli!=null){const q=S.items[+ds.deli];if(b.dataset.sure!=='1'){b.dataset.sure='1';b.textContent='ほんとうに けす？';return}S.items.splice(+ds.deli,1);done('「'+q.name+'」を けしました')}
+  else if(ds.delx!=null){S.extra[d].splice(+ds.delx,1);if(!S.extra[d].length)delete S.extra[d];done()}
+  else if(ds.dele!=null){S.ev.splice(+ds.dele,1);S.evOff={};done()}
+  else if(ds.delh!=null){S.hol.splice(+ds.delh,1);done()}
+  else if(ds.s==='addx'){const v=box.querySelector('#ysX').value.trim();if(!v)return;(S.extra[d]=S.extra[d]||[]).push({id:'x'+Date.now().toString(36),name:v});done()}
+  else if(ds.s==='addi'){const v=box.querySelector('#ysN').value.trim();if(!v)return;S.items.splice(S.items.findIndex(q=>q.app)<0?S.items.length:S.items.findIndex(q=>q.app),0,{id:'i'+Date.now().toString(36),name:v,icon:'star',days:WK.slice(),school:0});done()}
+  else if(ds.s==='adde'){const v=box.querySelector('#ysEn').value.trim();if(!v)return;S.ev.push({wd:+box.querySelector('#ysEw').value,name:v,juku:box.querySelector('#ysEj').checked?1:0});done()}
+  else if(ds.s==='addh'){const f=box.querySelector('#ysHf').value,t=box.querySelector('#ysHt').value,n=box.querySelector('#ysHn').value.trim()||'お休み',sc=box.querySelector('#ysHs').checked,jk=box.querySelector('#ysHj').checked;
+   if(!f||!t||t<f){msg('はじめと おわりの 日を えらんでください');return}if(!sc&&!jk){msg('学校か 塾に チェックを いれてください');return}
+   S.hol.push({from:f,to:t,name:n,school:sc?1:0,juku:jk?1:0});done()}
+  else if(ds.s==='pin'){S.pin='';openUntil=0;save();mama(()=>msg('ばんごうを かえました'))}}}
+
+/* ---- かんじ・えいごの きろくの ひっこし ---- */
+const MOVE=/^(kanji-|ken-|neko-|star-|pair-|bubble-|fish-|eigo-|inu-|dia-|epair-|hone-)/;
+function importCode(code){code=String(code||'').trim();const m=code.match(/^HIKKOSHI1:([A-Za-z0-9+/=]+)$/);if(!m)return 'コードが よめませんでした。ぜんぶ コピーして はりつけてください。';
+ let o;try{o=JSON.parse(decodeURIComponent(escape(atob(m[1]))))}catch(e){return 'コードが こわれているようです。もう一度 コピーしてください。'}
+ let n=0;for(const [k,v] of Object.entries(o)){if(!MOVE.test(k)||typeof v!=='string')continue;
+  if(/-log-v1$/.test(k)){let a=[],b=[];try{a=JSON.parse(localStorage.getItem(k)||'[]')}catch(e){}try{b=JSON.parse(v)}catch(e){}
+   if(!Array.isArray(a))a=[];if(!Array.isArray(b))b=[];const seen=new Set(a.map(x=>x&&x.t));b.forEach(x=>{if(x&&!seen.has(x.t))a.push(x)});a.sort((x,y)=>(x.t||0)-(y.t||0));localStorage.setItem(k,JSON.stringify(a))}
+  else localStorage.setItem(k,v);n++}
+ if(o['sansu-name-v1']&&!localStorage.getItem('sansu-name-v1'))localStorage.setItem('sansu-name-v1',o['sansu-name-v1']);
+ return n?`うけとりました（${n}こ の きろく）。`:'うつす きろくが ありませんでした。'}
+function moveForm(box){box.innerHTML=`<p>前の「かんじ」「えいご」の アイコンで「おうちの方へ」→「ひっこしコード」を コピーして、ここに はりつけてください。</p>
+ <textarea id="hkIn" rows="3" placeholder="HIKKOSHI1:..."></textarea><div class="nmrow"><button id="hkGo">うけとる</button></div><p class="ok" id="hkMsg"></p>`;
+ box.querySelector('#hkGo').onclick=()=>{const r=importCode(box.querySelector('#hkIn').value);box.querySelector('#hkMsg').textContent=r;if(r.startsWith('うけとり'))setTimeout(()=>location.reload(),1500)}}
+
+return {mount,render,settings,moveForm,hana,listOf,eventsOf,_S:()=>S};
+})();
+
 function draw(){const s=DAILY.snap(),st=DAILY.streak();
 document.getElementById('me').innerHTML=`<div>${CUTE.mascot('happy',110)}</div><div>${DAILY.getName()?`<div class="hi">${DAILY.yobi('、')}きょうも がんばろう！</div>`:''}<div class="hc">${CUTE.heartSvg(36)} ハート <b>${s.h}</b> こ</div><div class="st">${CUTE.crownSvg(24)} いま <b>${st}</b> 日 れんぞく</div></div>`;
-document.getElementById('gm').innerHTML=GAME.card();const nb=document.getElementById('nmbox');nb.innerHTML=DAILY.nameForm();DAILY.bindName(nb,draw)}
-draw();
+document.getElementById('gm').innerHTML=GAME.card();YR.render();const nb=document.getElementById('nmbox');nb.innerHTML=DAILY.nameForm();DAILY.bindName(nb,draw)}
+YR.mount(document.getElementById('yr'));draw();
+document.getElementById('yrOpen').onclick=()=>YR.settings(document.getElementById('yrset'));YR.moveForm(document.getElementById('hk'));
 addEventListener('pageshow',e=>{if(e.persisted)location.reload()});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)YR.render()});
 try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}
 try{if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{})}catch(e){}
 </script>

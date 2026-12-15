@@ -703,12 +703,12 @@ function defaults(){return {
   {id:'a-sansu',name:'さんすう れんしゅう',app:'sansu',days:ALL.slice()},
   {id:'a-kanji',name:'かんじ と けん',app:'kanji',days:ALL.slice()},
   {id:'a-eigo',name:'えいご ABC',app:'eigo',days:ALL.slice()}],
- ev:[{wd:2,name:'塾（国語）',juku:1},{wd:4,name:'塾（算数）',juku:1},{wd:6,name:'英語教室'},{wd:0,name:'フラダンス'}],
+ ev:[{wd:2,name:'塾（国語）',juku:1,hana:1},{wd:4,name:'塾（算数）',juku:1,hana:1},{wd:6,name:'英語教室',hana:1},{wd:0,name:'フラダンス',hana:0}],
  hol:[{from:'2026-12-22',to:'2027-01-06',name:'塾の お休み（冬期講習の日だけ）',juku:1},
       {from:'2026-12-24',to:'2027-01-06',name:'学校の 冬休み',school:1}],
  extra:{},off:{},evOff:{},st:{},hana:0,big:0,all:{},pin:''}}
 let S;
-function load(){try{const v=JSON.parse(localStorage.getItem(K));if(v&&v.items){S=Object.assign(defaults(),v);return}}catch(e){}S=defaults()}
+function load(){try{const v=JSON.parse(localStorage.getItem(K));if(v&&v.items){S=Object.assign(defaults(),v);S.ev.forEach(x=>{if(x.hana===undefined)x.hana=(x.juku||/英語/.test(x.name))?1:0});return}}catch(e){}S=defaults()}
 function save(){try{localStorage.setItem(K,JSON.stringify(S))}catch(e){}}
 load();
 
@@ -725,7 +725,10 @@ function listOf(d){const wd=pd(d).getDay(),off=S.off[d]||[],so=schoolOff(d);
  const base=S.items.filter(q=>q.days[wd]&&!(q.school&&so));
  const life=base.filter(q=>!q.app),apps=base.filter(q=>q.app);
  const ex=(S.extra[d]||[]).map(x=>({...x,icon:x.icon||'star'}));
- return [...life,...jukuOf(d),...ex,...apps].filter(q=>!off.includes(q.id))}
+ return [...life,...evQuests(d),...jukuOf(d),...ex,...apps].filter(q=>!off.includes(q.id))}
+function evQuests(d){const wd=pd(d).getDay(),eo=S.evOff[d]||[],jo=jukuOff(d),J=(typeof JUKU!=='undefined'&&JUKU[d])||{},o=[];
+ S.ev.forEach((x,i)=>{if(x.hana&&x.wd===wd&&!(x.juku&&jo)&&!eo.includes(i))o.push({id:'e'+i,name:x.name+'に いく',icon:'go'})});
+ if(J.w)o.push({id:'e-w',name:'冬期講習に いく',icon:'go'});return o}
 function eventsOf(d){const wd=pd(d).getDay(),eo=S.evOff[d]||[],jo=jukuOff(d),J=(typeof JUKU!=='undefined'&&JUKU[d])||{};
  const e=S.ev.map((x,i)=>({...x,i})).filter(x=>x.wd===wd&&!(x.juku&&jo)&&!eo.includes(x.i)).map(x=>x.name);
  if(J.w)e.unshift('冬期講習');return e}
@@ -743,6 +746,7 @@ const IC={
  pencil:'<rect x="9" y="8" width="24" height="32" rx="5" fill="#fff" stroke="#c9b48a" stroke-width="2.5"/><path d="M14 17h13M14 23h13M14 29h9" stroke="#d9c9a6" stroke-width="2.2" stroke-linecap="round"/><path d="M38 12l4 4-14 14-5 1 1-5z" fill="#ffd66b" stroke="#d9a520" stroke-width="2" stroke-linejoin="round"/>',
  juku:'<path d="M6 12q9-5 18 0v28q-9-5-18 0z" fill="#ffd1e0" stroke="#e07a9a" stroke-width="2.2" stroke-linejoin="round"/><path d="M42 12q-9-5-18 0v28q9-5 18 0z" fill="#d6ecff" stroke="#7fb8e6" stroke-width="2.2" stroke-linejoin="round"/><path d="M11 19h8M11 25h8M29 19h8M29 25h8" stroke="#fff" stroke-width="2.4" stroke-linecap="round"/>',
  abc:'<rect x="5" y="11" width="38" height="26" rx="13" fill="#ffe08a" stroke="#e0b030" stroke-width="2.2"/><text x="24" y="29" text-anchor="middle" font-family="Arial Rounded MT Bold,Arial,sans-serif" font-weight="900" font-size="13" fill="#9a6a00">ABC</text>',
+ go:'<path d="M17 12q7-8 14 0" stroke="#e07a9a" stroke-width="2.4" fill="none"/><rect x="10" y="12" width="28" height="28" rx="8" fill="#ffc9d9" stroke="#e07a9a" stroke-width="2.4"/><path d="M10 23h28" stroke="#e07a9a" stroke-width="2.4"/><rect x="21" y="25" width="6" height="6" rx="2" fill="#ffe08a" stroke="#e0b030" stroke-width="1.6"/>',
  star:'<path d="M24 6l5 11 12 1-9 8 3 12-11-6-11 6 3-12-9-8 12-1z" fill="#ffe08a" stroke="#e0b030" stroke-width="2.2" stroke-linejoin="round"/>'};
 const icon=(k,s=44)=>`<svg viewBox="0 0 48 48" width="${s}" height="${s}" aria-hidden="true">${IC[k]||IC.star}</svg>`;
 function face(q,s=52){if(q.app==='sansu'&&typeof CUTE!=='undefined')return CUTE.mascot('happy',s);
@@ -844,8 +848,8 @@ function drawSet(box){const d=setD,L=(()=>{const off=S.off[d]||[];S.off[d]=[];co
   <button class="del" data-deli="${i}">けす</button></li>`).join('')}</ul>
  <div class="row"><input id="ysN" placeholder="あたらしい やること"><button data-s="addi">ふやす</button></div>
  <h4>③ よてい（曜日）</h4>
- <ul class="chk">${S.ev.map((x,i)=>`<li>${WD[x.wd]}曜　${esc(x.name)}${x.juku?'（塾）':''} <button class="del" data-dele="${i}">けす</button></li>`).join('')}</ul>
- <div class="row"><select id="ysEw">${[1,2,3,4,5,6,0].map(w=>`<option value="${w}">${WD[w]}曜</option>`).join('')}</select><input id="ysEn" placeholder="よていの 名前"><label class="sch"><input type="checkbox" id="ysEj"> 塾</label><button data-s="adde">ついか</button></div>
+ <ul class="chk">${S.ev.map((x,i)=>`<li>${WD[x.wd]}曜　${esc(x.name)}${x.juku?'（塾）':''} <button class="${x.hana?'':'del'}" data-evh="${i}">${x.hana?'はなまる あり':'はなまる なし'}</button> <button class="del" data-dele="${i}">けす</button></li>`).join('')}</ul>
+ <div class="row"><select id="ysEw">${[1,2,3,4,5,6,0].map(w=>`<option value="${w}">${WD[w]}曜</option>`).join('')}</select><input id="ysEn" placeholder="よていの 名前"><label class="sch"><input type="checkbox" id="ysEj"> 塾</label><label class="sch"><input type="checkbox" id="ysEh" checked> はなまる</label><button data-s="adde">ついか</button></div>
  <h4>④ お休みの 期間</h4>
  <p>学校の お休み：「学校が お休みの日は 出さない」やることが 出なくなります。塾の お休み：塾の よていが 出なくなります（塾の宿題は カレンダーの とおり 出ます）。</p>
  <ul class="chk">${S.hol.map((r,i)=>`<li>${r.from.slice(5).replace('-','/')}〜${r.to.slice(5).replace('-','/')}　${esc(r.name)}（${r.school?'学校':''}${r.school&&r.juku?'・':''}${r.juku?'塾':''}） <button class="del" data-delh="${i}">けす</button></li>`).join('')}</ul>
@@ -864,11 +868,12 @@ function drawSet(box){const d=setD,L=(()=>{const off=S.off[d]||[];S.off[d]=[];co
   for(const k of Object.keys(ds))if(k.startsWith('dw-')){const q=S.items[+k.slice(3)],w=+ds[k];q.days[w]=q.days[w]?0:1;done();return}
   if(ds.deli!=null){const q=S.items[+ds.deli];if(b.dataset.sure!=='1'){b.dataset.sure='1';b.textContent='ほんとうに けす？';return}S.items.splice(+ds.deli,1);done('「'+q.name+'」を けしました')}
   else if(ds.delx!=null){S.extra[d].splice(+ds.delx,1);if(!S.extra[d].length)delete S.extra[d];done()}
+  else if(ds.evh!=null){const x=S.ev[+ds.evh];x.hana=x.hana?0:1;done()}
   else if(ds.dele!=null){S.ev.splice(+ds.dele,1);S.evOff={};done()}
   else if(ds.delh!=null){S.hol.splice(+ds.delh,1);done()}
   else if(ds.s==='addx'){const v=box.querySelector('#ysX').value.trim();if(!v)return;(S.extra[d]=S.extra[d]||[]).push({id:'x'+Date.now().toString(36),name:v});done()}
   else if(ds.s==='addi'){const v=box.querySelector('#ysN').value.trim();if(!v)return;S.items.splice(S.items.findIndex(q=>q.app)<0?S.items.length:S.items.findIndex(q=>q.app),0,{id:'i'+Date.now().toString(36),name:v,icon:'star',days:WK.slice(),school:0});done()}
-  else if(ds.s==='adde'){const v=box.querySelector('#ysEn').value.trim();if(!v)return;S.ev.push({wd:+box.querySelector('#ysEw').value,name:v,juku:box.querySelector('#ysEj').checked?1:0});done()}
+  else if(ds.s==='adde'){const v=box.querySelector('#ysEn').value.trim();if(!v)return;S.ev.push({wd:+box.querySelector('#ysEw').value,name:v,juku:box.querySelector('#ysEj').checked?1:0,hana:box.querySelector('#ysEh').checked?1:0});done()}
   else if(ds.s==='addh'){const f=box.querySelector('#ysHf').value,t=box.querySelector('#ysHt').value,n=box.querySelector('#ysHn').value.trim()||'お休み',sc=box.querySelector('#ysHs').checked,jk=box.querySelector('#ysHj').checked;
    if(!f||!t||t<f){msg('はじめと おわりの 日を えらんでください');return}if(!sc&&!jk){msg('学校か 塾に チェックを いれてください');return}
    S.hol.push({from:f,to:t,name:n,school:sc?1:0,juku:jk?1:0});done()}

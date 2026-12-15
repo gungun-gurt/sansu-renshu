@@ -45,10 +45,9 @@ h4{margin:12px 0 4px;font-size:17px}.pt{margin:4px 0 10px}
 .yr-undo{background:none;border:0;color:var(--mute);font:inherit;font-size:14px;text-decoration:underline;min-height:36px;cursor:pointer}
 .yr-none{background:#fff;border:3px dashed var(--line);border-radius:22px;padding:18px;text-align:center}
 .yr-done{display:flex;align-items:center;gap:12px;justify-content:center;background:#fff;border:3px solid #ffc9c9;border-radius:22px;padding:10px;margin-top:12px;font-size:22px;color:#e03131}
-.hana path{fill:none;stroke:#e8364f;stroke-width:4.2;stroke-linecap:round;stroke-linejoin:round}
 .hana.draw path{stroke-dasharray:1;stroke-dashoffset:1;animation:hdraw .75s ease-in-out forwards}.hana.draw path+path{animation-duration:1s;animation-delay:.7s}
 @keyframes hdraw{to{stroke-dashoffset:0}}
-.yr-pop{position:fixed;inset:0;display:grid;place-items:center;background:rgba(255,246,227,.82);z-index:50;text-align:center;font-size:30px;font-weight:900;color:#e8364f}.yr-pop p{margin:4px 0 0;font-size:34px;font-weight:900;color:#e8364f;line-height:1.4}
+.yr-pop{position:fixed;inset:0;display:grid;place-items:center;background:rgba(255,253,248,.9);z-index:50;text-align:center;font-size:30px;font-weight:900;color:#e8364f}.yr-pop p{margin:4px 0 0;font-size:34px;font-weight:900;color:#dc4a2a;line-height:1.4}
 .yr-pin{position:fixed;inset:0;background:rgba(43,36,51,.45);display:grid;place-items:center;z-index:60}
 .yr-pin .box{background:#fff;border-radius:26px;padding:18px 22px;width:min(340px,92vw);text-align:center}.yr-pin h3{margin:0 0 10px;font-size:20px}
 .yr-pin .dots{display:flex;justify-content:center;gap:14px;margin-bottom:12px}.yr-pin .dots i{width:18px;height:18px;border-radius:50%;border:3px solid #ffa8c5}.yr-pin .dots i.on{background:#ff5c8a;border-color:#ff5c8a}
@@ -749,17 +748,22 @@ function face(q,s=52){if(q.app==='sansu'&&typeof CUTE!=='undefined')return CUTE.
  if(q.app==='eigo'&&typeof INU!=='undefined')return INU.mascot('happy',s);return icon(q.icon)}
 
 /* ---- 手書きふうの はなまる ---- */
-function hanaPaths(seed){let k=seed||1;const rnd=()=>{k=(k*9301+49297)%233280;return k/233280};
- const j1=rnd()*6,j2=rnd()*6,P=[];
- let a='';const T=1.85*2*Math.PI,a0=-0.6;          // まんなかの うずまき
- for(let i=0;i<=90;i++){const t=i/90,th=a0+t*T,r=5+19*t+1.2*Math.sin(t*9+j1);
-  a+=(i?'L':'M')+(50+r*Math.cos(th)*1.06).toFixed(1)+' '+(50+r*Math.sin(th)*.94).toFixed(1)}
- P.push(a);let b='';const n=7,b0=-1.9;               // まわりの はなびら
- for(let i=0;i<=150;i++){const t=i/150,ph=b0+t*(2*Math.PI+.35),r=30+13*Math.abs(Math.sin((ph-b0)*n/2))+.9*Math.sin(t*13+j2);
-  b+=(i?'L':'M')+(50+r*Math.cos(ph)).toFixed(1)+' '+(50+r*Math.sin(ph)*.97).toFixed(1)}
- P.push(b);return P}
-function hana(size=56,anim=false,seed=3){const [a,b]=hanaPaths(seed);
- return `<svg class="hana${anim?' draw':''}" viewBox="0 0 100 100" width="${size}" height="${size}" aria-label="はなまる"><path d="${a}" pathLength="1"/><path d="${b}" pathLength="1"/></svg>`}
+/* かおりさんの 見本（12/15）に そって：まんなかの うずまき → 外の はなびら7まい、クーピーふうの ざらざら線 */
+function rng(s){return()=>{s=(s*9301+49297)%233280;return s/233280}}
+function hana(size=56,anim=false,seed=3){const r=rng(seed),j1=r()*6,j2=r()*6,j3=r()*6;
+ const f=n=>n.toFixed(1);let a='';
+ const T=2.35*2*Math.PI,a0=Math.PI*.15;
+ for(let i=0;i<=160;i++){const t=i/160,th=a0+t*T,rr=(4+28*Math.pow(t,1.05))*(1+.07*Math.sin(3*th+j1))+1.1*Math.sin(t*11+j2);
+  a+=(i?'L':'M')+f(50+rr*Math.cos(th))+' '+f(50+rr*Math.sin(th)*.96)}
+ let b='';const n=7,b0=a0+T-0.25,R0=30.5,amp=16.5;
+ for(let i=0;i<=420;i++){const t=i/420,ph=b0+t*(2*Math.PI+.12),k=(ph-b0)*n/2,s=Math.abs(Math.sin(k));
+  // はなびらの つなぎめに 小さな くるん
+  const lp=Math.exp(-Math.pow(Math.sin(k)/.09,2))*2.2;
+  const rr=R0+amp*Math.pow(s,.55)+1.2*Math.sin(t*17+j3)-lp;
+  const tw=lp*.9*Math.cos(k*2);
+  b+=(i?'L':'M')+f(50+rr*Math.cos(ph+tw*.03))+' '+f(50+rr*Math.sin(ph+tw*.03))}
+ const id='hm'+seed+'_'+Math.round(r()*1e6);
+ return `<svg class="hana${anim?' draw':''}" viewBox="0 0 100 100" width="${size}" height="${size}"><defs><filter id="${id}" x="-5%" y="-5%" width="110%" height="110%"><feTurbulence type="fractalNoise" baseFrequency="1.6" numOctaves="2" seed="${seed}" result="n"/><feColorMatrix in="n" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 -1.5 1.45" result="m"/><feComposite in="SourceGraphic" in2="m" operator="in"/></filter></defs><g ${size>=90?`filter="url(#${id})"`:''} fill="none" stroke="#dc4a2a" stroke-width="${size>=90?2.2:size>=50?3.6:4.4}" stroke-linecap="round" stroke-linejoin="round"><path d="${a}" pathLength="1"/><path d="${b}" pathLength="1"/></g></svg>`}
 
 /* ---- ママの ばんごう ---- */
 let openUntil=0;
@@ -780,7 +784,7 @@ function st(d){return S.st[d]||(S.st[d]={})}
 function give(d,id){const s=st(d);if(s[id]==='ok')return false;s[id]='ok';S.hana++;
  const L=listOf(d);if(L.length&&L.every(q=>s[q.id]==='ok')&&!S.all[d]){S.all[d]=1;S.big++}return true}
 function show(big){const el=document.createElement('div');el.className='yr-pop'+(big?' big':'');
- el.innerHTML=`<div>${hana(big?300:220,true,(Date.now()%97)+1)}<p>${big?'ぜんぶ できた！<br>おおきな はなまる！':'はなまる！'}</p></div>`;
+ el.innerHTML=`<div>${hana(big?400:320,true,(Date.now()%97)+1)}<p>${big?'ぜんぶ できた！<br>おおきな はなまる！':'はなまる！'}</p></div>`;
  document.body.appendChild(el);el.onclick=()=>el.remove();setTimeout(()=>el.remove(),big?3600:2200)}
 function prune(){const ks=Object.keys(S.st).sort();while(ks.length>60)delete S.st[ks.shift()];
  for(const m of [S.off,S.extra,S.evOff])for(const k of Object.keys(m))if(k<ymd(new Date(Date.now()-40*864e5)))delete m[k]}

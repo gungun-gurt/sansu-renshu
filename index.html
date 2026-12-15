@@ -43,6 +43,7 @@ h4{margin:12px 0 4px;font-size:17px}.pt{margin:4px 0 10px}
 .yr-acts{display:flex;flex-direction:column;align-items:flex-end;gap:2px}
 .yr-mama{min-height:52px;border:0;border-radius:16px;background:#ffd43b;color:#5c3d00;font:inherit;font-size:19px;font-weight:900;padding:0 16px;box-shadow:0 4px 0 #e0a400;cursor:pointer}.yr-mama.big{width:100%;margin-top:12px;min-height:60px;font-size:21px}
 .yr-undo{background:none;border:0;color:var(--mute);font:inherit;font-size:14px;text-decoration:underline;min-height:36px;cursor:pointer}
+.yr-past{margin:18px 4px 8px;font-size:19px;color:#e8590c}
 .yr-none{background:#fff;border:3px dashed var(--line);border-radius:22px;padding:18px;text-align:center}
 .yr-done{display:flex;align-items:center;gap:12px;justify-content:center;background:#fff;border:3px solid #ffc9c9;border-radius:22px;padding:10px;margin-top:12px;font-size:22px;color:#e03131}
 .hana.draw path{stroke-dasharray:1;stroke-dashoffset:1;animation:hdraw .75s ease-in-out forwards}.hana.draw path+path{animation-duration:1s;animation-delay:.7s}
@@ -802,16 +803,20 @@ function render(){if(!root)return;const d=today(),dt=new Date(),s=st(d),L=listOf
  <div class="yr-bub">${nm}${done?'ぜんぶ できたね！ すごい！':ok?`あと ${L.length-ok}こ！ がんばれ！`:'きょうも いっしょに がんばろう！'}</div></div></section>
  <div class="yr-cnt"><span>${hana(40)} はなまる <b>${S.hana}</b> こ</span><span>${hana(30)}${hana(30)} おおきな はなまる <b>${S.big}</b> こ</span><span class="yr-n">${ok} / ${L.length}</span></div>
  <ul class="yr-list">${L.map(q=>row(q,s[q.id]||'todo')).join('')||'<li class="yr-none">きょうの やることは ありません。ゆっくり やすもう！</li>'}</ul>
- ${wait>=2?`<button class="yr-mama big" data-a="okall">まとめて ママOK（${wait}こ）</button>`:''}
+ ${wait>=2?`<button class="yr-mama big" data-a="okall">まとめて ママOK（${wait}こ）</button>`:''}${pastWait()}
  ${done?`<div class="yr-done">${hana(120)}<b>ぜんぶ できた！ おおきな はなまる！</b></div>`:''}`}
-function row(q,t){const sub=q.sub?`<small>${q.sub.map(esc).join('<br>')}</small>`:'';let act;
+function pastWait(){let h='';for(let k=3;k>=1;k--){const x=new Date();x.setDate(x.getDate()-k);const dd=ymd(x),s2=S.st[dd];if(!s2)continue;
+  const W=listOf(dd).filter(q=>s2[q.id]==='wait');if(!W.length)continue;
+  h+=`<h3 class="yr-past">${x.getMonth()+1}月${x.getDate()}日（${WD[x.getDay()]}）の ママOK まち</h3><ul class="yr-list">${W.map(q=>row(q,'wait',dd)).join('')}</ul>${W.length>=2?`<button class="yr-mama big" data-a="okall" data-d="${dd}">まとめて ママOK（${W.length}こ）</button>`:''}`}
+ return h}
+function row(q,t,dd){const da=dd?` data-d="${dd}"`:'';const sub=q.sub?`<small>${q.sub.map(esc).join('<br>')}</small>`:'';let act;
  if(t==='ok')act=hana(64,false,q.id.length*7+3);
  else if(q.app)act=`<a class="yr-go yrapp" href="${APPURL[q.app]}">やる ▶</a>`;
- else if(t==='wait')act=`<div class="yr-acts"><button class="yr-mama" data-a="ok" data-id="${esc(q.id)}">ママOK</button><button class="yr-undo" data-a="undo" data-id="${esc(q.id)}">まだだった</button></div>`;
+ else if(t==='wait')act=`<div class="yr-acts"><button class="yr-mama" data-a="ok" data-id="${esc(q.id)}"${da}>ママOK</button><button class="yr-undo" data-a="undo" data-id="${esc(q.id)}"${da}>まだだった</button></div>`;
  else act=`<button class="yr-go" data-a="done" data-id="${esc(q.id)}">できた！</button>`;
  const msg=t==='wait'?'<small class="w">ママに 見てもらってね</small>':q.app&&t!=='ok'?'<small>アプリで やると 自動で はなまる</small>':'';
  return `<li class="yr-q ${t}${q.app?' isapp':''}"><div class="ic">${face(q)}</div><div class="tx"><b>${esc(q.name)}</b>${sub}${msg}</div><div class="ac">${act}</div></li>`}
-function onClick(e){const b=e.target.closest('[data-a]');if(!b||!root.contains(b))return;const a=b.dataset.a,id=b.dataset.id,d=today(),s=st(d);
+function onClick(e){const b=e.target.closest('[data-a]');if(!b||!root.contains(b))return;const a=b.dataset.a,id=b.dataset.id,d=b.dataset.d||today(),s=st(d);
  if(a==='done'){s[id]='wait';save();render()}
  else if(a==='undo'){delete s[id];save();render()}
  else if(a==='ok'||a==='okall')mama(()=>{const ids=a==='ok'?[id]:listOf(d).filter(q=>s[q.id]==='wait').map(q=>q.id);

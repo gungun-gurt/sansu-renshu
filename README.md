@@ -4,7 +4,7 @@
 
 | アプリ | URL |
 | --- | --- |
-| 🧮 **さんすう れんしゅう**（3つのアプリ） | https://gungun-gurt.github.io/sansu-renshu/ |
+| 📋 **きょうの やること**＋さんすう・かんじ・えいご（アイコンは これ1つ） | https://gungun-gurt.github.io/sansu-renshu/ |
 | ✏️ **かんじ と けん** | https://gungun-gurt.github.io/sansu-renshu/kanji/ |
 | 🔤 **えいご ABC**（アルファベット・かんたんな えいご） | https://gungun-gurt.github.io/sansu-renshu/eigo/ |
 

@@ -821,7 +821,7 @@ function render(){if(!root)return;const d=today(),dt=new Date(),s=st(d),L=listOf
  <div class="yr-cnt"><span>きょう できた</span><span class="yr-n">${ok} / ${L.length}</span></div>
  <ul class="yr-list">${L.map(q=>row(q,s[q.id]||'todo')).join('')||'<li class="yr-none">きょうの やることは ありません。ゆっくり やすもう！</li>'}</ul>
  ${wait>=2?`<button class="yr-mama big" data-a="okall">まとめて ママOK（${wait}こ）</button>`:''}${pastWait()}
- ${done?`<div class="yr-done">${hana(120)}<b>ぜんぶ できた！ おおきな はなまる！</b></div>`:''}${otCard()}${hanaCard()}${rwCard()}`}
+ ${done?`<div class="yr-done">${hana(120)}<b>ぜんぶ できた！ ボーナス はなまる +3こ</b></div>`:''}${otCard()}${hanaCard()}${rwCard()}`}
 function otCard(){const O=S.ot||[];if(!O.length)return '';
  return `<section class="yr-ot"><h3>おてつだい <small>（やらなくても OK）</small></h3><ul>${O.map((o,i)=>{const full=o.cnt>=o.need;
   return `<li><div class="nm"><b>${esc(o.name)}</b><span class="cells">${Array.from({length:o.need},(_,k)=>`<i class="${k<o.cnt?'on':''}">${k<o.cnt?'✓':''}</i>`).join('')}</span>

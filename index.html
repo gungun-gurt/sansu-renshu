@@ -6,7 +6,7 @@
 <title>きょうの やること</title>
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="さんすう">
+<meta name="apple-mobile-web-app-title" content="やること">
 <meta name="theme-color" content="#fff6e3">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon-180.png?v=2">
@@ -78,8 +78,9 @@ h4{margin:12px 0 4px;font-size:17px}.pt{margin:4px 0 10px}
 <details id="par"><summary>おうちの方へ</summary>
 <h4>やることの せってい（ママの ばんごう）</h4><p class="pt">曜日ごとの やること、その日だけ「なし」にする、お休みの期間、よていを 変えられます。ひらくときに ママの ばんごう（4けた）を 入れます。</p><div id="yrset"><button id="yrOpen">せっていを ひらく</button></div>
 <h4>ママOK と はなまる</h4><p class="pt">お子さんが「できた！」を おしたら、ママが「ママOK」→ ばんごう で はなまるが つきます（ばんごうを 入れてから 3分間は ばんごう なしで つけられます）。さんすう・かんじ・えいごは アプリで やると 自動で はなまるに なります。塾の宿題は カレンダーの写真から 日ごとに 入れています。</p>
-<h4>かんじ・えいごの きろくを うつす（はじめに 1回だけ）</h4><div id="hk"></div>
-<h4>アイコン</h4><p class="pt">いま つかっている この アイコンを そのまま つかってください（アイコンを 消したり 追加しなおすと、中の きろくが 消えます）。かんじ・えいごも この中から ひらけます。きろくを うつしたら、前の「かんじ」「えいご」の アイコンは 消してOKです。</p>
+<h4>きろくを うけとる（ひっこし）</h4><div id="hk"></div>
+<h4>アイコンの 名前を かえる</h4><div id="allbox"></div>
+<h4>アイコン</h4><p class="pt">アイコンを 消したり 追加しなおすと、中の きろくは 新しい アイコンに うつりません（名前を かえるときは 上の ①〜④ の とおりに）。かんじ・えいごも この中から ひらけます。きろくを うつしたら、前の「かんじ」「えいご」の アイコンは 消してOKです。</p>
 <p class="pt"><b>さんすうの 3つのアプリは 自動モードです。</b>「きょうの もんだい」を やるだけで、問題は 毎回かわり、れんしゅうも 自動で すすみます。ハートと れんぞく記録は 3つの さんすうアプリの合計です。</p><div id="nmbox"></div></details>
 </main>
 <script>
@@ -794,9 +795,9 @@ let root=null;
 function render(){if(!root)return;const d=today(),dt=new Date(),s=st(d),L=listOf(d),ev=eventsOf(d);
  let auto=0;L.forEach(q=>{if(q.app&&s[q.id]!=='ok'&&didApp(q.app,d)){give(d,q.id);auto++}});if(auto){prune();save()}
  const ok=L.filter(q=>s[q.id]==='ok').length,wait=L.filter(q=>s[q.id]==='wait').length,done=L.length&&ok===L.length;
- const nm=(typeof DAILY!=='undefined'&&DAILY.getName())?DAILY.yobi('、'):'';
+ const nm0=typeof DAILY!=='undefined'?DAILY.getName():'',nm=nm0?DAILY.yobi('、'):'';
  root.innerHTML=`<section class="yr-head"><div class="yr-m">${typeof CUTE!=='undefined'?CUTE.mascot(done?'cheer':'happy',120):''}</div>
- <div><h1>きょうの やること</h1><div class="yr-date">${dt.getMonth()+1}月${dt.getDate()}日（${WD[dt.getDay()]}）${schoolOff(d)?'<span class="yr-tag">学校 お休み</span>':''}</div>
+ <div><h1>${nm0?esc(nm0)+'の やること':'きょうの やること'}</h1><div class="yr-date">${dt.getMonth()+1}月${dt.getDate()}日（${WD[dt.getDay()]}）${schoolOff(d)?'<span class="yr-tag">学校 お休み</span>':''}</div>
  ${ev.length?`<div class="yr-ev">${ev.map(e=>`<span>${esc(e)}</span>`).join('')}</div>`:''}
  <div class="yr-bub">${nm}${done?'ぜんぶ できたね！ すごい！':ok?`あと ${L.length-ok}こ！ がんばれ！`:'きょうも いっしょに がんばろう！'}</div></div></section>
  <div class="yr-cnt"><span>${hana(40)} はなまる <b>${S.hana}</b> こ</span><span>${hana(30)}${hana(30)} おおきな はなまる <b>${S.big}</b> こ</span><span class="yr-n">${ok} / ${L.length}</span></div>
@@ -880,24 +881,34 @@ function importCode(code){const raw=String(code||''),t=raw.replace(/\s+/g,'');
  return n?`うけとりました（${cs.length}つの コード、${n}こ の きろく）。`:'うつす きろくが ありませんでした。'}
 function decodeOK(b){try{const o=JSON.parse(decodeURIComponent(escape(atob(b))));return o&&typeof o==='object'&&!Array.isArray(o)}catch(e){return false}}
 function importOne(b64){let o;try{o=JSON.parse(decodeURIComponent(escape(atob(b64))))}catch(e){return -1}
+ if(o.__all){let n=0;for(const [k,v] of Object.entries(o)){if(k==='__all'||typeof v!=='string')continue;localStorage.setItem(k,v);n++}return n}
  let n=0;for(const [k,v] of Object.entries(o)){if(!MOVE.test(k)||typeof v!=='string')continue;
   if(/-log-v1$/.test(k)){let a=[],b=[];try{a=JSON.parse(localStorage.getItem(k)||'[]')}catch(e){}try{b=JSON.parse(v)}catch(e){}
    if(!Array.isArray(a))a=[];if(!Array.isArray(b))b=[];const seen=new Set(a.map(x=>x&&x.t));b.forEach(x=>{if(x&&!seen.has(x.t))a.push(x)});a.sort((x,y)=>(x.t||0)-(y.t||0));localStorage.setItem(k,JSON.stringify(a))}
   else localStorage.setItem(k,v);n++}
  if(o['sansu-name-v1']&&!localStorage.getItem('sansu-name-v1'))localStorage.setItem('sansu-name-v1',o['sansu-name-v1']);
  return n}
-function moveForm(box){box.innerHTML=`<p>前の「かんじ」「えいご」の アイコンで「おうちの方へ」→「ひっこしコードを コピー」を おして、ここに はりつけて「うけとる」を おします。かんじと えいごは 1つずつでも、2つ つづけて はりつけても だいじょうぶです。</p>
+function allCode(){const o={__all:1};for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);o[k]=localStorage.getItem(k)}
+ return 'HIKKOSHI1:'+btoa(unescape(encodeURIComponent(JSON.stringify(o))))}
+function allForm(box){box.innerHTML=`<p class="pt">iPad では アイコンの 名前は あとから 変えられないので、新しい アイコンを 追加しなおします。アイコンごとに 記録の 箱が 別なので、先に ぜんぶの 記録を うつします。</p>
+ <p class="pt">① この アイコンで 下の ボタンを おして コピー<br>② Safari で gungun-gurt.github.io/sansu-renshu/ を ひらき、共有 →「ホーム画面に追加」。名前の らんを すきな 名前に かえて「追加」<br>③ 新しい アイコンを ひらき、「おうちの方へ」→「きろくを うけとる（ひっこし）」に はりつけて「うけとる」<br>④ 新しい アイコンで ハートや はなまるが のこっているのを たしかめてから、前の アイコンを 消す</p>
+ <div class="nmrow"><button id="allGo">ぜんぶの きろくを コピー</button></div><textarea id="allOut" rows="3" readonly style="display:none;width:100%;box-sizing:border-box;font-size:12px"></textarea><p class="ok" id="allMsg"></p>`;
+ box.querySelector('#allGo').onclick=()=>{const c=allCode(),t=box.querySelector('#allOut'),m=box.querySelector('#allMsg');t.value=c;t.style.display='block';
+  t.readOnly=false;t.focus();t.select();t.setSelectionRange(0,c.length);t.readOnly=true;
+  const ok=()=>{m.textContent='コピーしました（'+c.length+'文字）。'},ng=()=>{m.textContent='じどうで コピーできませんでした。上の らんを ながおし →「すべてを選択」→「コピー」してください。'};
+  let d=false;try{d=document.execCommand('copy')}catch(e){}if(d){ok();return}try{navigator.clipboard.writeText(c).then(ok,ng)}catch(e){ng()}}}
+function moveForm(box){box.innerHTML=`<p>前の アイコンで「ひっこしコードを コピー」（かんじ・えいご）や「ぜんぶの きろくを コピー」を おして、ここに はりつけて「うけとる」を おします。かんじと えいごは 1つずつでも、2つ つづけて はりつけても だいじょうぶです。</p>
  <textarea id="hkIn" rows="3" placeholder="HIKKOSHI1:..."></textarea><div class="nmrow"><button id="hkGo">うけとる</button></div><p class="ok" id="hkMsg"></p>`;
  box.querySelector('#hkGo').onclick=()=>{const r=importCode(box.querySelector('#hkIn').value);box.querySelector('#hkMsg').textContent=r;if(r.startsWith('うけとり'))setTimeout(()=>location.reload(),1500)}}
 
-return {mount,render,settings,moveForm,hana,listOf,eventsOf,_S:()=>S};
+return {mount,render,settings,moveForm,allForm,hana,listOf,eventsOf,_S:()=>S};
 })();
 
 function draw(){const s=DAILY.snap(),st=DAILY.streak();
 document.getElementById('me').innerHTML=`<div>${CUTE.mascot('happy',110)}</div><div>${DAILY.getName()?`<div class="hi">${DAILY.yobi('、')}きょうも がんばろう！</div>`:''}<div class="hc">${CUTE.heartSvg(36)} ハート <b>${s.h}</b> こ</div><div class="st">${CUTE.crownSvg(24)} いま <b>${st}</b> 日 れんぞく</div></div>`;
 document.getElementById('gm').innerHTML=GAME.card();YR.render();const nb=document.getElementById('nmbox');nb.innerHTML=DAILY.nameForm();DAILY.bindName(nb,draw)}
 YR.mount(document.getElementById('yr'));draw();
-document.getElementById('yrOpen').onclick=()=>YR.settings(document.getElementById('yrset'));YR.moveForm(document.getElementById('hk'));
+document.getElementById('yrOpen').onclick=()=>YR.settings(document.getElementById('yrset'));YR.moveForm(document.getElementById('hk'));YR.allForm(document.getElementById('allbox'));
 addEventListener('pageshow',e=>{if(e.persisted)location.reload()});
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)YR.render()});
 try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}

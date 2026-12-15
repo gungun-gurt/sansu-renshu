@@ -870,11 +870,15 @@ function drawSet(box){const d=setD,L=(()=>{const off=S.off[d]||[];S.off[d]=[];co
 
 /* ---- かんじ・えいごの きろくの ひっこし ---- */
 const MOVE=/^(kanji-|ken-|neko-|star-|pair-|bubble-|fish-|eigo-|inu-|dia-|epair-|hone-)/;
-function importCode(code){const raw=String(code||''),cs=raw.replace(/\s+/g,'').split('HIKKOSHI1:').slice(1).map(x=>(x.match(/^[A-Za-z0-9+/=]+/)||[''])[0]).filter(Boolean).map(x=>'HIKKOSHI1:'+x);
- if(!cs.length)return raw.trim()?'ひっこしコードでは ない 文字が はりつけられています（コピーが できていなかった ようです）。前の アイコンで コードの らんを ながおし →「すべてを選択」→「コピー」して、もう一度 はりつけてください。':'ここに ひっこしコードを はりつけてください。';
- let n=0,bad=0;for(const c of cs){const r=importOne(c.slice(10));if(r<0)bad++;else n+=r}
- if(bad&&!n)return 'コードが こわれているようです。もう一度 コピーしてください。';
- return n?`うけとりました（${cs.length-bad}つの コード、${n}こ の きろく）。`:'うつす きろくが ありませんでした。'}
+function importCode(code){const raw=String(code||''),t=raw.replace(/\s+/g,'');
+ // 「HIKKOSHI1:」の 字が 少し ちがっても（全角・ほかの 国の 文字 など）、うしろの 英数字を ためしに 読む
+ const segs=t.split(/[:：]/).slice(1),cs=[];
+ for(const sg of segs){let b=(sg.match(/^[A-Za-z0-9+/=]+/)||[''])[0];for(let k=0;k<=12&&b.length>8;k++,b=b.slice(0,-1))if(decodeOK(b)){cs.push(b);break}}
+ if(!cs.length&&decodeOK(t))cs.push(t);
+ if(!cs.length)return raw.trim()?`ひっこしコードとして よめませんでした（はりつけた 文字：「${raw.trim().slice(0,16)}…」 ${raw.trim().length}文字）。前の アイコンで コードの らんを ながおし →「すべてを選択」→「コピー」して、もう一度 はりつけてください。`:'ここに ひっこしコードを はりつけてください。';
+ let n=0;for(const c of cs)n+=importOne(c);
+ return n?`うけとりました（${cs.length}つの コード、${n}こ の きろく）。`:'うつす きろくが ありませんでした。'}
+function decodeOK(b){try{const o=JSON.parse(decodeURIComponent(escape(atob(b))));return o&&typeof o==='object'&&!Array.isArray(o)}catch(e){return false}}
 function importOne(b64){let o;try{o=JSON.parse(decodeURIComponent(escape(atob(b64))))}catch(e){return -1}
  let n=0;for(const [k,v] of Object.entries(o)){if(!MOVE.test(k)||typeof v!=='string')continue;
   if(/-log-v1$/.test(k)){let a=[],b=[];try{a=JSON.parse(localStorage.getItem(k)||'[]')}catch(e){}try{b=JSON.parse(v)}catch(e){}

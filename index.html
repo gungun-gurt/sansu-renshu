@@ -752,11 +752,11 @@ function face(q,s=52){if(q.app==='sansu'&&typeof CUTE!=='undefined')return CUTE.
 function rng(s){return()=>{s=(s*9301+49297)%233280;return s/233280}}
 function hana(size=56,anim=false,seed=3){const r=rng(seed),j1=r()*6,j2=r()*6,j3=r()*6;
  const f=n=>n.toFixed(1);let a='';
- const T=2.35*2*Math.PI,a0=Math.PI*.15;
- for(let i=0;i<=160;i++){const t=i/160,th=a0+t*T,rr=(4+28*Math.pow(t,1.05))*(1+.07*Math.sin(3*th+j1))+1.1*Math.sin(t*11+j2);
+ const T=2.35*2*Math.PI,a0=Math.PI/2+T;   // 左まき、外の 切れ目が 真下
+ for(let i=0;i<=160;i++){const t=i/160,th=a0-t*T,rr=(4+28*Math.pow(t,1.05))*(1+.07*Math.sin(3*th+j1))+1.1*Math.sin(t*11+j2);
   a+=(i?'L':'M')+f(50+rr*Math.cos(th))+' '+f(50+rr*Math.sin(th)*.96)}
- let b='';const n=7,b0=a0+T-0.25,R0=30.5,amp=16.5;
- for(let i=0;i<=420;i++){const t=i/420,ph=b0+t*(2*Math.PI+.12),k=(ph-b0)*n/2,s=Math.abs(Math.sin(k));
+ let b='';const n=7,b0=Math.PI/2-0.06,R0=30.5,amp=16.5;
+ for(let i=0;i<=420;i++){const t=i/420,ph=b0-t*(2*Math.PI+.12),k=(b0-ph)*n/2,s=Math.abs(Math.sin(k));
   // はなびらの つなぎめに 小さな くるん
   const lp=Math.exp(-Math.pow(Math.sin(k)/.09,2))*2.2;
   const rr=R0+amp*Math.pow(s,.55)+1.2*Math.sin(t*17+j3)-lp;

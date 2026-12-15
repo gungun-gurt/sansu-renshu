@@ -1,5 +1,5 @@
 // トップ（アプリをえらぶ画面）だけを とっておく。各アプリは それぞれの sw.js が受けもつ
-const C='top-b666b268';
+const C='top-a2931b50';
 const FILES=['./','index.html','manifest.webmanifest','icon-180.png'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(C).then(c=>c.addAll(FILES)));self.skipWaiting()});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k.startsWith('top-')&&k!==C).map(k=>caches.delete(k)))));self.clients.claim()});

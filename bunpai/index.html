@@ -254,12 +254,12 @@ const NKEY='sansu-name-v1';
 const esc=t=>String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 function getName(){try{return (localStorage.getItem(NKEY)||'').trim()}catch(e){return ''}}
 const yobi=(after='、')=>{const n=getName();return n?esc(n)+after:''};
-function nameForm(){return `<h4>よびかける なまえ</h4><p class="pt">うさぎが よびかけるときの 名前です（れい：はなちゃん）。このiPadの中にだけ 保存されます。3つのアプリで 同じ名前を つかいます。</p>
+function nameForm(){return `<h4>よびかける なまえ</h4><p class="pt">うさぎが よびかけるときの 名前です（れい：はなちゃん）。このiPadの中にだけ 保存されます。さんすうの アプリで 同じ名前を つかいます。</p>
  <div class="nmrow"><input id="nmin" type="text" maxlength="12" autocomplete="off" value="${esc(getName())}" placeholder="れい：はなちゃん"><button id="nmsave">ほぞん</button></div>`}
 function bindName(root,redraw){const b=root.querySelector('#nmsave'),i=root.querySelector('#nmin');if(!b||!i)return;
  b.onclick=()=>{try{localStorage.setItem(NKEY,i.value.trim().slice(0,12))}catch(e){}redraw()}}
 /* ---- ハート・れんぞく・きせかえ ---- */
-const LOGS=['bunpai-log-v1','shikaku-log-v1','hissan-log-v1'];
+const LOGS=['bunpai-log-v1','shikaku-log-v1','hissan-log-v1','shosu-log-v1'];  /* 2026-12-16 小数を 追加 */
 const ITEMS=[{id:'flower',name:'花かんむり',need:10},{id:'glasses',name:'まるメガネ',need:20},{id:'beret',name:'ベレーぼう',need:30},{id:'scarf',name:'マフラー',need:40},{id:'wand',name:'ほしの ステッキ',need:50},{id:'witch',name:'まじょの ぼうし',need:60},{id:'wings',name:'てんしの はね',need:70},{id:'tiara',name:'ティアラ',need:80},{id:'crown',name:'おうかん',streak:7}];
 const SLOT={flower:'head',beret:'head',witch:'head',tiara:'head',crown:'head',glasses:'face',scarf:'neck',wand:'hand',wings:'back'};
 const MILES=[3,7,14,21,30,50,75,100];
@@ -269,7 +269,7 @@ function readLogs(){return LOGS.map(k=>{try{const a=JSON.parse(localStorage.getI
 /* 3つのアプリを 1つのホーム画面アイコンに まとめた日（2026-12-13）より前に やった分を 1回だけ たす */
 (function carry(){const F='sansu-carry-20261213';try{if(localStorage.getItem(F))return;
  const ids={'bunpai-log-v1':'s1','shikaku-log-v1':'ts','hissan-log-v1':'qq'};
- LOGS.forEach(k=>{let a=[];try{a=JSON.parse(localStorage.getItem(k)||'[]');if(!Array.isArray(a))a=[]}catch(e){}
+ Object.keys(ids).forEach(k=>{let a=[];try{a=JSON.parse(localStorage.getItem(k)||'[]');if(!Array.isArray(a))a=[]}catch(e){}
   if(!a.some(x=>x.d==='2026-12-13')){a.unshift({d:'2026-12-13',t:Date.UTC(2026,11,13,9),set:ids[k]+'-n',miss:0,carry:1});localStorage.setItem(k,JSON.stringify(a))}});
  localStorage.setItem(F,'1')}catch(e){}})();
 function hearts(){return readLogs().reduce((n,a)=>n+new Set(a.map(x=>x.d)).size,0)}
@@ -289,7 +289,7 @@ function rewardCard(){const h=hearts(),{best}=chains(),s=streak(),own=owned(h,be
  ${nx?`<div class="bar"><i style="width:${pct}%"></i></div><div class="nx">つぎの きせかえ まで あと <b>${nx.need-h}</b> こ</div>`:'<div class="nx">ハートの きせかえは ぜんぶ あつめたよ！</div>'}
  <div class="stk">${CUTE.crownSvg(26)} いま <b>${s}</b> 日 れんぞく${nm?`（${nm}日で おうかん）`:''}</div></div></div>
  <div class="wg">${grid}</div>
- <p class="rwn">ハートは 3つの アプリで、できた日に 1こずつ もらえるよ。おやすみは 1日だけなら れんぞくが つづくよ。もらった ふくを タップすると きられるよ。</p></div>`}
+ <p class="rwn">ハートは さんすうの アプリで、できた日に 1こずつ もらえるよ。おやすみは 1日だけなら れんぞくが つづくよ。もらった ふくを タップすると きられるよ。</p></div>`}
 function bindWear(root,redraw){root.querySelectorAll('[data-wear]').forEach(b=>b.onclick=()=>{const id=b.dataset.wear;let W=CUTE.getWear();
  if(W.includes(id))W=W.filter(k=>k!==id);else W=W.filter(k=>SLOT[k]!==SLOT[id]).concat(id);CUTE.setWear(W);redraw()})}
 /* クリア画面の上の部分。before は LOG に たす前の snap() */
@@ -359,7 +359,7 @@ const get=k=>{try{return localStorage.getItem(k)}catch(e){return null}};
 const set=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}};
 function bests(){let b={};try{b=JSON.parse(get(BKEY)||'{}')||{}}catch(e){}const old=+(get('carrot-best-v1')||0);if(old>(b.carrot||0))b.carrot=old;return b}
 /* 2026-12-14：きょうの もんだいを クリアした 回数だけ あそべる（3つのアプリ あわせて）。おなじ日に もう1回 やれば もう1回 あそべる */
-function clears(){const td=ymd(new Date());let n=0;for(const k of ['bunpai-log-v1','shikaku-log-v1','hissan-log-v1']){try{const a=JSON.parse(get(k)||'[]');if(Array.isArray(a))n+=a.filter(x=>x&&x.d===td&&String(x.set).endsWith('-n')).length}catch(e){}}return n}
+function clears(){const td=ymd(new Date());let n=0;for(const k of ['bunpai-log-v1','shikaku-log-v1','hissan-log-v1','shosu-log-v1']){try{const a=JSON.parse(get(k)||'[]');if(Array.isArray(a))n+=a.filter(x=>x&&x.d===td&&String(x.set).endsWith('-n')).length}catch(e){}}return n}
 function used(){const td=ymd(new Date());let u=null;try{u=JSON.parse(get(UKEY)||'null')}catch(e){}if(u&&u.d===td)return u.n|0;return get(PKEY)===td?1:0}
 const useOne=()=>set(UKEY,JSON.stringify({d:ymd(new Date()),n:used()+1}));
 const left=()=>Math.max(0,clears()-used());

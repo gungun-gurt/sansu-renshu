@@ -67,6 +67,7 @@ h4{margin:12px 0 4px;font-size:17px}.pt{margin:4px 0 10px}
 .yr-set input:not([type=checkbox]),.yr-set select,#hkIn{font:inherit;font-size:17px;min-height:44px;border-radius:12px;border:2px solid var(--line);padding:4px 10px;background:var(--bg);color:var(--ink);min-width:0}
 .yr-set .row input:not([type=checkbox]):not([type=date]){flex:1;min-width:180px}#hkIn{width:100%;box-sizing:border-box;font-size:13px}
 .yr-set button,#yrOpen,#hkGo{min-height:44px;border:0;border-radius:12px;background:var(--pink);color:#fff;font:inherit;font-weight:900;padding:4px 14px;cursor:pointer}
+.yr-set .ord li{display:flex;align-items:center;gap:6px;min-height:46px;border-bottom:2px dashed var(--line)}.yr-set .ord span{flex:1;font-size:17px}.yr-set .ord button{width:48px;background:#fff0f5;color:var(--ink)}.yr-set .ord button:disabled{opacity:.3}
 .yr-set .del{background:#fff;color:#e03131;border:2px solid #ffc9c9}
 .yr-set ul{list-style:none;padding:0;margin:4px 0}.yr-set .chk li{min-height:40px;display:flex;align-items:center;gap:8px;font-size:17px}.yr-set .chk input{width:22px;height:22px}
 .yr-set .items li{display:flex;flex-wrap:wrap;gap:6px;align-items:center;border-bottom:2px dashed var(--line);padding:8px 0}.yr-set .items li>input{flex:1;min-width:160px}
@@ -736,7 +737,15 @@ function listOf(d){const wd=pd(d).getDay(),off=S.off[d]||[],so=schoolOff(d);
  const base=S.items.filter(q=>q.days[wd]&&!(q.school&&so));
  const life=base.filter(q=>!q.app),apps=base.filter(q=>q.app);
  const ex=(S.extra[d]||[]).map(x=>({...x,icon:x.icon||'star'}));
- return [...life,...evQuests(d),...jukuOf(d),...ex,...apps].filter(q=>!off.includes(q.id))}
+ const L=[...life,...evQuests(d),...jukuOf(d),...ex,...apps].filter(q=>!off.includes(q.id)),O=ordKeys();
+ const r=q=>{const i=O.indexOf(gKey(q));return i<0?999:i};return L.map((q,i)=>[q,i]).sort((a,b)=>r(a[0])-r(b[0])||a[1]-b[1]).map(x=>x[0])}
+/* ならびかえ：やること・塾・よていなどを グループごとに ならべる（S.order） */
+const GNAME={ev:'塾・英語などに いく',jk:'塾の 宿題（さんすう・こくご）','j-w':'冬期講習の 宿題',extra:'この日だけの やること'};
+function gKey(q){const id=q.id;if(id==='e-w'||/^e\d+$/.test(id))return 'ev';if(id==='j-s'||id==='j-k')return 'jk';if(id==='j-w')return 'j-w';if(/^x/.test(id))return 'extra';return id}
+function ordKeys(){const life=S.items.filter(q=>!q.app).map(q=>q.id),apps=S.items.filter(q=>q.app).map(q=>q.id);
+ const D=[...life,'ev','jk','j-w','extra',...apps],all=new Set(D),O=(S.order||[]).filter(k=>all.has(k));
+ D.forEach((k,i)=>{if(!O.includes(k)){const prev=D.slice(0,i).reverse().find(x=>O.includes(x));O.splice(prev?O.indexOf(prev)+1:0,0,k)}});return O}
+const kName=k=>GNAME[k]||((S.items.find(q=>q.id===k)||{}).name)||k;
 function evQuests(d){const wd=pd(d).getDay(),eo=S.evOff[d]||[],jo=jukuOff(d),J=(typeof JUKU!=='undefined'&&JUKU[d])||{},o=[];
  S.ev.forEach((x,i)=>{if(x.hana&&x.wd===wd&&!(x.juku&&jo)&&!eo.includes(i))o.push({id:'e'+i,name:x.name+'に いく',icon:'go'})});
  if(J.w)o.push({id:'e-w',name:'冬期講習に いく',icon:'go'});return o}
@@ -879,29 +888,32 @@ function drawSet(box){const d=setD,L=(()=>{const off=S.off[d]||[];S.off[d]=[];co
  ${evs.length?`<p>この日の よてい（お休みなら チェックを はずす）</p><ul class="chk">${evs.map(x=>`<li><label><input type="checkbox" data-evoff="${x.i}" ${eo.includes(x.i)?'':'checked'}> ${esc(x.name)}</label></li>`).join('')}</ul>`:''}
  <div class="row"><input id="ysX" placeholder="この日だけの やること（れい：絵の具を もっていく）"><button data-s="addx">ついか</button></div>
  ${(S.extra[d]||[]).length?`<ul class="chk">${S.extra[d].map((x,i)=>`<li>${esc(x.name)} <button class="del" data-delx="${i}">けす</button></li>`).join('')}</ul>`:''}
- <h4>② いつもの やること（曜日）</h4>
+ <h4>② ならびかえ</h4>
+ <p>やること画面の ならぶ じゅんばんです。↑↓で うごかします。</p>
+ <ul class="ord">${ordKeys().map((k,i,a)=>`<li><span>${i+1}. ${esc(kName(k))}</span><button data-up="${i}" ${i?'':'disabled'}>↑</button><button data-dn="${i}" ${i<a.length-1?'':'disabled'}>↓</button></li>`).join('')}</ul>
+ <h4>③ いつもの やること（曜日）</h4>
  <ul class="items">${S.items.map((q,i)=>`<li><input data-nm="${i}" value="${esc(q.name)}">${chips(q.days,'dw-'+i)}
   ${q.app?'<span class="note">アプリ</span>':`<label class="sch"><input type="checkbox" data-sch="${i}" ${q.school?'checked':''}> 学校が お休みの日は 出さない</label>`}
   <button class="del" data-deli="${i}">けす</button></li>`).join('')}</ul>
  <div class="row"><input id="ysN" placeholder="あたらしい やること"><button data-s="addi">ふやす</button></div>
- <h4>③ よてい（曜日）</h4>
+ <h4>④ よてい（曜日）</h4>
  <ul class="chk">${S.ev.map((x,i)=>`<li>${WD[x.wd]}曜　${esc(x.name)}${x.juku?'（塾）':''} <button class="${x.hana?'':'del'}" data-evh="${i}">${x.hana?'はなまる あり':'はなまる なし'}</button> <button class="del" data-dele="${i}">けす</button></li>`).join('')}</ul>
  <div class="row"><select id="ysEw">${[1,2,3,4,5,6,0].map(w=>`<option value="${w}">${WD[w]}曜</option>`).join('')}</select><input id="ysEn" placeholder="よていの 名前"><label class="sch"><input type="checkbox" id="ysEj"> 塾</label><label class="sch"><input type="checkbox" id="ysEh" checked> はなまる</label><button data-s="adde">ついか</button></div>
- <h4>④ お休みの 期間</h4>
+ <h4>⑤ お休みの 期間</h4>
  <p>学校の お休み：「学校が お休みの日は 出さない」やることが 出なくなります。塾の お休み：塾の よていが 出なくなります（塾の宿題は カレンダーの とおり 出ます）。</p>
  <ul class="chk">${S.hol.map((r,i)=>`<li>${r.from.slice(5).replace('-','/')}〜${r.to.slice(5).replace('-','/')}　${esc(r.name)}（${r.school?'学校':''}${r.school&&r.juku?'・':''}${r.juku?'塾':''}） <button class="del" data-delh="${i}">けす</button></li>`).join('')}</ul>
  <div class="row"><input type="date" id="ysHf"> 〜 <input type="date" id="ysHt"><input id="ysHn" placeholder="名前（れい：春休み）"><label class="sch"><input type="checkbox" id="ysHs" checked> 学校</label><label class="sch"><input type="checkbox" id="ysHj"> 塾</label><button data-s="addh">ついか</button></div>
- <h4>⑤ はなまるの ごほうび</h4>
+ <h4>⑥ はなまるの ごほうび</h4>
  <p>小さい はなまる 30こで おおきな はなまる 1こ。ぜんぶ できた日は 小さい はなまる +3。おおきな はなまるが たまると、お子さんが「こうかん！」を おせます（ママの ばんごうで OK）。</p>
  <ul class="chk">${(S.rw||[]).map((r,i)=>`<li>${esc(r.name)}（おおきな はなまる ${r.cost}こ） <button class="del" data-delr="${i}">けす</button></li>`).join('')||'<li>まだ ありません</li>'}</ul>
  <div class="row"><input id="ysRn" placeholder="ごほうび（れい：すきな おやつ）">おおきな はなまる <input type="number" id="ysRc" min="1" max="999" value="5" style="width:90px"> こ <button data-s="addr">ついか</button></div>
  ${(S.got||[]).length?`<p>こうかんした きろく：${S.got.slice(0,10).map(g=>esc(g.d.slice(5).replace('-','/'))+' '+esc(g.name)).join('、')}</p>`:''}
  <p>あつめた はなまる ${S.hana}こ（おおきな はなまる ${bigAll()}こぶん）／こうかんに つかった おおきな はなまる ${S.usedB||0}こ／いま つかえる ${bigLeft()}こ</p>
- <h4>⑥ おてつだい</h4>
+ <h4>⑦ おてつだい</h4>
  <p>やらなくても いい おてつだいです（ぜんぶ できた には 入りません）。「やった！」→ ママOK で マスが うまり、きまった 回数で おこづかい。わたしたら「ママ：わたした」。</p>
  <ul class="chk">${(S.ot||[]).map((o,i)=>`<li>${esc(o.name)}（${o.need}回で ${o.yen}円・これまで ${o.paid*o.yen}円） <button class="del" data-delo="${i}">けす</button></li>`).join('')||'<li>まだ ありません</li>'}</ul>
  <div class="row"><input id="ysOn" placeholder="おてつだい（れい：おさらあらい）"><input type="number" id="ysOc" min="1" max="99" value="2" style="width:70px">回で<input type="number" id="ysOy" min="0" max="99999" value="100" style="width:100px">円<button data-s="addo">ついか</button></div>
- <h4>⑦ ママの ばんごう</h4><div class="row"><button data-s="pin">ばんごうを かえる</button></div>
+ <h4>⑧ ママの ばんごう</h4><div class="row"><button data-s="pin">ばんごうを かえる</button></div>
  <p class="ok" id="ysMsg"></p></div>`;
  const msg=t=>{const m=box.querySelector('#ysMsg');if(m)m.textContent=t};
  const done=t=>{prune();save();drawSet(box);msg(t||'ほぞん しました');render()};
@@ -919,6 +931,7 @@ function drawSet(box){const d=setD,L=(()=>{const off=S.off[d]||[];S.off[d]=[];co
   else if(ds.dele!=null){S.ev.splice(+ds.dele,1);S.evOff={};done()}
   else if(ds.delo!=null){const o=S.ot[+ds.delo];if(b.dataset.sure!=='1'){b.dataset.sure='1';b.textContent='ほんとうに けす？';return}S.ot.splice(+ds.delo,1);done('「'+o.name+'」を けしました')}
   else if(ds.s==='addo'){const v=box.querySelector('#ysOn').value.trim(),c=Math.round(+box.querySelector('#ysOc').value),y=Math.round(+box.querySelector('#ysOy').value);if(!v||!(c>=1)||!(y>=0)){msg('おてつだいの 名前・回数・円を いれてください');return}(S.ot=S.ot||[]).push({id:'o'+Date.now().toString(36),name:v,need:c,yen:y,cnt:0,wait:0,paid:0});done()}
+  else if(ds.up!=null||ds.dn!=null){const O=ordKeys(),i=+(ds.up!=null?ds.up:ds.dn),j=ds.up!=null?i-1:i+1;if(j<0||j>=O.length)return;[O[i],O[j]]=[O[j],O[i]];S.order=O;done()}
   else if(ds.delr!=null){S.rw.splice(+ds.delr,1);done()}
   else if(ds.s==='addr'){const v=box.querySelector('#ysRn').value.trim(),c=Math.round(+box.querySelector('#ysRc').value);if(!v||!(c>=1)){msg('ごほうびの 名前と はなまるの かずを いれてください');return}(S.rw=S.rw||[]).push({name:v,cost:c});done()}
   else if(ds.delh!=null){S.hol.splice(+ds.delh,1);done()}

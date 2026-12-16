@@ -771,11 +771,12 @@ const IC={
  go:'<path d="M17 12q7-8 14 0" stroke="#e07a9a" stroke-width="2.4" fill="none"/><rect x="10" y="12" width="28" height="28" rx="8" fill="#ffc9d9" stroke="#e07a9a" stroke-width="2.4"/><path d="M10 23h28" stroke="#e07a9a" stroke-width="2.4"/><rect x="21" y="25" width="6" height="6" rx="2" fill="#ffe08a" stroke="#e0b030" stroke-width="1.6"/>',
  star:'<path d="M24 6l5 11 12 1-9 8 3 12-11-6-11 6 3-12-9-8 12-1z" fill="#ffe08a" stroke="#e0b030" stroke-width="2.2" stroke-linejoin="round"/>'};
 const icon=(k,s=44)=>`<svg viewBox="0 0 48 48" width="${s}" height="${s}" aria-hidden="true">${IC[k]||IC.star}</svg>`;
-function friends(done){const m=done?'cheer':'happy',L=[];   // うさぎ・ねこ・ゴロー（それぞれ の きせかえで）
- if(typeof CUTE!=='undefined')L.push(CUTE.mascot(m,96));
- if(typeof NEKO!=='undefined')L.push(NEKO.mascot(m,96));
- if(typeof INU!=='undefined')L.push(INU.mascot(m,96));
- return L.map(x=>`<span>${x}</span>`).join('')}
+function friends(done){const m=done?'cheer':'happy',L=[];   // うさぎ・ねこ・ゴローが 日がわりで 1ぴき（それぞれ の きせかえで）
+ if(typeof CUTE!=='undefined')L.push(CUTE);
+ if(typeof NEKO!=='undefined')L.push(NEKO);
+ if(typeof INU!=='undefined')L.push(INU);
+ if(!L.length)return '';const t=new Date(),k=Math.floor(Date.UTC(t.getFullYear(),t.getMonth(),t.getDate())/864e5);
+ return `<span>${L[k%L.length].mascot(m,120)}</span>`}
 function face(q,s=52){if(q.app==='sansu'&&typeof CUTE!=='undefined')return CUTE.mascot('happy',s);
  if(q.app==='kanji'&&typeof NEKO!=='undefined')return NEKO.mascot('happy',s);
  if(q.app==='eigo'&&typeof INU!=='undefined')return INU.mascot('happy',s);return icon(q.icon)}

@@ -28,6 +28,8 @@ summary{font-weight:900;font-size:18px;cursor:pointer;min-height:44px;display:fl
 h4{margin:12px 0 4px;font-size:17px}.pt{margin:4px 0 10px}
 .nmrow{display:flex;gap:8px;flex-wrap:wrap}.nmrow input{font:inherit;font-size:20px;min-height:48px;border-radius:14px;border:2px solid var(--line);padding:4px 12px;background:var(--bg);color:var(--ink);flex:1;min-width:0;max-width:280px}.nmrow button{min-height:48px;border-radius:14px;border:0;background:var(--pink);color:#fff;font:inherit;font-weight:900;padding:6px 18px}
 .yr-head{display:grid;grid-template-columns:auto minmax(0,1fr);gap:12px;align-items:center;background:#fff;border:3px solid var(--line);border-radius:26px;padding:12px 16px;margin-bottom:12px}
+.yr-m{display:flex;align-items:flex-end}.yr-m span{display:block;margin-left:-14px}.yr-m span:first-child{margin-left:0}
+@media (max-width:600px){.yr-head{grid-template-columns:1fr}.yr-m{justify-content:center}}
 .yr-head h1{margin:0;font-size:32px;line-height:1.2}.yr-date{font-size:19px;color:var(--mute)}
 .yr-tag{display:inline-block;margin-left:8px;background:#e7f5ff;color:#1c7ed6;border-radius:99px;padding:0 10px;font-size:15px}
 .yr-ev{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0}.yr-ev span{background:#fff0f5;border:2px solid #ffc9da;color:#c2255c;border-radius:99px;padding:0 12px;font-size:16px}
@@ -769,6 +771,11 @@ const IC={
  go:'<path d="M17 12q7-8 14 0" stroke="#e07a9a" stroke-width="2.4" fill="none"/><rect x="10" y="12" width="28" height="28" rx="8" fill="#ffc9d9" stroke="#e07a9a" stroke-width="2.4"/><path d="M10 23h28" stroke="#e07a9a" stroke-width="2.4"/><rect x="21" y="25" width="6" height="6" rx="2" fill="#ffe08a" stroke="#e0b030" stroke-width="1.6"/>',
  star:'<path d="M24 6l5 11 12 1-9 8 3 12-11-6-11 6 3-12-9-8 12-1z" fill="#ffe08a" stroke="#e0b030" stroke-width="2.2" stroke-linejoin="round"/>'};
 const icon=(k,s=44)=>`<svg viewBox="0 0 48 48" width="${s}" height="${s}" aria-hidden="true">${IC[k]||IC.star}</svg>`;
+function friends(done){const m=done?'cheer':'happy',L=[];   // うさぎ・ねこ・ゴロー（それぞれ の きせかえで）
+ if(typeof CUTE!=='undefined')L.push(CUTE.mascot(m,96));
+ if(typeof NEKO!=='undefined')L.push(NEKO.mascot(m,96));
+ if(typeof INU!=='undefined')L.push(INU.mascot(m,96));
+ return L.map(x=>`<span>${x}</span>`).join('')}
 function face(q,s=52){if(q.app==='sansu'&&typeof CUTE!=='undefined')return CUTE.mascot('happy',s);
  if(q.app==='kanji'&&typeof NEKO!=='undefined')return NEKO.mascot('happy',s);
  if(q.app==='eigo'&&typeof INU!=='undefined')return INU.mascot('happy',s);return icon(q.icon)}
@@ -824,7 +831,7 @@ function render(){if(!root)return;const d=today(),dt=new Date(),s=st(d),L=listOf
  let auto=0;L.forEach(q=>{if(q.app&&s[q.id]!=='ok'&&didApp(q.app,d)){give(d,q.id);auto++}});if(auto){prune();save()}
  const ok=L.filter(q=>s[q.id]==='ok').length,wait=L.filter(q=>s[q.id]==='wait').length,done=L.length&&ok===L.length;
  const nm0=typeof DAILY!=='undefined'?DAILY.getName():'',nm=nm0?DAILY.yobi('、'):'';
- root.innerHTML=`<section class="yr-head"><div class="yr-m">${typeof CUTE!=='undefined'?CUTE.mascot(done?'cheer':'happy',120):''}</div>
+ root.innerHTML=`<section class="yr-head"><div class="yr-m">${friends(done)}</div>
  <div><h1>${nm0?esc(nm0)+'の やること':'きょうの やること'}</h1><div class="yr-date">${dt.getMonth()+1}月${dt.getDate()}日（${WD[dt.getDay()]}）${schoolOff(d)?'<span class="yr-tag">学校 お休み</span>':''}</div>
  ${ev.length?`<div class="yr-ev">${ev.map(e=>`<span>${esc(e)}</span>`).join('')}</div>`:''}
  <div class="yr-bub">${nm}${done?'ぜんぶ できたね！ すごい！':ok?`あと ${L.length-ok}こ！ がんばれ！`:'きょうも いっしょに がんばろう！'}</div></div></section>

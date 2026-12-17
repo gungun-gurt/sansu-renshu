@@ -94,6 +94,7 @@ h4{margin:12px 0 4px;font-size:17px}.pt{margin:4px 0 10px}
 <a class="app" href="eigo/?top=1"><img src="eigo/icon-180.png" alt="">えいご ABC</a>
 <details id="par"><summary>おうちの方へ</summary>
 <h4>やることの せってい（ママの ばんごう）</h4><p class="pt">曜日ごとの やること、その日だけ「なし」にする、お休みの期間、よていを 変えられます。ひらくときに ママの ばんごう（4けた）を 入れます。</p><div id="yrset"><button id="yrOpen">せっていを ひらく</button></div>
+<h4>にがて いちらん（ママ・パパの ばんごう）</h4><p class="pt">さんすう・かんじ・えいごで、どの問題の どこで まちがえたかを まとめて 見られます（12/17 から 1問ごとに きろく）。お子さんには 見せない 前提の 画面です。</p><div id="ngbox"><button id="ngOpen">にがて いちらんを ひらく</button></div>
 <h4>ママOK と はなまる</h4><p class="pt">お子さんが「できた！」を おしたら、ママが「ママOK」→ ばんごう で はなまるが つきます（ばんごうを 入れてから 3分間は ばんごう なしで つけられます）。さんすう・かんじ・えいごは アプリで やると 自動で はなまるに なります。塾の宿題は カレンダーの写真から 日ごとに 入れています。</p>
 <h4>きろくを うけとる（ひっこし）</h4><div id="hk"></div>
 <h4>アイコンの 名前を かえる</h4><div id="allbox"></div>
@@ -524,6 +525,18 @@ document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest
 return {card,clearBtn,pick,run,played,bests};
 })();
 
+/* 1問ごとの きろく（2026-12-17 追加）。トップの「おうちの方へ → にがて いちらん」で 読む。
+   localStorage mondai-v1：[{d:日付, t:時刻, a:アプリ, c:コース, cn:コース名, q:問題, m:まちがえた回数, w:{まちがえた ところ:回数}}]
+   a は hissan / shosu / shikaku / bunpai / kanji / ken / eigo。かんじ・えいごの app.js にも 同じ形の KIROKU がある（そろえて 直す）。
+   ふえすぎないように 新しい 5000問ぶんだけ のこす。 */
+const KIROKU=(()=>{const K='mondai-v1',MAX=5000;
+const ymd=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+function all(){try{const a=JSON.parse(localStorage.getItem(K)||'[]');return Array.isArray(a)?a:[]}catch(e){return []}}
+function add(r){try{let a=all();const e={d:ymd(new Date()),t:Date.now()};
+ for(const k in r){const v=r[k];if(v==null||(typeof v==='object'&&!Object.keys(v).length))continue;e[k]=v}
+ a.push(e);if(a.length>MAX)a=a.slice(-MAX);localStorage.setItem(K,JSON.stringify(a))}catch(e){}}
+return {add,all,K}})();
+
 /* 漢字アプリの かわいい絵（さんすうアプリの cute.js を もとに、キャラを ふんわり ねこ に。きせかえ小物は同じ形）
    mascot(mood, size)  mood: 'normal' | 'happy' | 'think' | 'cheer'
    stampSvg(i, size)   i: 0..5 のスタンプ絵（くり返し使う）
@@ -694,6 +707,98 @@ return {mascot,noteSvg,crownSvg,boneSvg,stampSvg,N:STAMPS.length,getWear,setWear
 })();
 
 const JUKU={"2026-11-30": {"k": ["漢字練習帳 p.68 上下 1〜25"]}, "2026-12-01": {"s": ["算数ドリル p.109"], "k": ["ごいトレ p.14 その23（★おぼえる）"]}, "2026-12-02": {"s": ["算数ドリル p.110"], "k": ["コア p.78〜79 音読"]}, "2026-12-03": {"s": ["算数ドリル p.91"], "k": ["漢字練習帳 p.70 上 1〜10"]}, "2026-12-04": {"s": ["ほーぷドリル p.40〜41・p.42〜43"], "k": ["漢字練習帳 p.70 上 11〜25"]}, "2026-12-05": {"s": ["算数ドリル p.92"], "k": ["コア p.78〜79 とく"]}, "2026-12-07": {"s": ["ほーぷテスト 6①-1・6①-2・6②-1・6②-2"], "k": ["漢字練習帳 p.70 上 1〜25"]}, "2026-12-08": {"s": ["算数ドリル p.93"], "k": ["ごいトレ p.14 その23（★おぼえる）"]}, "2026-12-09": {"s": ["算数ドリル p.94"], "k": ["コア p.80〜81 音読"]}, "2026-12-10": {"s": ["算数ドリル p.95"], "k": ["漢字練習帳 p.70 下 1〜10"]}, "2026-12-11": {"s": ["ほーぷドリル p.46〜47・p.48〜49"], "k": ["漢字練習帳 p.70 下 11〜25"]}, "2026-12-12": {"s": ["算数ドリル p.96"], "k": ["コア p.80〜81"]}, "2026-12-14": {"s": ["ほーぷテスト 6④-1・6④-2・6⑤-1・6⑤-2"], "k": ["漢字練習帳 p.70 下 1〜25"]}, "2026-12-15": {"s": ["算数ドリル p.147"], "k": ["ごいトレ p.15 その24（★おぼえる）"]}, "2026-12-16": {"s": ["算数ドリル p.148"], "k": ["コア p.82〜83 音読"]}, "2026-12-17": {"s": ["算数ドリル p.149"], "k": ["漢字練習帳 p.70 上 1〜25"]}, "2026-12-18": {"s": ["ほーぷドリル p.44〜45"], "k": ["漢字練習帳 p.70 下 1〜25"]}, "2026-12-19": {"s": ["算数ドリル p.150"], "k": ["コア p.82〜83 とく"]}, "2026-12-21": {"s": ["ほーぷテスト 6③-1・6③-2"], "k": ["漢字練習帳 p.70 上下 1〜25"]}, "2026-12-22": {"s": ["算数ドリル p.151"]}, "2026-12-23": {"s": ["算数ドリル p.152"], "w": ["冬期講習（12/27 の ほしゅう）の 宿題"]}, "2026-12-24": {"w": ["冬期講習の 宿題"]}, "2026-12-26": {"w": ["冬期講習の 宿題"]}, "2026-12-28": {"w": ["冬期講習の 宿題"]}, "2026-12-29": {"w": ["冬期講習の 宿題"]}};
+/* にがて いちらん（2026-12-17 追加、おうちの方へ の中。ママ・パパの ばんごうで ひらく）
+   読むもの：mondai-v1（1問ごとの きろく。daily.js / かんじ・えいごの app.js の KIROKU が 書く）
+            *-log-v1（1回ごとの まちがえた回数。前から ある分）、kanji-srs-v1 / ken-srs-v1 / eigo-srs-v1（おぼえぐあい）
+   どれも この iPad の中だけ。外には おくらない。 */
+const NIGATE=(()=>{
+const APPS=[['hissan','かけ算・わり算の筆算'],['shosu','小数の たし算・ひき算'],['shikaku','□に入る数を見つけよう'],['bunpai','かっこで計算をかんたんに']];
+const OLDLOG={hissan:'hissan-log-v1',shosu:'shosu-log-v1',shikaku:'shikaku-log-v1',bunpai:'bunpai-log-v1',kanji:'kanji-log-v1',eigo:'eigo-log-v1'};
+const OLDC={hissan:{qq:'九九チャレンジ',m1:'かけ算の筆算（×1けた）',m2:'かけ算の筆算（×2けた）',d1:'わり算の筆算（÷1けた）',d2:'わり算の筆算（÷2けた）',mx:'筆算ミックス'},
+ shosu:{a:'小数の たし算',s1:'小数の ひき算（くり下がり）',s2:'小数の ひき算（0を 書きたす）',mx:'ミックス',w:'塾のワーク'},
+ shikaku:{ts:'たし算・ひき算',kw:'かけ算・わり算',mx:'ミックス'},bunpai:{s1:'まとめる',s2:'かっこをはずす',s3:'分ける',s5:'ミックス'}};
+const esc=t=>String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const ymd=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+const md=s=>+s.slice(5,7)+'/'+ +s.slice(8);
+const getJ=(k,def)=>{try{const v=JSON.parse(localStorage.getItem(k)||'null');return v==null?def:v}catch(e){return def}};
+const CSS=`.ng{font-size:16px;line-height:1.6}.ng h3{margin:18px 0 6px;font-size:20px}.ng h5{margin:12px 0 4px;font-size:17px}
+.ng .tabs{display:flex;gap:8px;flex-wrap:wrap;margin:6px 0}.ng .tabs button{padding:6px 14px;border-radius:999px;border:2px solid var(--line,#eadfce);background:var(--card,#fff);font:inherit;font-weight:700}
+.ng .tabs button.on{background:var(--pink,#f0508a);color:#fff;border-color:var(--pink,#f0508a)}
+.ng table{border-collapse:collapse;width:100%;margin:4px 0 8px}.ng td,.ng th{border-bottom:1px solid var(--line,#eadfce);padding:6px 6px;text-align:left;vertical-align:top}
+.ng th{white-space:nowrap;font-size:14px;color:var(--mute,#8a7f73);font-weight:700}.ng .bad{color:#d9480f;font-weight:700}.ng .good{color:#2b8a3e;font-weight:700}
+.ng .top{background:#fff4e6;border:2px solid #ffc078;border-radius:16px;padding:10px 14px;margin:8px 0}.ng .top li{margin:2px 0}
+.ng .kj{display:flex;flex-wrap:wrap;gap:8px}.ng .kj div{border:2px solid var(--line,#eadfce);border-radius:12px;padding:4px 10px;text-align:center;min-width:64px}
+.ng .kj b{display:block;font-size:30px;line-height:1.2}.ng .kj small{display:block;font-size:13px;color:var(--mute,#8a7f73)}
+.ng .note{font-size:14px;color:var(--mute,#8a7f73)}`;
+let span=14;
+const pct=(a,b)=>b?Math.round(a*100/b):0;
+const topW=(rows,n)=>{const w={};rows.forEach(r=>{for(const k in (r.w||{}))w[k]=(w[k]||0)+r.w[k]});return Object.entries(w).sort((a,b)=>b[1]-a[1]).slice(0,n)};
+const wTxt=arr=>arr.map(([k,v])=>`${esc(k)} ${v}回`).join('、');
+function inSpan(d){if(!span)return true;const t=new Date();t.setDate(t.getDate()-span+1);return d>=ymd(t)}
+
+function mathPart(R){let h='<h3>さんすう</h3>';const worst=[];
+ APPS.forEach(([a,name])=>{const rs=R.filter(r=>r.a===a);if(!rs.length)return;
+  const by={};rs.forEach(r=>{(by[r.c]=by[r.c]||{cn:r.cn||r.c,rows:[]}).rows.push(r)});
+  h+=`<h5>${esc(name)}</h5><table><tr><th>コース</th><th>問題</th><th>1回で せいかい</th><th>よく まちがえる ところ</th></tr>`;
+  Object.values(by).forEach(g=>{const n=g.rows.length,ok=g.rows.filter(r=>!r.m).length,p=pct(ok,n),tw=topW(g.rows,3);
+   tw.forEach(([k,v])=>worst.push({t:name+'「'+g.cn+'」の '+k,v}));
+   h+=`<tr><td>${esc(g.cn)}</td><td>${n}問</td><td class="${n>=3&&p<70?'bad':p>=90?'good':''}">${p}%（${ok}/${n}）</td><td>${tw.length?wTxt(tw):'—'}</td></tr>`});
+  h+='</table>';
+  const miss=rs.filter(r=>r.m).slice(-6).reverse();
+  if(miss.length)h+=`<div class="note">さいきん まちがえた 問題：${miss.map(r=>`${md(r.d)} ${esc(r.q)}（${r.m}回${r.w?'・'+esc(Object.keys(r.w).join('・')):''}）`).join('、')}</div>`});
+ if(!R.some(r=>APPS.some(([a])=>a===r.a)))h+='<p class="note">まだ 1問ごとの きろくが ありません（このあと やった 問題から たまります）。</p>';
+ return {h,worst}}
+
+function kanjiPart(R){let h='<h3>かんじ と けん</h3>';const worst=[];
+ const ks=R.filter(r=>r.a==='kanji'),by={};ks.forEach(r=>{const g=by[r.q]=by[r.q]||{n:0,bad:0,s:new Set(),last:0,w:{}};g.n++;if(r.m)g.bad++;g.last=r.m;(r.s||[]).forEach(x=>g.s.add(x));for(const k in (r.w||{}))g.w[k]=(g.w[k]||0)+r.w[k]});
+ const hard=Object.entries(by).filter(([,g])=>g.bad).sort((a,b)=>b[1].bad-a[1].bad||b[1].last-a[1].last);
+ if(ks.length){h+=`<p>かいた字 ${Object.keys(by).length}字（${ks.length}回）。1回で 正しく 書けた：${pct(ks.filter(r=>!r.m).length,ks.length)}%</p>`;
+  h+=hard.length?`<h5>まちがえた 字（多い じゅん）</h5><div class="kj">${hard.map(([k,g])=>`<div><b>${esc(k)}</b><small>${g.n}回中 ${g.bad}回</small><small>${g.s.size?[...g.s].sort((a,b)=>a-b).join('・')+'画め':''}${g.w['お手本を 見た']?' お手本':''}${g.w['ヒントを 見た']?' ヒント':''}</small><small class="${g.last?'bad':'good'}">さいご：${g.last?'×':'○'}</small></div>`).join('')}</div>`:'<p class="good">まちがえた 字は ありません。</p>';
+  if(hard.length)worst.push({t:'かんじ：'+hard.slice(0,5).map(x=>x[0]).join('・'),v:hard.reduce((a,x)=>a+x[1].bad,0)})}
+ const kp=R.filter(r=>r.a==='ken'),bp={};kp.forEach(r=>{const k=r.q+'（'+r.cn+'）',g=bp[k]=bp[k]||{n:0,bad:0,last:0};g.n++;if(r.m)g.bad++;g.last=r.m});
+ const hp=Object.entries(bp).filter(([,g])=>g.bad).sort((a,b)=>b[1].bad-a[1].bad);
+ if(kp.length)h+=`<h5>都道府県</h5>${hp.length?`<p>${hp.map(([k,g])=>`<span class="${g.last?'bad':''}">${esc(k)} ${g.n}回中${g.bad}回</span>`).join('、')}</p>`:'<p class="good">まちがえた 県は ありません。</p>'}`;
+ if(hp.length)worst.push({t:'都道府県：'+hp.slice(0,4).map(x=>x[0]).join('・'),v:hp.reduce((a,x)=>a+x[1].bad,0)});
+ if(!ks.length&&!kp.length)h+='<p class="note">まだ 1問ごとの きろくが ありません。</p>';
+ return {h,worst}}
+
+function eigoPart(R){let h='<h3>えいご</h3>';const worst=[];
+ const es=R.filter(r=>r.a==='eigo');if(!es.length)return {h:h+'<p class="note">まだ 1問ごとの きろくが ありません。</p>',worst};
+ const by={};es.forEach(r=>{(by[r.c]=by[r.c]||{cn:r.cn||r.c,rows:[]}).rows.push(r)});
+ h+='<table><tr><th>もんだいの かたち</th><th>回数</th><th>1回で せいかい</th><th>まちがえた もの</th></tr>';
+ Object.values(by).forEach(g=>{const n=g.rows.length,ok=g.rows.filter(r=>!r.m).length,p=pct(ok,n);
+  const wq={};g.rows.filter(r=>r.m).forEach(r=>{wq[r.q]=(wq[r.q]||0)+1});const wl=Object.entries(wq).sort((a,b)=>b[1]-a[1]).slice(0,8);
+  const tw=topW(g.rows,3).filter(([k])=>!/^(画を|ヒント|お手本)/.test(k));
+  if(wl.length)worst.push({t:'えいご「'+g.cn+'」：'+wl.slice(0,4).map(x=>x[0]).join('・'),v:wl.reduce((a,x)=>a+x[1],0)});
+  h+=`<tr><td>${esc(g.cn)}</td><td>${n}回</td><td class="${n>=3&&p<70?'bad':p>=90?'good':''}">${p}%</td><td>${wl.length?wl.map(([k,v])=>`${esc(k)}${v>1?'×'+v:''}`).join('、'):'—'}${tw.length?`<div class="note">${wTxt(tw)}</div>`:''}</td></tr>`});
+ return {h:h+'</table>',worst}}
+
+function oldPart(){let h='<h3>1回ごとの まちがえた 回数（前から ある きろく）</h3><table><tr><th>アプリ・コース</th><th>日づけ（まちがえた回数）</th></tr>';let any=0;
+ const row=(name,L)=>{L=L.filter(x=>!x.carry&&inSpan(x.d));if(!L.length)return;any=1;h+=`<tr><td>${esc(name)}</td><td>${L.map(x=>`${md(x.d)}（${x.miss||0}）`).join('、')}</td></tr>`};
+ APPS.forEach(([a,name])=>{const L=getJ(OLDLOG[a],[]);if(!Array.isArray(L))return;const by={};L.forEach(x=>{const c=String(x.set||'').split('-')[0];(by[c]=by[c]||[]).push(x)});
+  Object.entries(by).forEach(([c,xs])=>row(name+'「'+((OLDC[a]||{})[c]||c)+'」',xs))});
+ row('かんじ と けん（5問）',getJ(OLDLOG.kanji,[]));row('えいご',getJ(OLDLOG.eigo,[]));
+ return any?h+'</table><p class="note">さんすうは 1回 5問（九九は 10問）。かんじは まちがえた 画も 1回と 数えます。</p>':''}
+
+function srsPart(){const K=getJ('kanji-srs-v1',{}),P=getJ('ken-srs-v1',{}),E=getJ('eigo-srs-v1',{});
+ const n=(o,f)=>Object.entries(o).filter(([k])=>!f||f(k));const got=a=>a.filter(([,v])=>(v||[0])[0]>=3).length;
+ const kk=n(K),pp=n(P),ee=n(E);if(!kk.length&&!pp.length&&!ee.length)return '';
+ return `<h3>おぼえぐあい（いままで ぜんぶ）</h3><p>かんじ：${kk.length}字 れんしゅう、そのうち おぼえてきた（3回 つづけて 正解）${got(kk)}字<br>都道府県：${pp.length}こ れんしゅう、おぼえてきた ${got(pp)}こ<br>えいご：${ee.length}こ れんしゅう、おぼえてきた ${got(ee)}こ</p>`}
+
+function render(box){
+ if(!document.getElementById('ngcss')){const s=document.createElement('style');s.id='ngcss';s.textContent=CSS;document.head.appendChild(s)}
+ const all=KIROKU.all(),R=all.filter(r=>inSpan(r.d)),first=all.length?all[0].d:null;
+ const m=mathPart(R),k=kanjiPart(R),e=eigoPart(R);
+ const worst=[...m.worst,...k.worst,...e.worst].sort((a,b)=>b.v-a.v).slice(0,5);
+ box.innerHTML=`<div class="ng">
+ <div class="tabs">${[[14,'さいきん 2週間'],[30,'さいきん 1か月'],[0,'ぜんぶ']].map(([v,t])=>`<button data-sp="${v}" class="${span===v?'on':''}">${t}</button>`).join('')}<button data-sp="close">とじる</button></div>
+ <p class="note">${first?`1問ごとの きろくは ${md(first)} から です。`:'1問ごとの きろくは、このあと やった 問題から たまります。'}きろくは この iPad の 中だけに あります。</p>
+ ${worst.length?`<div class="top"><b>つまずきが 多い ところ</b><ol>${worst.map(x=>`<li>${esc(x.t)}（${x.v}回）</li>`).join('')}</ol></div>`:''}
+ ${m.h}${k.h}${e.h}${oldPart()}${srsPart()}</div>`;
+ box.onclick=ev=>{const b=ev.target.closest('[data-sp]');if(!b)return;if(b.dataset.sp==='close'){box.innerHTML='<button id="ngOpen">にがて いちらんを ひらく</button>';return}span=+b.dataset.sp;render(box)}}
+return {render};
+})();
+
 /* きょうの やること（トップ画面）
    ・曜日ごとの やること＋学校/塾の お休み期間＋この日だけの やること・なし
    ・塾の宿題は JUKU（juku.txt から作る）で 日ごとに出す
@@ -996,13 +1101,14 @@ function moveForm(box){box.innerHTML=`<p>前の アイコンで「ひっこし�
  <textarea id="hkIn" rows="3" placeholder="HIKKOSHI1:..."></textarea><div class="nmrow"><button id="hkGo">うけとる</button></div><p class="ok" id="hkMsg"></p>`;
  box.querySelector('#hkGo').onclick=()=>{const r=importCode(box.querySelector('#hkIn').value);box.querySelector('#hkMsg').textContent=r;if(r.startsWith('うけとり'))setTimeout(()=>location.reload(),1500)}}
 
-return {mount,render,settings,moveForm,allForm,hana,listOf,eventsOf,_S:()=>S};
+return {mount,render,settings,nigate:box=>mama(()=>NIGATE.render(box)),moveForm,allForm,hana,listOf,eventsOf,_S:()=>S};
 })();
 
 function draw(){const s=DAILY.snap(),st=DAILY.streak();
 document.getElementById('me').innerHTML=`<div>${CUTE.mascot('happy',110)}</div><div>${DAILY.getName()?`<div class="hi">${DAILY.yobi('、')}きょうも がんばろう！</div>`:''}<div class="hc">${CUTE.heartSvg(36)} ハート <b>${s.h}</b> こ</div><div class="st">${CUTE.crownSvg(24)} いま <b>${st}</b> 日 れんぞく</div></div>`;
 document.getElementById('gm').innerHTML=GAME.card();YR.render();const nb=document.getElementById('nmbox');nb.innerHTML=DAILY.nameForm();DAILY.bindName(nb,draw)}
 YR.mount(document.getElementById('yr'));draw();
+(()=>{const nb=document.getElementById('ngbox');nb.addEventListener('click',e=>{if(e.target.closest('#ngOpen'))YR.nigate(nb)})})();
 document.getElementById('yrOpen').onclick=()=>YR.settings(document.getElementById('yrset'));YR.moveForm(document.getElementById('hk'));YR.allForm(document.getElementById('allbox'));
 addEventListener('pageshow',e=>{if(e.persisted)location.reload()});
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)YR.render()});

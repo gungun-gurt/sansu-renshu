@@ -1,5 +1,5 @@
 // 一度開いたら ネットなしでも動くように ファイルをとっておく
-const C='hissan-a644e1c5';
+const C='hissan-1fe2d6fe';
 const FILES=['./','index.html','manifest.webmanifest','icon-180.png','icon-512.png'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(C).then(c=>c.addAll(FILES)));self.skipWaiting()});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k.startsWith('hissan-')&&k!==C).map(k=>caches.delete(k)))));self.clients.claim()});

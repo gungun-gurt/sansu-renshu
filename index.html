@@ -34,6 +34,8 @@ h4{margin:12px 0 4px;font-size:17px}.pt{margin:4px 0 10px}
 .yr-tag{display:inline-block;margin-left:8px;background:#e7f5ff;color:#1c7ed6;border-radius:99px;padding:0 10px;font-size:15px}
 .yr-ev{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0}.yr-ev span{background:#fff0f5;border:2px solid #ffc9da;color:#c2255c;border-radius:99px;padding:0 12px;font-size:16px}
 .yr-bub{font-size:18px;margin-top:4px}
+.yr-who{display:flex;align-items:center;gap:8px;margin:-4px 4px 10px;font-size:16px;color:var(--mute)}.yr-who button{min-height:40px;border:2px solid var(--line);background:#fff;border-radius:999px;padding:0 16px;font:inherit;font-weight:800;color:var(--mute);cursor:pointer}.yr-who button.on{border-color:#e0a400;background:#fff3bf;color:#5c3d00}
+.yr-q small.by{color:#1971c2;font-weight:800}
 .yr-cnt{display:flex;flex-wrap:wrap;align-items:center;gap:6px 16px;margin:0 4px 10px;font-size:17px}.yr-cnt span{display:flex;align-items:center;gap:4px}.yr-cnt b{font-size:26px;color:#e03131}.yr-cnt .yr-n{margin-left:auto;font-size:22px}
 .yr-list{list-style:none;margin:0;padding:0;display:grid;gap:10px}
 .yr-q{display:grid;grid-template-columns:60px minmax(0,1fr) auto;gap:12px;align-items:center;background:#fff;border:3px solid var(--line);border-radius:22px;padding:10px 12px;min-height:76px}
@@ -720,7 +722,7 @@ function defaults(){return {
  ev:[{wd:2,name:'塾（国語）',juku:1,hana:1},{wd:4,name:'塾（算数）',juku:1,hana:1},{wd:6,name:'英語教室',hana:1},{wd:0,name:'フラダンス',hana:0}],
  hol:[{from:'2026-12-22',to:'2027-01-06',name:'塾の お休み（冬期講習の日だけ）',juku:1},
       {from:'2026-12-24',to:'2027-01-06',name:'学校の 冬休み',school:1}],
- extra:{},off:{},evOff:{},st:{},hana:0,big:0,migB:1,all:{},pin:'',rw:[{name:'バスボム 1こ',cost:5},{name:'ガチャガチャ 1回',cost:5}],rwSeed:1,usedB:0,got:[],ot:[{id:'ofuro',name:'おふろそうじ',need:2,yen:100,cnt:0,wait:0,paid:0}],otLog:[]}}
+ extra:{},off:{},evOff:{},st:{},hana:0,big:0,migB:1,all:{},pin:'',pin2:'',papa:'',by:{},rw:[{name:'バスボム 1こ',cost:5},{name:'ガチャガチャ 1回',cost:5}],rwSeed:1,usedB:0,got:[],ot:[{id:'ofuro',name:'おふろそうじ',need:2,yen:100,cnt:0,wait:0,paid:0}],otLog:[]}}
 let S;
 function load(){try{const v=JSON.parse(localStorage.getItem(K));if(v&&v.items){S=Object.assign(defaults(),v);if(!v.rwSeed){if(!(v.rw&&v.rw.length))S.rw=[{name:'バスボム 1こ',cost:5},{name:'ガチャガチャ 1回',cost:5}];S.rwSeed=1}if(!v.migB){S.hana+=3*(S.big||0);S.big=0;S.migB=1}S.ev.forEach(x=>{if(x.hana===undefined)x.hana=(x.juku||/英語/.test(x.name))?1:0});return}}catch(e){}S=defaults()}
 function save(){try{localStorage.setItem(K,JSON.stringify(S))}catch(e){}}
@@ -808,22 +810,28 @@ function pinPad(title,cb){const el=document.createElement('div');el.className='y
  el.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const x=b.dataset.k;
   if(x==='やめる'){el.remove();return}if(x==='けす'){v=v.slice(0,-1);draw();return}
   if(v.length<4)v+=x;draw();if(v.length===4)setTimeout(()=>{const ok=cb(v);if(ok!==false)el.remove();else{v='';draw();el.querySelector('h3').textContent='ちがう ばんごう です'}},150)})}
-function mama(then){if(Date.now()<openUntil){then();return}
- if(!S.pin){pinPad('ママの ばんごうを きめてね（4けた）',a=>{setTimeout(()=>pinPad('もう一度 おなじ ばんごう',b=>{if(a!==b)return false;S.pin=b;save();openUntil=Date.now()+180000;then()}),50)});return}
- pinPad('ママの ばんごう',v=>{if(v!==S.pin)return false;openUntil=Date.now()+180000;then()})}
+/* きょう チェックする人：ふだんは ママ。「パパ」に したら その日だけ パパ（つぎの日は ママに もどる） */
+let openWho='';
+const isPapa=()=>S.papa===ymd(new Date()),WHO=()=>isPapa()?'パパ':'ママ';
+function mama(then,onlyMama){const p=!onlyMama&&isPapa(),key=p?'pin2':'pin',nm=p?'パパ':'ママ';
+ if(Date.now()<openUntil&&openWho===key){then(p?'papa':'mama');return}
+ const go=()=>{openUntil=Date.now()+180000;openWho=key;then(p?'papa':'mama')};
+ if(!S[key]){pinPad(`${nm}の ばんごうを きめてね（4けた）`,a=>{setTimeout(()=>pinPad('もう一度 おなじ ばんごう',b=>{if(a!==b)return false;S[key]=b;save();go()}),50)});return}
+ pinPad(`${nm}の ばんごう`,v=>{if(v!==S[key])return false;go()})}
 
 /* ---- はなまるを つける ---- */
 const today=()=>ymd(new Date());
 function st(d){return S.st[d]||(S.st[d]={})}
 const PER=30;   // 小さい はなまる 30こで おおきな はなまる 1こ
 const bigAll=()=>Math.floor(S.hana/PER),bigLeft=()=>Math.max(0,bigAll()-(S.usedB||0));
-function give(d,id){const s=st(d);if(s[id]==='ok')return false;s[id]='ok';S.hana++;
+function give(d,id,by){const s=st(d);if(s[id]==='ok')return false;s[id]='ok';S.hana++;if(by==='papa'){S.by=S.by||{};(S.by[d]||(S.by[d]={}))[id]=1}
  const L=listOf(d);if(L.length&&L.every(q=>s[q.id]==='ok')&&!S.all[d]){S.all[d]=1;S.hana+=3}return true}
 function show(all,nb){const big=all||nb;const el=document.createElement('div');el.className='yr-pop'+(big?' big':'');
  const t=[nb?'おおきな はなまるに なった！':'',all?'ぜんぶ できた！<br>ボーナス はなまる +3':''].filter(Boolean).join('<br>')||'はなまる！';
  el.innerHTML=`<div>${hana(big?400:320,true,(Date.now()%97)+1)}<p>${t}</p></div>`;
  document.body.appendChild(el);el.onclick=()=>el.remove();setTimeout(()=>el.remove(),big?3800:2200)}
 function prune(){const ks=Object.keys(S.st).sort();while(ks.length>60)delete S.st[ks.shift()];
+ for(const k of Object.keys(S.by||{}))if(!S.st[k])delete S.by[k];
  for(const m of [S.off,S.extra,S.evOff])for(const k of Object.keys(m))if(k<ymd(new Date(Date.now()-40*864e5)))delete m[k]}
 
 /* ---- 画面 ---- */
@@ -837,15 +845,16 @@ function render(){if(!root)return;const d=today(),dt=new Date(),s=st(d),L=listOf
  ${ev.length?`<div class="yr-ev">${ev.map(e=>`<span>${esc(e)}</span>`).join('')}</div>`:''}
  <div class="yr-bub">${nm}${done?'ぜんぶ できたね！ すごい！':ok?`あと ${L.length-ok}こ！ がんばれ！`:'きょうも いっしょに がんばろう！'}</div></div></section>
  <div class="yr-cnt"><span>きょう できた</span><span class="yr-n">${ok} / ${L.length}</span></div>
+ <div class="yr-who"><span>きょう チェックする人</span><button data-a="who" data-w="mama" class="${isPapa()?'':'on'}">ママ</button><button data-a="who" data-w="papa" class="${isPapa()?'on':''}">パパ</button></div>
  <ul class="yr-list">${L.map(q=>row(q,s[q.id]||'todo')).join('')||'<li class="yr-none">きょうの やることは ありません。ゆっくり やすもう！</li>'}</ul>
- ${wait>=2?`<button class="yr-mama big" data-a="okall">まとめて ママOK（${wait}こ）</button>`:''}${pastWait()}
+ ${wait>=2?`<button class="yr-mama big" data-a="okall">まとめて ${WHO()}OK（${wait}こ）</button>`:''}${pastWait()}
  ${done?`<div class="yr-done">${hana(120)}<b>ぜんぶ できた！ ボーナス はなまる +3こ</b></div>`:''}${otCard()}${hanaCard()}${rwCard()}`}
 function otCard(){const O=S.ot||[];if(!O.length)return '';
  return `<section class="yr-ot"><h3>おてつだい <small>（やらなくても OK）</small></h3><ul>${O.map((o,i)=>{const full=o.cnt>=o.need;
   return `<li><div class="nm"><b>${esc(o.name)}</b><span class="cells">${Array.from({length:o.need},(_,k)=>`<i class="${k<o.cnt?'on':''}">${k<o.cnt?'✓':''}</i>`).join('')}</span>
-  <small>${full?`<b class="get">${o.yen}円 ゲット！</b>`:`あと ${o.need-o.cnt}回で ${o.yen}円`}${o.wait?`　<span class="w">ママに 見てもらってね（${o.wait}回）</span>`:''}</small>
+  <small>${full?`<b class="get">${o.yen}円 ゲット！</b>`:`あと ${o.need-o.cnt}回で ${o.yen}円`}${o.wait?`　<span class="w">${WHO()}に 見てもらってね（${o.wait}回）</span>`:''}</small>
   <small class="tot">これまで ${o.paid*o.need}回・${o.paid*o.yen}円</small></div>
-  <div class="yr-acts">${full?`<button class="yr-mama" data-a="otpay" data-i="${i}">ママ：わたした</button>`:o.wait?`<button class="yr-mama" data-a="otok" data-i="${i}">ママOK</button><button class="yr-undo" data-a="otundo" data-i="${i}">まだだった</button>`:`<button class="yr-go" data-a="otdo" data-i="${i}">やった！</button>`}</div></li>`}).join('')}</ul></section>`}
+  <div class="yr-acts">${full?`<button class="yr-mama" data-a="otpay" data-i="${i}">${WHO()}：わたした</button>`:o.wait?`<button class="yr-mama" data-a="otok" data-i="${i}">${WHO()}OK</button><button class="yr-undo" data-a="otundo" data-i="${i}">まだだった</button>`:`<button class="yr-go" data-a="otdo" data-i="${i}">やった！</button>`}</div></li>`}).join('')}</ul></section>`}
 function hanaCard(){const n=S.hana%PER,B=bigLeft();
  return `<section class="yr-card"><h3>はなまる カード <span>あと <b>${PER-n}</b> こで おおきな はなまる！</span></h3>
  <div class="cells">${Array.from({length:PER},(_,i)=>`<i class="${i<n?'on':''}">${i<n?hana(30,false,i%7+2):i+1}</i>`).join('')}</div>
@@ -857,34 +866,36 @@ function rwCard(){const R=S.rw||[],L=bigLeft();
   :'<p class="none">ママが「おうちの方へ」→ せっていで ごほうびを きめてね。</p>'}</section>`}
 function pastWait(){let h='';for(let k=3;k>=1;k--){const x=new Date();x.setDate(x.getDate()-k);const dd=ymd(x),s2=S.st[dd];if(!s2)continue;
   const W=listOf(dd).filter(q=>s2[q.id]==='wait');if(!W.length)continue;
-  h+=`<h3 class="yr-past">${x.getMonth()+1}月${x.getDate()}日（${WD[x.getDay()]}）の ママOK まち</h3><ul class="yr-list">${W.map(q=>row(q,'wait',dd)).join('')}</ul>${W.length>=2?`<button class="yr-mama big" data-a="okall" data-d="${dd}">まとめて ママOK（${W.length}こ）</button>`:''}`}
+  h+=`<h3 class="yr-past">${x.getMonth()+1}月${x.getDate()}日（${WD[x.getDay()]}）の ${WHO()}OK まち</h3><ul class="yr-list">${W.map(q=>row(q,'wait',dd)).join('')}</ul>${W.length>=2?`<button class="yr-mama big" data-a="okall" data-d="${dd}">まとめて ${WHO()}OK（${W.length}こ）</button>`:''}`}
  return h}
 function row(q,t,dd){const da=dd?` data-d="${dd}"`:'';const sub=q.sub?`<small>${q.sub.map(esc).join('<br>')}</small>`:'';let act;
  if(t==='ok')act=hana(64,false,q.id.length*7+3);
  else if(q.app)act=`<a class="yr-go yrapp" href="${APPURL[q.app]}">やる ▶</a>`;
- else if(t==='wait')act=`<div class="yr-acts"><button class="yr-mama" data-a="ok" data-id="${esc(q.id)}"${da}>ママOK</button><button class="yr-undo" data-a="undo" data-id="${esc(q.id)}"${da}>まだだった</button></div>`;
+ else if(t==='wait')act=`<div class="yr-acts"><button class="yr-mama" data-a="ok" data-id="${esc(q.id)}"${da}>${WHO()}OK</button><button class="yr-undo" data-a="undo" data-id="${esc(q.id)}"${da}>まだだった</button></div>`;
  else act=`<button class="yr-go" data-a="done" data-id="${esc(q.id)}">できた！</button>`;
- const msg=t==='wait'?'<small class="w">ママに 見てもらってね</small>':q.app&&t!=='ok'?'<small>アプリで やると 自動で はなまる</small>':'';
+ const by=t==='ok'&&S.by&&S.by[dd||today()]&&S.by[dd||today()][q.id];
+ const msg=by?'<small class="by">パパが チェック</small>':t==='wait'?`<small class="w">${WHO()}に 見てもらってね</small>`:q.app&&t!=='ok'?'<small>アプリで やると 自動で はなまる</small>':'';
  return `<li class="yr-q ${t}${q.app?' isapp':''}"><div class="ic">${face(q)}</div><div class="tx"><b>${esc(q.name)}</b>${sub}${msg}</div><div class="ac">${act}</div></li>`}
 function onClick(e){const b=e.target.closest('[data-a]');if(!b||!root.contains(b))return;const a=b.dataset.a,id=b.dataset.id,d=b.dataset.d||today(),s=st(d);
+ if(a==='who'){const p=b.dataset.w==='papa';if(p===isPapa())return;S.papa=p?today():'';openUntil=0;save();render();return}
  if(a==='done'){s[id]='wait';save();render()}
  else if(a==='undo'){delete s[id];save();render()}
- else if(a.startsWith('ot')){const o=(S.ot||[])[+b.dataset.i];if(!o)return;const lg=k=>{(S.otLog=S.otLog||[]).unshift({d:today(),id:o.id,name:o.name,k});S.otLog=S.otLog.slice(0,200)};
+ else if(a.startsWith('ot')){const o=(S.ot||[])[+b.dataset.i];if(!o)return;const lg=(k,w)=>{(S.otLog=S.otLog||[]).unshift({d:today(),id:o.id,name:o.name,k,...(w==='papa'?{by:'papa'}:{})});S.otLog=S.otLog.slice(0,200)};
   if(a==='otdo'){o.wait=(o.wait||0)+1;save();render()}
   else if(a==='otundo'){o.wait=Math.max(0,(o.wait||0)-1);save();render()}
-  else if(a==='otok')mama(()=>{if(!o.wait)return;o.wait--;o.cnt++;lg('do');save();render();if(o.cnt>=o.need){const el=document.createElement('div');el.className='yr-pop big';el.innerHTML=`<div>${hana(240,true,4)}<p>${esc(o.name)} ${o.need}回！<br>${o.yen}円 ゲット！</p></div>`;document.body.appendChild(el);el.onclick=()=>el.remove();setTimeout(()=>el.remove(),3600)}})
-  else if(a==='otpay')mama(()=>{if(o.cnt<o.need)return;o.cnt-=o.need;o.paid=(o.paid||0)+1;lg('paid');save();render()})}
+  else if(a==='otok')mama(w=>{if(!o.wait)return;o.wait--;o.cnt++;lg('do',w);save();render();if(o.cnt>=o.need){const el=document.createElement('div');el.className='yr-pop big';el.innerHTML=`<div>${hana(240,true,4)}<p>${esc(o.name)} ${o.need}回！<br>${o.yen}円 ゲット！</p></div>`;document.body.appendChild(el);el.onclick=()=>el.remove();setTimeout(()=>el.remove(),3600)}})
+  else if(a==='otpay')mama(w=>{if(o.cnt<o.need)return;o.cnt-=o.need;o.paid=(o.paid||0)+1;lg('paid',w);save();render()})}
  else if(a==='rw'){const r=(S.rw||[])[+b.dataset.i];if(!r||bigLeft()<r.cost)return;
-  mama(()=>{if(bigLeft()<r.cost)return;S.usedB=(S.usedB||0)+r.cost;(S.got=S.got||[]).unshift({d:today(),name:r.name,cost:r.cost});S.got=S.got.slice(0,50);save();render();
+  mama(w=>{if(bigLeft()<r.cost)return;S.usedB=(S.usedB||0)+r.cost;(S.got=S.got||[]).unshift({d:today(),name:r.name,cost:r.cost,...(w==='papa'?{by:'papa'}:{})});S.got=S.got.slice(0,50);save();render();
    const el=document.createElement('div');el.className='yr-pop big';el.innerHTML=`<div>${hana(200,true,9)}<p>「${esc(r.name)}」と<br>こうかん したよ！</p></div>`;document.body.appendChild(el);el.onclick=()=>el.remove();setTimeout(()=>el.remove(),3600)})}
- else if(a==='ok'||a==='okall')mama(()=>{const ids=a==='ok'?[id]:listOf(d).filter(q=>s[q.id]==='wait').map(q=>q.id);
-  const had=!!S.all[d],b0=bigAll();ids.forEach(i=>give(d,i));prune();save();render();show(!had&&!!S.all[d],bigAll()>b0)})}
+ else if(a==='ok'||a==='okall')mama(w=>{const ids=a==='ok'?[id]:listOf(d).filter(q=>s[q.id]==='wait').map(q=>q.id);
+  const had=!!S.all[d],b0=bigAll();ids.forEach(i=>give(d,i,w));prune();save();render();show(!had&&!!S.all[d],bigAll()>b0)})}
 function mount(el){root=el;root.addEventListener('click',onClick);render();
  const t=setInterval(()=>{if(root.dataset.day!==today()){root.dataset.day=today();render()}},60000);root.dataset.day=today()}
 
 /* ---- ママの せってい ---- */
 let setD=null;
-function settings(box){mama(()=>{setD=setD||today();drawSet(box)})}
+function settings(box){mama(()=>{setD=setD||today();drawSet(box)},true)}
 function chips(arr,key){return `<span class="wd">${[1,2,3,4,5,6,0].map(w=>`<button class="${arr[w]?'on':''}" data-${key}="${w}">${WD[w]}</button>`).join('')}</span>`}
 function drawSet(box){const d=setD,L=(()=>{const off=S.off[d]||[];S.off[d]=[];const all=listOf(d);S.off[d]=off;if(!off.length)delete S.off[d];return all})(),off=S.off[d]||[];
  const wd=pd(d).getDay(),evs=S.ev.map((x,i)=>({...x,i})).filter(x=>x.wd===wd),eo=S.evOff[d]||[];
@@ -915,13 +926,14 @@ function drawSet(box){const d=setD,L=(()=>{const off=S.off[d]||[];S.off[d]=[];co
  <p>小さい はなまる 30こで おおきな はなまる 1こ。ぜんぶ できた日は 小さい はなまる +3。おおきな はなまるが たまると、お子さんが「こうかん！」を おせます（ママの ばんごうで OK）。</p>
  <ul class="chk">${(S.rw||[]).map((r,i)=>`<li>${esc(r.name)}（おおきな はなまる ${r.cost}こ） <button class="del" data-delr="${i}">けす</button></li>`).join('')||'<li>まだ ありません</li>'}</ul>
  <div class="row"><input id="ysRn" placeholder="ごほうび（れい：すきな おやつ）">おおきな はなまる <input type="number" id="ysRc" min="1" max="999" value="5" style="width:90px"> こ <button data-s="addr">ついか</button></div>
- ${(S.got||[]).length?`<p>こうかんした きろく：${S.got.slice(0,10).map(g=>esc(g.d.slice(5).replace('-','/'))+' '+esc(g.name)).join('、')}</p>`:''}
+ ${(S.got||[]).length?`<p>こうかんした きろく：${S.got.slice(0,10).map(g=>esc(g.d.slice(5).replace('-','/'))+' '+esc(g.name)+(g.by?'（パパ）':'')).join('、')}</p>`:''}
  <p>あつめた はなまる ${S.hana}こ（おおきな はなまる ${bigAll()}こぶん）／こうかんに つかった おおきな はなまる ${S.usedB||0}こ／いま つかえる ${bigLeft()}こ</p>
  <h4>⑦ おてつだい</h4>
  <p>やらなくても いい おてつだいです（ぜんぶ できた には 入りません）。「やった！」→ ママOK で マスが うまり、きまった 回数で おこづかい。わたしたら「ママ：わたした」。</p>
  <ul class="chk">${(S.ot||[]).map((o,i)=>`<li>${esc(o.name)}（${o.need}回で ${o.yen}円・これまで ${o.paid*o.yen}円） <button class="del" data-delo="${i}">けす</button></li>`).join('')||'<li>まだ ありません</li>'}</ul>
  <div class="row"><input id="ysOn" placeholder="おてつだい（れい：おさらあらい）"><input type="number" id="ysOc" min="1" max="99" value="2" style="width:70px">回で<input type="number" id="ysOy" min="0" max="99999" value="100" style="width:100px">円<button data-s="addo">ついか</button></div>
- <h4>⑧ ママの ばんごう</h4><div class="row"><button data-s="pin">ばんごうを かえる</button></div>
+ <h4>⑧ ママ・パパの ばんごう</h4><div class="row"><button data-s="pin">ママの ばんごうを かえる</button><button data-s="pin2">パパの ばんごうを ${S.pin2?'かえる':'きめる'}</button></div>
+ <p>パパの日は、やること画面の「きょう チェックする人」で パパを えらびます（つぎの日は ママに もどります）。パパの ばんごうは、はじめて パパOK を おしたときにも きめられます。パパが チェックした ところには「パパが チェック」と のこります。</p>
  <p class="ok" id="ysMsg"></p></div>`;
  const msg=t=>{const m=box.querySelector('#ysMsg');if(m)m.textContent=t};
  const done=t=>{prune();save();drawSet(box);msg(t||'ほぞん しました');render()};
@@ -949,7 +961,8 @@ function drawSet(box){const d=setD,L=(()=>{const off=S.off[d]||[];S.off[d]=[];co
   else if(ds.s==='addh'){const f=box.querySelector('#ysHf').value,t=box.querySelector('#ysHt').value,n=box.querySelector('#ysHn').value.trim()||'お休み',sc=box.querySelector('#ysHs').checked,jk=box.querySelector('#ysHj').checked;
    if(!f||!t||t<f){msg('はじめと おわりの 日を えらんでください');return}if(!sc&&!jk){msg('学校か 塾に チェックを いれてください');return}
    S.hol.push({from:f,to:t,name:n,school:sc?1:0,juku:jk?1:0});done()}
-  else if(ds.s==='pin'){S.pin='';openUntil=0;save();mama(()=>msg('ばんごうを かえました'))}}}
+  else if(ds.s==='pin'){S.pin='';openUntil=0;save();mama(()=>msg('ばんごうを かえました'),true)}
+  else if(ds.s==='pin2'){pinPad('パパの ばんごうを きめてね（4けた）',a=>{setTimeout(()=>pinPad('もう一度 おなじ ばんごう',b=>{if(a!==b)return false;S.pin2=b;save();msg('パパの ばんごうを きめました')}),50)})}}}
 
 /* ---- かんじ・えいごの きろくの ひっこし ---- */
 const MOVE=/^(kanji-|ken-|neko-|star-|pair-|bubble-|fish-|eigo-|inu-|dia-|epair-|hone-)/;

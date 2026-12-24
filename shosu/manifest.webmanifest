@@ -1,0 +1,22 @@
+{
+ "name": "小数の たし算・ひき算",
+ "short_name": "小数",
+ "start_url": "./",
+ "scope": "./",
+ "display": "standalone",
+ "background_color": "#fff6e3",
+ "theme_color": "#fff6e3",
+ "lang": "ja",
+ "icons": [
+  {
+   "src": "icon-180.png",
+   "sizes": "180x180",
+   "type": "image/png"
+  },
+  {
+   "src": "icon-512.png",
+   "sizes": "512x512",
+   "type": "image/png"
+  }
+ ]
+}

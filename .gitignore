@@ -1,0 +1,18 @@
+# 家庭の情報・バックアップ・秘密の情報は、このリポジトリに入れない
+*backup*.txt
+*backup*.json
+ouchi-settei*
+juku*.txt
+HIKKOSHI*
+.private-words
+.env
+.env.*
+*.pem
+*.key
+credentials*
+secrets*
+# 作業用
+__pycache__/
+node_modules/
+.DS_Store
+.claude/settings.local.json

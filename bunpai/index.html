@@ -2,7 +2,7 @@
 <html lang="ja">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-hJGAVFfAN9uszICKSZ751Qd+q+9pdTpHEKT1aKcG9qs=' 'sha256-xG3/0ZTHzTbPaBAL2/w4T558Wfe6xb0IEkhMnP2HwLQ='; style-src 'unsafe-inline'; img-src 'self' data: blob:; font-src data:; connect-src 'self'; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-8qFftWPUnQT+NqinvHwrrfwa9jWDq9rjQWd02amGCZg=' 'sha256-xG3/0ZTHzTbPaBAL2/w4T558Wfe6xb0IEkhMnP2HwLQ='; style-src 'unsafe-inline'; img-src 'self' data: blob:; font-src data:; connect-src 'self'; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>かっこで計算をかんたんに</title>
 <meta name="claude:search" content="小学4年生向けの計算のくふう（分配法則）練習アプリ。かっこで「まとめる」「分ける」式を、とちゅうの式を1つずつえらんだり数字をタップで入れたりして進め、その場で○×が出る。ヒントボタンと、5問クリアでもらえる「できた！」スタンプカードつき。iPadなどのタブレットで遊べる算数ドリル。">
@@ -541,7 +541,8 @@ return {card,clearBtn,pick,run,played,bests};
 })();
 
 /* 1問ごとの きろく（2026-12-17 追加）。トップの「おうちの方へ → にがて いちらん」で 読む。
-   localStorage mondai-v1：[{d:日付, t:時刻, a:アプリ, c:コース, cn:コース名, q:問題, m:まちがえた回数, w:{まちがえた ところ:回数}}]
+   localStorage mondai-v1：[{d:日付, t:時刻, a:アプリ, c:コース, cn:コース名, q:問題, m:まちがえた回数, w:{まちがえた ところ:回数}, h:ヒントを 見た回数, hk:{ヒントの しゅるい:回数}, x:1=答えを 見た}]
+   h は さんすうだけ（2026-12-26 から。h が ない さんすうの きろくは「ヒントを 見たか 不明」）。かんじ・えいごの ヒントは w と m に 入っている。
    a は hissan / shosu / shikaku / bunpai / kanji / ken / eigo。かんじ・えいごの app.js にも 同じ形の KIROKU がある（そろえて 直す）。
    ふえすぎないように 新しい 5000問ぶんだけ のこす。 */
 const KIROKU=(()=>{const K='mondai-v1',MAX=5000;
@@ -709,12 +710,13 @@ function start(key){
  S={key,cid,list,pi:0};newProb();
 }
 const MW=l=>{S.w=S.w||{};S.w[l]=(S.w[l]||0)+1};  /* まちがえた ところを 数える（にがて いちらん用、2026-12-17） */
+const HP=l=>{S.hk=S.hk||{};S.hk[l]=(S.hk[l]||0)+1};const HN=()=>({h:Object.values(S.hk||{}).reduce((a,b)=>a+b,0),hk:S.hk,x:S.x?1:null});  /* ヒントを 見た 回数と、答えを 見せたか（2026-12-26）。画面には 出さない */
 const CN=id=>(PLAN.courses.find(c=>c.id===id)||{name:id==='w'?'ワーク':id}).name;
 const WHYN={op:'＋と−が かわった',opw:'かっこの中の 数',tw:'かっこの中の 数',paren:'かっこを わすれた',forgot:'かたほうにしか かけていない'};
 const PLAINE=e=>String(e).replace(/\{[a-z]:([^}]*)\}/g,'$1').replace(/\*/g,'×').replace(/\+/g,'＋').replace(/-/g,'−');
 function newProb(){
  MEMO.close();MEMO.clear();
- const p=S.list[S.pi];S.p=p;S.w={};if(S.pi===0)S.setMiss=0;S.si=p.k&&S.cid==='s5'?-1:0;S.done=[];S.miss=0;S.vals=[];S.f=0;S.xs=[];S.msg=null;S.order=null;S.bad=false;draw();
+ const p=S.list[S.pi];S.p=p;S.w={};S.hk={};S.x=0;S.tries=0;if(S.pi===0)S.setMiss=0;S.si=p.k&&S.cid==='s5'?-1:0;S.done=[];S.miss=0;S.vals=[];S.f=0;S.xs=[];S.msg=null;S.order=null;S.bad=false;draw();
 }
 function draw(){
  const p=S.p,c=COURSES.find(c=>c.id===S.cid);
@@ -737,7 +739,7 @@ function draw(){
  <div>${right}<div class="tools"><button class="hint" id="ht">ヒント</button>${MEMO.btn()}</div>${S.msg?`<div class="msgw">${CUTE.mascot(S.msg[0]==='h'?'happy':'think')}<div class="msg show ${S.msg[0]}" style="flex:1">${S.msg[1]}</div></div>`:''}</div></div>`;
  S.bad=false;
  $('hm').onclick=home;MEMO.bind(app);
- $('ht').onclick=()=>{S.msg=['h',''+(S.si<0?'かけ算が2つあって、同じ数が2回出てくる？　それとも、かけ算が1つ（かっこつき）や100に近い数？':p.h)];draw()};
+ $('ht').onclick=()=>{HP('ヒント');S.msg=['h',''+(S.si<0?'かけ算が2つあって、同じ数が2回出てくる？　それとも、かけ算が1つ（かっこつき）や100に近い数？':p.h)];draw()};
  app.querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>pickKind(b.dataset.k));
  app.querySelectorAll('[data-p]').forEach(b=>b.onclick=()=>pickStep(+b.dataset.p));
  app.querySelectorAll('[data-b]').forEach(b=>b.onclick=()=>{S.f=+b.dataset.b;draw()});
@@ -774,7 +776,7 @@ function key(n){
   S.miss++;S.tries=(S.tries||0)+1;S.f=wrong;S.bad=true;S.vals[wrong]='';MW('計算');
   let m='× おしい！もういちど計算してみよう。';
   if(S.tries===1)m+='<br>'+S.p.h;
-  if(S.tries>=3)m+=`<br>こたえは <b>${st.a[wrong]}</b> だよ。入れてみよう。`;
+  if(S.tries>=3)S.x=1,m+=`<br>こたえは <b>${st.a[wrong]}</b> だよ。入れてみよう。`;
   S.msg=['n',m];draw();return;
  }
  else{let v=String(S.vals[S.f]||'');if(v.length<5){v=(v==='0'?'':v)+n;S.vals[S.f]=v}if(v.length>=String(st.a[S.f]).length&&S.f<L-1&&S.vals.slice(S.f+1).some(x=>!x)){}}
@@ -785,7 +787,7 @@ function advance(){
  if(S.si<S.p.steps.length){draw();return}
  draw();
  const last=S.pi===S.list.length-1;
- S.setMiss=(S.setMiss||0)+S.miss;KIROKU.add({a:'bunpai',c:S.cid,cn:CN(S.cid),q:PLAINE(S.p.e),m:S.miss,w:S.w});const praise=S.miss===0?'ノーミス！すごい！':'さいごまで できたね！';
+ S.setMiss=(S.setMiss||0)+S.miss;KIROKU.add({a:'bunpai',c:S.cid,cn:CN(S.cid),q:PLAINE(S.p.e),m:S.miss,w:S.w,...HN()});const praise=S.miss===0?'ノーミス！すごい！':'さいごまで できたね！';
  setTimeout(()=>{
   if(!last){bigbox.innerHTML=`<div class="okrow"><div class="maru"></div>${CUTE.mascot('cheer')}</div><h2>せいかい！</h2><div>${praise}</div><button class="next" id="nx">つぎの問題へ</button>`;big.classList.add('show');$('nx').onclick=()=>{big.classList.remove('show');S.pi++;newProb()};$('nx').focus();}
   else{const daily=S.key.endsWith('-n');if(!daily){saved[S.key]=new Date().toLocaleDateString('ja-JP');save()}

@@ -2,7 +2,7 @@
 <html lang="ja">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-0Gsy+YVk/Gi8i+VOpvbE6WQHzJnDkPe2Eqo5j90HjQs=' 'sha256-ASZtGmNPC6S5ZmrDKyzv02K3jeSNugXxaax9X5gbdCY='; style-src 'unsafe-inline'; img-src 'self' data: blob:; font-src data:; connect-src 'self'; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-PJzz2gA9hQpP/tyvcvZFzSw+Fs3Dr22d73pEpQh32H8=' 'sha256-SzOhXWJQpODNWupUmd/xgVFOO+Xr/M06Gri+IWMENQE='; style-src 'unsafe-inline'; img-src 'self' data: blob:; font-src data:; connect-src 'self'; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>□に入る数を見つけよう</title>
 <meta name="claude:search" content="小学4年生向けの「□にあてはまる数を求める」計算の練習アプリ。□＋6＝15、□－7＝9、36÷□＝4 などの式を、線分図を見ながら「□はぜんぶ？ぶぶん？」「たす・ひく・かける・わる のどれ？」とタップで答え、数字パッドで式と答えを入れると○×とたしかめが出る。ヒントボタンと、5問クリアでもらえる「できた！」スタンプカードつき。iPadで遊べる算数ドリル。">
@@ -576,7 +576,8 @@ return {card,clearBtn,pick,run,played,bests};
 })();
 
 /* 1問ごとの きろく（2026-12-17 追加）。トップの「おうちの方へ → にがて いちらん」で 読む。
-   localStorage mondai-v1：[{d:日付, t:時刻, a:アプリ, c:コース, cn:コース名, q:問題, m:まちがえた回数, w:{まちがえた ところ:回数}}]
+   localStorage mondai-v1：[{d:日付, t:時刻, a:アプリ, c:コース, cn:コース名, q:問題, m:まちがえた回数, w:{まちがえた ところ:回数}, h:ヒントを 見た回数, hk:{ヒントの しゅるい:回数}, x:1=答えを 見た}]
+   h は さんすうだけ（2026-12-26 から。h が ない さんすうの きろくは「ヒントを 見たか 不明」）。かんじ・えいごの ヒントは w と m に 入っている。
    a は hissan / shosu / shikaku / bunpai / kanji / ken / eigo。かんじ・えいごの app.js にも 同じ形の KIROKU がある（そろえて 直す）。
    ふえすぎないように 新しい 5000問ぶんだけ のこす。 */
 const KIROKU=(()=>{const K='mondai-v1',MAX=5000;
@@ -744,10 +745,11 @@ function start(key){
  S={key,cid,list,pi:0,tm:0};newProb();
 }
 const MW=l=>{S.w=S.w||{};S.w[l]=(S.w[l]||0)+1};  /* まちがえた ところを 数える（にがて いちらん用、2026-12-17） */
+const HP=l=>{S.hk=S.hk||{};S.hk[l]=(S.hk[l]||0)+1};const HN=()=>({h:Object.values(S.hk||{}).reduce((a,b)=>a+b,0),hk:S.hk,x:S.x?1:null});  /* ヒントを 見た 回数と、答えを 見せたか（2026-12-26）。画面には 出さない */
 const CN=id=>(PLAN.courses.find(c=>c.id===id)||{name:id==='w'?'ワーク':id}).name;
 function newProb(){
  MEMO.close();MEMO.clear();
- const p=S.list[S.pi];S.p=p;S.si=0;S.miss=0;S.w={};S.vals=[];S.f=0;S.xs=[];S.msg=null;S.bad=false;S.tries=0;S.show=S.cid!=='mx';S.lines=[];draw();
+ const p=S.list[S.pi];S.p=p;S.si=0;S.miss=0;S.w={};S.hk={};S.x=0;S.vals=[];S.f=0;S.xs=[];S.msg=null;S.bad=false;S.tries=0;S.show=S.cid!=='mx';S.lines=[];draw();
 }
 const roleName=p=>p.isW?'ぜんぶ':(p.kind==='kw'?'ぶぶん（1つ分・いくつ分）':'ぶぶん');
 function draw(){
@@ -768,8 +770,8 @@ function draw(){
  <div>${right}<div class="tools"><button class="hint" id="ht">ヒント</button>${MEMO.btn()}</div>${S.msg?`<div class="buddy">${CUTE.mascot(S.msg[0]==='n'?'think':'happy',78)}<div class="bub ${S.msg[0]}">${S.msg[1]}</div></div>`:''}</div></div>`;
  S.bad=false;
  $('hm').onclick=home;MEMO.bind(app);
- if($('sd'))$('sd').onclick=()=>{S.show=true;draw()};
- $('ht').onclick=()=>{
+ if($('sd'))$('sd').onclick=()=>{HP('図');S.show=true;draw()};
+ $('ht').onclick=()=>{HP('ヒント');
   let m;
   if(S.si===0)m=(p.op==='+'||p.op==='*')?'＋や×の式は、ぜんぶが「＝のあと」にあるよ。':'−や÷の式は、ぜんぶが「いちばん はじめ」にあるよ。□は はじめ？うしろ？';
   else if(S.si===1)m=p.isW?'□は ぜんぶ。ぜんぶを もとめるときは、ぶぶんを '+(p.kind==='ts'?'たす':'かける')+'よ。':'□は ぶぶん。ぜんぶ（'+p.whole+'）から '+(p.kind==='ts'?'ひく':'わる')+'よ。';
@@ -809,14 +811,14 @@ function key(n){
   let m;
   if(wrong<2)m=p.isW?'× ぶぶんの 2つの数を '+NAME[p.f[1]]+'よ。':'× ぜんぶ（'+p.whole+'）が 先。ぜんぶから '+NAME[p.f[1]]+'よ。';
   else m='× おしい！ 計算を もういちど してみよう。';
-  if(S.tries>=3)m+=`<br>そこに入る数は <b>${want[wrong]}</b> だよ。入れてみよう。`;
+  if(S.tries>=3)S.x=1,m+=`<br>そこに入る数は <b>${want[wrong]}</b> だよ。入れてみよう。`;
   S.msg=['n',m];draw();return;
  }
  else{let v=String(S.vals[S.f]||'');if(v.length<4){v=(v==='0'?'':v)+n;S.vals[S.f]=v}}
  draw();
 }
 function finish(){
- KIROKU.add({a:'shikaku',c:S.cid,cn:CN(S.cid),q:S.p.e.replace(/@/g,'□'),m:S.miss,w:S.w});
+ KIROKU.add({a:'shikaku',c:S.cid,cn:CN(S.cid),q:S.p.e.replace(/@/g,'□'),m:S.miss,w:S.w,...HN()});
  S.si=3;S.msg=null;S.tm+=S.miss;S.lines.push(`<span style="color:var(--g)">たしかめ　${S.p.chk.replace(/－/g,'−')}　○</span>`);draw();
  const last=S.pi===S.list.length-1;
  const praise=S.miss===0?'ノーミス！すごい！':'さいごまで できたね！';

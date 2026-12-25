@@ -1,6 +1,6 @@
 // 一度開いたら ネットなしでも動くように ファイルをとっておく
 // ここで けすのは この アプリの 古い キャッシュだけ。学習の きろく（localStorage）や ほかの アプリの ものには さわらない
-const C='hissan-61e0d04e';
+const C='hissan-b8e34508';
 const FILES=['./','index.html','manifest.webmanifest','icon-180.png','icon-512.png'];
 const old=()=>caches.keys().then(ks=>Promise.all(ks.filter(k=>k.startsWith('hissan-')&&k!==C).map(k=>caches.delete(k))));
 self.addEventListener('install',e=>{e.waitUntil(caches.open(C).then(c=>c.addAll(FILES.map(f=>new Request(f,{cache:'reload'})))));self.skipWaiting()});

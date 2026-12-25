@@ -2,7 +2,7 @@
 <html lang="ja">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-ncsxnx3x6ymlZt6DE77t4We8zO97iZ2xIg+PtsZnEAw='; style-src 'unsafe-inline'; img-src 'self' data: blob:; font-src data:; connect-src 'self'; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-e3wmgMESyiYC+pZfecpVvgnIOd+CGGnhHw8C+DDPQNc='; style-src 'unsafe-inline'; img-src 'self' data: blob:; font-src data:; connect-src 'self'; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>きょうの やること</title>
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -103,7 +103,7 @@ h4{margin:12px 0 4px;font-size:17px}.pt{margin:4px 0 10px}
 <a class="app" href="eigo/?top=1"><img src="eigo/icon-180.png" alt="">えいご ABC</a>
 <details id="par"><summary>おうちの方へ</summary>
 <h4>やることの せってい（ママの ばんごう）</h4><p class="pt">曜日ごとの やること、その日だけ「なし」にする、お休みの期間、よていを 変えられます。ひらくときに ママの ばんごう（4けた）を 入れます。</p><div id="yrset"><button id="yrOpen">せっていを ひらく</button></div>
-<h4>にがて いちらん（ママ・パパの ばんごう）</h4><p class="pt">さんすう・かんじ・えいごで、どの問題の どこで まちがえたかを まとめて 見られます。お子さんには 見せない 前提の 画面です。</p><div id="ngbox"><button id="ngOpen">にがて いちらんを ひらく</button></div>
+<h4>にがて いちらん（ママ・パパの ばんごう）</h4><p class="pt">さんすう・かんじ・えいごで、どの問題の どこで まちがえたかを まとめて 見られます。AI（ChatGPT や Claude）に そうだんする 文も ここで 作れます。お子さんには 見せない 前提の 画面です。</p><div id="ngbox"><button id="ngOpen">にがて いちらんを ひらく</button></div>
 <h4>ママOK と はなまる</h4><p class="pt">お子さんが「できた！」を おしたら、ママが「ママOK」→ ばんごう で はなまるが つきます（ばんごうを 入れてから 3分間は ばんごう なしで つけられます）。さんすう・かんじ・えいごは アプリで やると 自動で はなまるに なります。塾や 学校の 宿題は「せってい」の ⑨で 日ごとに 入れます。</p>
 <h4>バックアップを つくる（ママの ばんごう）</h4><div id="allbox"></div>
 <h4>バックアップから もどす・きろくを うけとる（ママの ばんごう）</h4><div id="hk"></div>
@@ -550,7 +550,8 @@ return {card,clearBtn,pick,run,played,bests};
 })();
 
 /* 1問ごとの きろく（2026-12-17 追加）。トップの「おうちの方へ → にがて いちらん」で 読む。
-   localStorage mondai-v1：[{d:日付, t:時刻, a:アプリ, c:コース, cn:コース名, q:問題, m:まちがえた回数, w:{まちがえた ところ:回数}}]
+   localStorage mondai-v1：[{d:日付, t:時刻, a:アプリ, c:コース, cn:コース名, q:問題, m:まちがえた回数, w:{まちがえた ところ:回数}, h:ヒントを 見た回数, hk:{ヒントの しゅるい:回数}, x:1=答えを 見た}]
+   h は さんすうだけ（2026-12-26 から。h が ない さんすうの きろくは「ヒントを 見たか 不明」）。かんじ・えいごの ヒントは w と m に 入っている。
    a は hissan / shosu / shikaku / bunpai / kanji / ken / eigo。かんじ・えいごの app.js にも 同じ形の KIROKU がある（そろえて 直す）。
    ふえすぎないように 新しい 5000問ぶんだけ のこす。 */
 const KIROKU=(()=>{const K='mondai-v1',MAX=5000;
@@ -783,7 +784,7 @@ const NIGATE=(()=>{
 const APPS=[['hissan','かけ算・わり算の筆算'],['shosu','小数の たし算・ひき算'],['shikaku','□に入る数を見つけよう'],['bunpai','かっこで計算をかんたんに']];
 const OLDLOG={hissan:'hissan-log-v1',shosu:'shosu-log-v1',shikaku:'shikaku-log-v1',bunpai:'bunpai-log-v1',kanji:'kanji-log-v1',eigo:'eigo-log-v1'};
 const OLDC={hissan:{qq:'九九チャレンジ',m1:'かけ算の筆算（×1けた）',m2:'かけ算の筆算（×2けた）',d1:'わり算の筆算（÷1けた）',d2:'わり算の筆算（÷2けた）',mx:'筆算ミックス'},
- shosu:{a:'小数の たし算',s1:'小数の ひき算（くり下がり）',s2:'小数の ひき算（0を 書きたす）',mx:'ミックス',w:'ワーク'},
+ shosu:{a:'小数の たし算',s1:'小数の ひき算（くり下がり）',s2:'小数の ひき算（0を 書きたす）',bun:'小数の 文章題',mx:'ミックス',w:'ワーク'},
  shikaku:{ts:'たし算・ひき算',kw:'かけ算・わり算',mx:'ミックス'},bunpai:{s1:'まとめる',s2:'かっこをはずす',s3:'分ける',s5:'ミックス'}};
 const esc=t=>String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const ymd=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
@@ -797,8 +798,16 @@ const CSS=`.ng{font-size:16px;line-height:1.6}.ng h3{margin:18px 0 6px;font-size
 .ng .top{background:#fff4e6;border:2px solid #ffc078;border-radius:16px;padding:10px 14px;margin:8px 0}.ng .top li{margin:2px 0}
 .ng .kj{display:flex;flex-wrap:wrap;gap:8px}.ng .kj div{border:2px solid var(--line,#eadfce);border-radius:12px;padding:4px 10px;text-align:center;min-width:64px}
 .ng .kj b{display:block;font-size:30px;line-height:1.2}.ng .kj small{display:block;font-size:13px;color:var(--mute,#8a7f73)}
-.ng .note{font-size:14px;color:var(--mute,#8a7f73)}`;
+.ng .ai{border:2px solid var(--line,#eadfce);border-radius:16px;padding:10px 14px;margin:10px 0}.ng .ai button{min-height:48px;padding:8px 18px;border-radius:14px;border:0;background:var(--pink,#f0508a);color:#fff;font:inherit;font-weight:700}.ng .ai textarea{width:100%;box-sizing:border-box;font:inherit;font-size:15px;line-height:1.5;border:2px solid var(--line,#eadfce);border-radius:12px;padding:8px;margin:6px 0}
+.ng .note{font-size:14px;color:var(--mute,#8a7f73)}.ng .note.bad{color:#d9480f}`;
 let span=14;
+/* ヒントの 見わけ（2026-12-26）。さんすうは h（ヒントの 回数。この 項目が ない きろくは「あったか 不明」）と x（答えを 見た）。
+   かんじ・えいごは 前から w に「ヒントを 見た」「お手本を 見た」が 入り、m にも 数えてあるので、引いて 本当の まちがいを 出す。きろくの 形や 出題は 変えていない */
+const isM=r=>APPS.some(([a])=>a===r.a),num=v=>Math.max(0,+v||0);
+const helpN=r=>isM(r)?num(r.h):num((r.w||{})['ヒントを 見た'])+num((r.w||{})['お手本を 見た']);
+const wrongN=r=>isM(r)?num(r.m):Math.max(0,num(r.m)-helpN(r));
+const kind=r=>wrongN(r)?'miss':helpN(r)?'hint':isM(r)&&r.h==null?'old':'self';
+const cnt=(rows,k)=>rows.filter(r=>kind(r)===k).length;
 const pct=(a,b)=>b?Math.round(a*100/b):0;
 const topW=(rows,n)=>{const w={};rows.forEach(r=>{for(const k in (r.w||{}))w[k]=(w[k]||0)+r.w[k]});return Object.entries(w).sort((a,b)=>b[1]-a[1]).slice(0,n)};
 const wTxt=arr=>arr.map(([k,v])=>`${esc(k)} ${v}回`).join('、');
@@ -808,25 +817,25 @@ function mathPart(R){let h='<h3>さんすう</h3>';const worst=[];
  APPS.forEach(([a,name])=>{const rs=R.filter(r=>r.a===a);if(!rs.length)return;
   const by={};rs.forEach(r=>{(by[r.c]=by[r.c]||{cn:r.cn||r.c,rows:[]}).rows.push(r)});
   h+=`<h5>${esc(name)}</h5><table><tr><th>コース</th><th>問題</th><th>1回で せいかい</th><th>よく まちがえる ところ</th></tr>`;
-  Object.values(by).forEach(g=>{const n=g.rows.length,ok=g.rows.filter(r=>!r.m).length,p=pct(ok,n),tw=topW(g.rows,3);
+  Object.values(by).forEach(g=>{const n=g.rows.length,ok=g.rows.filter(r=>!r.m).length,p=pct(ok,n),hn=cnt(g.rows,'hint'),od=cnt(g.rows,'old'),p2=pct(ok-hn,n),tw=topW(g.rows,3);
    tw.forEach(([k,v])=>worst.push({t:name+'「'+g.cn+'」の '+k,v}));
-   h+=`<tr><td>${esc(g.cn)}</td><td>${n}問</td><td class="${n>=3&&p<70?'bad':p>=90?'good':''}">${p}%（${ok}/${n}）</td><td>${tw.length?wTxt(tw):'—'}</td></tr>`});
+   h+=`<tr><td>${esc(g.cn)}</td><td>${n}問</td><td class="${n>=3&&p<70?'bad':p2>=90&&!od?'good':''}">${p}%（${ok}/${n}）${hn?`<div class="note${n>=3&&p2<70?' bad':''}">うち ヒントを 見た ${hn}問</div>`:''}${od?`<div class="note">うち ヒントの きろくなし ${od}問</div>`:''}</td><td>${tw.length?wTxt(tw):'—'}</td></tr>`});
   h+='</table>';
   const miss=rs.filter(r=>r.m).slice(-6).reverse();
-  if(miss.length)h+=`<div class="note">さいきん まちがえた 問題：${miss.map(r=>`${md(r.d)} ${esc(r.q)}（${r.m}回${r.w?'・'+esc(Object.keys(r.w).join('・')):''}）`).join('、')}</div>`});
+  if(miss.length)h+=`<div class="note">さいきん まちがえた 問題：${miss.map(r=>`${md(r.d)} ${esc(r.q)}（${r.m}回${r.w?'・'+esc(Object.keys(r.w).join('・')):''}${r.x?'・答えを 見た':''}）`).join('、')}</div>`});
  if(!R.some(r=>APPS.some(([a])=>a===r.a)))h+='<p class="note">まだ 1問ごとの きろくが ありません（このあと やった 問題から たまります）。</p>';
  return {h,worst}}
 
 function kanjiPart(R){let h='<h3>かんじ と けん</h3>';const worst=[];
- const ks=R.filter(r=>r.a==='kanji'),by={};ks.forEach(r=>{const g=by[r.q]=by[r.q]||{n:0,bad:0,s:new Set(),last:0,w:{}};g.n++;if(r.m)g.bad++;g.last=r.m;(r.s||[]).forEach(x=>g.s.add(x));for(const k in (r.w||{}))g.w[k]=(g.w[k]||0)+r.w[k]});
- const hard=Object.entries(by).filter(([,g])=>g.bad).sort((a,b)=>b[1].bad-a[1].bad||b[1].last-a[1].last);
+ const ks=R.filter(r=>r.a==='kanji'),by={};ks.forEach(r=>{const g=by[r.q]=by[r.q]||{n:0,bad:0,ho:0,s:new Set(),last:'self',w:{}};g.n++;if(r.m)g.bad++;if(kind(r)==='hint')g.ho++;g.last=kind(r);(r.s||[]).forEach(x=>g.s.add(x));for(const k in (r.w||{}))g.w[k]=(g.w[k]||0)+r.w[k]});
+ const hard=Object.entries(by).filter(([,g])=>g.bad).sort((a,b)=>(b[1].bad-b[1].ho)-(a[1].bad-a[1].ho)||b[1].bad-a[1].bad);
  if(ks.length){h+=`<p>かいた字 ${Object.keys(by).length}字（${ks.length}回）。1回で 正しく 書けた：${pct(ks.filter(r=>!r.m).length,ks.length)}%</p>`;
-  h+=hard.length?`<h5>まちがえた 字（多い じゅん）</h5><div class="kj">${hard.map(([k,g])=>`<div><b>${esc(k)}</b><small>${g.n}回中 ${g.bad}回</small><small>${g.s.size?[...g.s].sort((a,b)=>a-b).join('・')+'画め':''}${g.w['お手本を 見た']?' お手本':''}${g.w['ヒントを 見た']?' ヒント':''}</small><small class="${g.last?'bad':'good'}">さいご：${g.last?'×':'○'}</small></div>`).join('')}</div>`:'<p class="good">まちがえた 字は ありません。</p>';
-  if(hard.length)worst.push({t:'かんじ：'+hard.slice(0,5).map(x=>x[0]).join('・'),v:hard.reduce((a,x)=>a+x[1].bad,0)})}
- const kp=R.filter(r=>r.a==='ken'),bp={};kp.forEach(r=>{const k=r.q+'（'+r.cn+'）',g=bp[k]=bp[k]||{n:0,bad:0,last:0};g.n++;if(r.m)g.bad++;g.last=r.m});
+  h+=hard.length?`<h5>まちがえた 字・ヒントを 見た 字（多い じゅん）</h5><div class="kj">${hard.map(([k,g])=>`<div><b>${esc(k)}</b><small>${g.n}回中 ${[g.bad-g.ho?'まちがい '+(g.bad-g.ho)+'回':'',g.ho?'ヒントだけ '+g.ho+'回':''].filter(Boolean).join('・')}</small><small>${g.s.size?[...g.s].sort((a,b)=>a-b).join('・')+'画め':''}${g.w['お手本を 見た']?' お手本':''}${g.w['ヒントを 見た']?' ヒント':''}</small><small class="${g.last==='miss'?'bad':g.last==='self'?'good':''}">さいご：${g.last==='miss'?'×':g.last==='self'?'○':'ヒント'}</small></div>`).join('')}</div>`:'<p class="good">まちがえた 字は ありません。</p>';
+  const hw=hard.filter(([,g])=>g.bad>g.ho);if(hw.length)worst.push({t:'かんじ：'+hw.slice(0,5).map(x=>x[0]).join('・'),v:hw.reduce((a,x)=>a+x[1].bad-x[1].ho,0)})}
+ const kp=R.filter(r=>r.a==='ken'),bp={};kp.forEach(r=>{const k=r.q+'（'+r.cn+'）',g=bp[k]=bp[k]||{n:0,bad:0,ho:0,last:''};g.n++;if(r.m)g.bad++;if(kind(r)==='hint')g.ho++;g.last=kind(r)});
  const hp=Object.entries(bp).filter(([,g])=>g.bad).sort((a,b)=>b[1].bad-a[1].bad);
- if(kp.length)h+=`<h5>都道府県</h5>${hp.length?`<p>${hp.map(([k,g])=>`<span class="${g.last?'bad':''}">${esc(k)} ${g.n}回中${g.bad}回</span>`).join('、')}</p>`:'<p class="good">まちがえた 県は ありません。</p>'}`;
- if(hp.length)worst.push({t:'都道府県：'+hp.slice(0,4).map(x=>x[0]).join('・'),v:hp.reduce((a,x)=>a+x[1].bad,0)});
+ if(kp.length)h+=`<h5>都道府県</h5>${hp.length?`<p>${hp.map(([k,g])=>`<span class="${g.last==='miss'?'bad':''}">${esc(k)} ${g.n}回中 ${[g.bad-g.ho?'まちがい '+(g.bad-g.ho)+'回':'',g.ho?'ヒントだけ '+g.ho+'回':''].filter(Boolean).join('・')}</span>`).join('、')}</p>`:'<p class="good">まちがえた 県は ありません。</p>'}`;
+ const hq=hp.filter(([,g])=>g.bad>g.ho);if(hq.length)worst.push({t:'都道府県：'+hq.slice(0,4).map(x=>x[0]).join('・'),v:hq.reduce((a,x)=>a+x[1].bad-x[1].ho,0)});
  if(!ks.length&&!kp.length)h+='<p class="note">まだ 1問ごとの きろくが ありません。</p>';
  return {h,worst}}
 
@@ -835,10 +844,10 @@ function eigoPart(R){let h='<h3>えいご</h3>';const worst=[];
  const by={};es.forEach(r=>{(by[r.c]=by[r.c]||{cn:r.cn||r.c,rows:[]}).rows.push(r)});
  h+='<table><tr><th>もんだいの かたち</th><th>回数</th><th>1回で せいかい</th><th>まちがえた もの</th></tr>';
  Object.values(by).forEach(g=>{const n=g.rows.length,ok=g.rows.filter(r=>!r.m).length,p=pct(ok,n);
-  const wq={};g.rows.filter(r=>r.m).forEach(r=>{wq[r.q]=(wq[r.q]||0)+1});const wl=Object.entries(wq).sort((a,b)=>b[1]-a[1]).slice(0,8);
+  const hn=cnt(g.rows,'hint'),wq={};g.rows.filter(r=>wrongN(r)).forEach(r=>{wq[r.q]=(wq[r.q]||0)+1});const wl=Object.entries(wq).sort((a,b)=>b[1]-a[1]).slice(0,8);
   const tw=topW(g.rows,3).filter(([k])=>!/^(画を|ヒント|お手本)/.test(k));
   if(wl.length)worst.push({t:'えいご「'+g.cn+'」：'+wl.slice(0,4).map(x=>x[0]).join('・'),v:wl.reduce((a,x)=>a+x[1],0)});
-  h+=`<tr><td>${esc(g.cn)}</td><td>${n}回</td><td class="${n>=3&&p<70?'bad':p>=90?'good':''}">${p}%</td><td>${wl.length?wl.map(([k,v])=>`${esc(k)}${v>1?'×'+v:''}`).join('、'):'—'}${tw.length?`<div class="note">${wTxt(tw)}</div>`:''}</td></tr>`});
+  h+=`<tr><td>${esc(g.cn)}</td><td>${n}回</td><td class="${n>=3&&p<70?'bad':p>=90?'good':''}">${p}%</td><td>${wl.length?wl.map(([k,v])=>`${esc(k)}${v>1?'×'+v:''}`).join('、'):'—'}${tw.length?`<div class="note">${wTxt(tw)}</div>`:''}${hn?`<div class="note">まちがえずに ヒントだけ 見た ${hn}回</div>`:''}</td></tr>`});
  return {h:h+'</table>',worst}}
 
 function oldPart(){let h='<h3>1回ごとの まちがえた 回数（前から ある きろく）</h3><table><tr><th>アプリ・コース</th><th>日づけ（まちがえた回数）</th></tr>';let any=0;
@@ -853,6 +862,61 @@ function srsPart(){const K=getJ('kanji-srs-v1',{}),P=getJ('ken-srs-v1',{}),E=get
  const kk=n(K),pp=n(P),ee=n(E);if(!kk.length&&!pp.length&&!ee.length)return '';
  return `<h3>おぼえぐあい（いままで ぜんぶ）</h3><p>かんじ：${kk.length}字 れんしゅう、そのうち おぼえてきた（3回 つづけて 正解）${got(kk)}字<br>都道府県：${pp.length}こ れんしゅう、おぼえてきた ${got(pp)}こ<br>えいご：${ee.length}こ れんしゅう、おぼえてきた ${got(ee)}こ</p>`}
 
+/* ---- AIに そうだんする 文（2026-12-26） ----
+   出してよい ものだけを 集めて 作る（名前・予定・日づけ・ごほうび・暗証番号は 読みもしない）。数は ここで 計算し、AIに 数えさせない。
+   コース名・つまずきの 名前は 下の 一覧に ある ものだけ、問題は 式・漢字・県名・英単語の 形の ものだけ。それ以外は「その他」か、出さない。 */
+const STEPS=['たてる','かける','ひく','おろす','たす','一の位をかける','十の位をかける','こたえ','あまり','そろえる','くり上がり','くり下がり','小数点','0を けす','たし算か ひき算か（文章題）','ひく じゅんばん（文章題）','□は ぜんぶか ぶぶんか','計算の しゅるい（たす・ひく など）を えらぶ','しきを つくる','計算','まとめるか 分けるか','＋と−が かわった','かっこの中の 数','かっこを わすれた','かたほうにしか かけていない','しきを えらぶ'];
+const AIDS=['ヒント','九九の表','図'];
+const ENAME={lw:'文字を書く',la:'聞いて文字を選ぶ',lm:'大文字と小文字',wm:'絵と単語',wl:'聞いて絵を選ぶ',sp:'文字を並べて単語を作る',ww:'単語を書く'};
+const flat=s=>String(s).replace(/ /g,'');
+const QOK={math:/^[0-9.+＋\-−－×÷=＝□() （）]{3,40}(（文章題）)?$/,kanji:/^[一-龠々]$/,ken:/^[一-龠々]{2,4}$/,eigo:/^[A-Za-z][A-Za-z' ]{0,19}$/};
+const qOf=r=>{const q=String(r.q||'');return QOK[isM(r)?'math':r.a]&&QOK[isM(r)?'math':r.a].test(q)?q:''};
+const sums=(rows,key,ok)=>{const o={};rows.forEach(r=>{for(const k in (r[key]||{})){const l=ok.includes(k)?flat(k):'その他';o[l]=(o[l]||0)+num(r[key][k])}});return Object.entries(o).filter(x=>x[1]).sort((a,b)=>b[1]-a[1])};
+function daysAgo(n){const t=new Date();t.setDate(t.getDate()-n);return ymd(t)}
+function aiText(all){
+ const c0=daysAgo(13),p0=daysAgo(27),td=daysAgo(0),known=r=>r&&(isM(r)||['kanji','ken','eigo'].includes(r.a));
+ const L=all.filter(known),cur=L.filter(r=>r.d>=c0&&r.d<=td),prev=L.filter(r=>r.d>=p0&&r.d<c0);if(!cur.length)return '';
+ const line=(rows,u)=>{const s=cnt(rows,'self'),h=cnt(rows,'hint'),m=cnt(rows,'miss'),o=cnt(rows,'old'),x=rows.filter(r=>r.x).length;
+  return [`ヒントなしで1回で正解 ${s}${u}`,`ヒントを見て正解 ${h}${u}`,`まちがえてから正解 ${m}${u}${x?`（うち、答えを見た ${x}${u}）`:''}`].concat(o?[`1回で正解したが、ヒントを見たかどうかは記録なし ${o}${u}`]:[]).join('／')};
+ const out=[];
+ const group=(title,u,f,extra)=>{const a=cur.filter(f);if(!a.length)return;const b=prev.filter(f);out.push(`■ ${title}　${a.length}${u}`,'　'+line(a,u));(extra?extra(a):[]).forEach(t=>out.push('　'+t));out.push(b.length?`　その前の2週間（${b.length}${u}）：${line(b,u)}`:'　その前の2週間：記録なし')};
+ APPS.forEach(([a,name])=>{const cs=Object.keys(OLDC[a]);const f=c=>r=>r.a===a&&(c?r.c===c:!cs.includes(r.c));
+  cs.concat('w','').filter((c,i,A)=>A.indexOf(c)===i).forEach(c=>{if(c==='w'&&!cs.includes('w'))return;
+   group(flat(name)+'「'+(c?flat(OLDC[a][c]):'その他')+'」','問',f(c),rows=>{const w=sums(rows,'w',STEPS),k=sums(rows,'hk',AIDS);return [w.length?'つまずいたところ：'+w.slice(0,5).map(([l,v])=>`${l} ${v}回`).join('、'):'',k.length?'使った助け：'+k.map(([l,v])=>`${l} ${v}回`).join('、'):''].filter(Boolean)})})});
+ const words=rows=>{const by={};rows.forEach(r=>{const q=qOf(r);if(!q)return;const g=by[q]=by[q]||{n:0,w:0,h:0};g.n++;const k=kind(r);if(k==='miss')g.w++;if(k==='hint')g.h++});
+  const b=Object.entries(by).filter(([,g])=>g.w||g.h).sort((x,y)=>y[1].w-x[1].w||y[1].h-x[1].h).slice(0,10);
+  return b.length?['つまずいたもの：'+b.map(([q,g])=>`${q}（${g.n}回中、${[g.w?`まちがい${g.w}回`:'',g.h?`ヒント${g.h}回`:''].filter(Boolean).join('・')}）`).join('、')]:[]};
+ group('漢字を書く','回',r=>r.a==='kanji',words);group('都道府県の場所','回',r=>r.a==='ken'&&r.c==='p',words);group('都道府県を漢字で書く','回',r=>r.a==='ken'&&r.c!=='p',words);
+ Object.keys(ENAME).forEach(c=>group('英語「'+ENAME[c]+'」','回',r=>r.a==='eigo'&&r.c===c,words));
+ const ex=cur.filter(r=>isM(r)&&kind(r)==='miss'&&qOf(r)).slice(-20).reverse().map(r=>{const w=sums([r],'w',STEPS);return `・${qOf(r)}　${w.map(([l,v])=>`「${l}」で${v}回`).join('、')||`${num(r.m)}回`}まちがい${r.x?'、答えを見た':''}`});
+ const hx=cur.filter(r=>isM(r)&&kind(r)==='hint'&&qOf(r)).slice(-10).reverse().map(r=>{const k=sums([r],'hk',AIDS);return `・${qOf(r)}${k.length?`　使った助け：${k.map(x=>x[0]).join('、')}`:''}`});
+ const nd=a=>new Set(a.map(r=>r.d)).size;
+ return `小学4年生の内容を家で練習している子どもの、学習アプリの記録です。わたしは保護者です。
+むずかしい言葉を使わずに、次の3つを短く教えてください。
+
+1. 前よりよくなったところを1つと、子どもにかけるほめ言葉の例
+2. いちばん気になるつまずきを1つと、考えられる理由を2つ以上（決めつけないでください）
+3. その理由を確かめる問題を3問。むずかしさは変えずに、数字や場面だけを変えてください。答えと、答えを言わずに考えさせる声のかけ方は、問題と分けて「保護者用」にまとめてください
+   ・自分だけで解けたとき：考え方を説明してもらう聞き方
+   ・ヒントが必要だったとき：次の日にヒントなしで試す、似た問題を1問
+
+【お願い】
+・小学4年生までに習う方法で説明してください。xなどの文字を使った式は使わないでください。
+・下の数は計算ずみです。記録から分からないことは「分からない」と書き、次に何を確かめればよいかを教えてください。
+・5問より少ない練習だけで、得意・苦手を決めないでください。
+・横で大人が教えたかどうか、かかった時間、子どもが書いたまちがいの答えは、記録にありません。
+
+【最近2週間の記録】学習した日 ${nd(cur)}日（その前の2週間は ${nd(prev)}日）
+${out.join('\n')}${ex.length?`\n\n【まちがえた算数の問題（新しい順、最大20問）】\n${ex.join('\n')}`:''}${hx.length?`\n\n【ヒントを見て正解した算数の問題（新しい順、最大10問）】\n${hx.join('\n')}`:''}`}
+function aiForm(el){const t=aiText(KIROKU.all());
+ if(!t){el.innerHTML='<p class="note">さいきん 2週間の きろくが まだ ありません。もんだいを やった あとに、もう一度 ためしてください。</p>';return}
+ el.innerHTML=`<b>AIに そうだんする 文</b><p class="note">① 下の 文を 読む（いらない ところは けせます）　② コピーする　③ ChatGPT や Claude に はって 送る<br>お子さんの 名前・予定・日づけは 入れていません。AIの 返事は まちがうことも あるので、問題と 答えは たしかめてから つかってください。</p>
+ <textarea id="ngAiT" rows="14" aria-label="AIに そうだんする 文"></textarea><button data-sp="cp">コピーする</button><p class="note" id="ngAiM" role="status"></p>`;
+ el.querySelector('#ngAiT').value=t}
+function aiCopy(box){const t=box.querySelector('#ngAiT'),m=box.querySelector('#ngAiM');t.focus();t.select();t.setSelectionRange(0,t.value.length);
+ const ok=()=>{m.textContent='コピーしました。AIの 返事が きたら、まず ほめる ことばを 1つ つたえて、問題は 3問だけ ためしてみてください。'},ng=()=>{m.textContent='じどうで コピーできませんでした。上の 文を ながおし →「すべてを選択」→「コピー」してください。'};
+ let d=false;try{d=document.execCommand('copy')}catch(e){}if(d){ok();return}try{navigator.clipboard.writeText(t.value).then(ok,ng)}catch(e){ng()}}
+
 function render(box){
  if(!document.getElementById('ngcss')){const s=document.createElement('style');s.id='ngcss';s.textContent=CSS;document.head.appendChild(s)}
  const all=KIROKU.all(),R=all.filter(r=>inSpan(r.d)),first=all.length?all[0].d:null;
@@ -862,9 +926,10 @@ function render(box){
  <div class="tabs">${[[14,'さいきん 2週間'],[30,'さいきん 1か月'],[0,'ぜんぶ']].map(([v,t])=>`<button data-sp="${v}" class="${span===v?'on':''}">${t}</button>`).join('')}<button data-sp="close">とじる</button></div>
  <p class="note">${first?`1問ごとの きろくは ${md(first)} から です。`:'1問ごとの きろくは、このあと やった 問題から たまります。'}きろくは この iPad の 中だけに あります。</p>
  ${worst.length?`<div class="top"><b>つまずきが 多い ところ</b><ol>${worst.map(x=>`<li>${esc(x.t)}（${x.v}回）</li>`).join('')}</ol></div>`:''}
+ <div class="ai" id="ngAi"><button data-sp="ai">AIに そうだんする 文を つくる</button><p class="note">さいきん 2週間の まとめと、AIへの しつもんを 1つの 文に します。じどうで 送ることは ありません。</p></div>
  ${m.h}${k.h}${e.h}${oldPart()}${srsPart()}</div>`;
- box.onclick=ev=>{const b=ev.target.closest('[data-sp]');if(!b)return;if(b.dataset.sp==='close'){box.innerHTML='<button id="ngOpen">にがて いちらんを ひらく</button>';return}span=+b.dataset.sp;render(box)}}
-return {render};
+ box.onclick=ev=>{const b=ev.target.closest('[data-sp]');if(!b)return;if(b.dataset.sp==='close'){box.innerHTML='<button id="ngOpen">にがて いちらんを ひらく</button>';return}if(b.dataset.sp==='ai'){aiForm(box.querySelector('#ngAi'));return}if(b.dataset.sp==='cp'){aiCopy(box);return}span=+b.dataset.sp;render(box)}}
+return {render,aiText};
 })();
 
 /* ママ・パパの ばんごう（お子さんの まちがい操作を ふせぐ ためのもの。中の データを 守る 本格的な カギでは ない）
@@ -1350,7 +1415,7 @@ async function apply(next){try{await snap('restore')}catch(e){return 'いまの 
 
 /* ---- 画面 ---- */
 const when=t=>{const d=new Date(t);return isNaN(d)?'':`${d.getFullYear()}/${d.getMonth()+1}/${d.getDate()} ${d.getHours()}:${String(d.getMinutes()).padStart(2,'0')}`};
-const WARN='<p class="pt"><b>ちゅうい：</b>バックアップには お子さんの 名前・予定・学習の きろくが 入り、暗号化は されていません。人に 送ったり、インターネットに のせたり しないでください。ママ・パパの ばんごうは 入りません。</p>';
+const WARN='<p class="pt"><b>ちゅうい：</b>バックアップには お子さんの 名前・予定・学習の きろくが 入り、暗号化は されていません。人に 送ったり、AIに はったり、インターネットに のせたり しないでください。ママ・パパの ばんごうは 入りません。</p>';
 function makeForm(box){let last='';try{last=when(localStorage.getItem(NOTE)||NaN)}catch(e){}
  box.innerHTML=`<p class="pt">ぜんぶの きろく（ハート・はなまる・きせかえ・にがて・やることの せってい など）を 1つに まとめます。${last?`さいごに 作った日時：<b>${last}</b>`:'まだ 作っていません。'}</p>${WARN}<div class="nmrow"><button id="bkMk">バックアップを つくる</button></div><div id="bkOut"></div>`;
  box.querySelector('#bkMk').onclick=()=>YR.gate(()=>{const c=make(),o=box.querySelector('#bkOut');

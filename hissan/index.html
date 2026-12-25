@@ -2,7 +2,7 @@
 <html lang="ja">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-YS+N4Xfkq8nRzadMd7rg/ZVMVYOEX+7+bgRGuFh76mo=' 'sha256-ciLsYtGMmx7Mlz4N6lqI6oT11HZVG0wv+3VvSQ0LfXg=' 'sha256-septLpoTpUM/pf6FueBIjywo4W5DDZem7Y3iCrzCbOE='; style-src 'unsafe-inline'; img-src 'self' data: blob:; font-src data:; connect-src 'self'; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-XRcAiarCNaTM9BnUfwXHBUODAKFdsfSxxzkQGidzF4Q=' 'sha256-YS+N4Xfkq8nRzadMd7rg/ZVMVYOEX+7+bgRGuFh76mo=' 'sha256-g7Caq0vw94dyzxxzsWmkP+xfynF3JfuQlG95yYoGXT0='; style-src 'unsafe-inline'; img-src 'self' data: blob:; font-src data:; connect-src 'self'; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>かけ算・わり算の筆算</title>
 <meta name="claude:search" content="小学4年生向けの、かけ算・わり算の筆算と九九の練習アプリ。マス目に1けたずつタップで入力。たてる・かける・ひく・おろすを1つずつ進め、位ごとに色分け。九九の表を見るボタン、ヒント、5問クリアのスタンプとやった日カレンダーつき。">
@@ -627,7 +627,8 @@ return {card,clearBtn,pick,run,played,bests};
 })();
 
 /* 1問ごとの きろく（2026-12-17 追加）。トップの「おうちの方へ → にがて いちらん」で 読む。
-   localStorage mondai-v1：[{d:日付, t:時刻, a:アプリ, c:コース, cn:コース名, q:問題, m:まちがえた回数, w:{まちがえた ところ:回数}}]
+   localStorage mondai-v1：[{d:日付, t:時刻, a:アプリ, c:コース, cn:コース名, q:問題, m:まちがえた回数, w:{まちがえた ところ:回数}, h:ヒントを 見た回数, hk:{ヒントの しゅるい:回数}, x:1=答えを 見た}]
+   h は さんすうだけ（2026-12-26 から。h が ない さんすうの きろくは「ヒントを 見たか 不明」）。かんじ・えいごの ヒントは w と m に 入っている。
    a は hissan / shosu / shikaku / bunpai / kanji / ken / eigo。かんじ・えいごの app.js にも 同じ形の KIROKU がある（そろえて 直す）。
    ふえすぎないように 新しい 5000問ぶんだけ のこす。 */
 const KIROKU=(()=>{const K='mondai-v1',MAX=5000;
@@ -896,9 +897,10 @@ function start(key){
  S={key,cid,list,pi:0,tm:0};newProb();
 }
 const MW=l=>{S.w=S.w||{};S.w[l]=(S.w[l]||0)+1};  /* まちがえた ところを 数える（にがて いちらん用、2026-12-17） */
+const HP=l=>{S.hk=S.hk||{};S.hk[l]=(S.hk[l]||0)+1};const HN=()=>({h:Object.values(S.hk||{}).reduce((a,b)=>a+b,0),hk:S.hk,x:S.x?1:null});  /* ヒントを 見た 回数と、答えを 見せたか（2026-12-26）。画面には 出さない */
 const CN=id=>(PLAN.courses.find(c=>c.id===id)||{name:id==='w'?'ワーク':id}).name;
 function newProb(){
- const p=S.list[S.pi];S.p=p;S.k=0;S.miss=0;S.w={};S.tries=0;S.msg=null;S.bad=false;S.dan=false;S.vals=[];S.f=0;draw();
+ const p=S.list[S.pi];S.p=p;S.k=0;S.miss=0;S.w={};S.hk={};S.x=0;S.tries=0;S.msg=null;S.bad=false;S.dan=false;S.vals=[];S.f=0;draw();
 }
 function dots(){return `<div class="dots">${S.list.map((_,i)=>`<i class="${i<S.pi?'on':i===S.pi?'now':''}"></i>`).join('')}</div>`}
 function danBox(d,cur){
@@ -935,8 +937,8 @@ function draw(){
 }
 function keyH(n){
  const L=S.p.lay,st=L.steps[S.k];if(!st)return;
- if(n==='hint'){S.msg=['h',st.hint];draw();return}
- if(n==='dan'){if(st.dan)S.dan=!S.dan;else S.msg=['h',st.hint];draw();return}
+ if(n==='hint'){HP('ヒント');S.msg=['h',st.hint];draw();return}
+ if(n==='dan'){if(st.dan){S.dan=!S.dan;if(S.dan)HP('九九の表')}else{HP('ヒント');S.msg=['h',st.hint]}draw();return}
  if(n===st.v){S.k++;S.tries=0;S.msg=null;S.dan=false;if(S.k>=L.steps.length){finish();return}draw();return}
  S.miss++;S.tries++;S.bad=true;MW(st.ph);
  let m;const v=+n;
@@ -946,13 +948,13 @@ function keyH(n){
  }else if(st.ph==='おろす')m=`上の わられる数の 同じ列（オレンジの わく）を 見てね。`;
  else m='おしい！ もういちど 考えてみよう。'+(st.dan?'「'+st.dan+'のだん」ボタンで 九九も 見られるよ。':'');
  if(S.tries>=2)m=`ヒント：${st.hint}`;
- if(S.tries>=3)m+=`<br>ここは <b>${st.v}</b> だよ。入れてみよう。`;
+ if(S.tries>=3)S.x=1,m+=`<br>ここは <b>${st.v}</b> だよ。入れてみよう。`;
  S.msg=['n',m];draw();
 }
 function keyQ(n){
  const p=S.p,rem=p.op==='÷'&&!!p.rm,want=rem?[String(p.a_),String(p.r)]:[String(p.a_)];
  if(n==='del'){S.vals[S.f]=String(S.vals[S.f]||'').slice(0,-1);draw();return}
- if(n==='hint'){S.msg=['h',p.h];draw();return}
+ if(n==='hint'){HP('ヒント');S.msg=['h',p.h];draw();return}
  if(n==='go'){
   if(want.some((_,i)=>!S.vals[i])){S.msg=['n','まだ入っていない□があるよ。'];S.f=want.findIndex((_,i)=>!S.vals[i]);draw();return}
   const wrong=want.findIndex((w,i)=>S.vals[i]!==w);
@@ -960,7 +962,7 @@ function keyQ(n){
   S.miss++;S.tries++;S.bad=true;S.f=wrong;S.vals[wrong]='';MW(rem&&wrong===1?'あまり':'こたえ');
   let m='おしい！ '+p.h;
   if(rem&&wrong===1)m='あまりは わる数（'+p.b+'）より 小さくなるよ。'+p.h;
-  if(S.tries>=3)m+=`<br>答えは <b>${p.ans}</b> だよ。入れてみよう。`;
+  if(S.tries>=3)S.x=1,m+=`<br>答えは <b>${p.ans}</b> だよ。入れてみよう。`;
   S.msg=['n',m];draw();return;
  }
  let v=String(S.vals[S.f]||'');if(v.length<2){v=(v==='0'?'':v)+n;S.vals[S.f]=v}
@@ -969,7 +971,7 @@ function keyQ(n){
 }
 function finish(){
  S.tm+=S.miss;
- KIROKU.add({a:'hissan',c:S.cid,cn:CN(S.cid),q:S.p.e,m:S.miss,w:S.w});
+ KIROKU.add({a:'hissan',c:S.cid,cn:CN(S.cid),q:S.p.e,m:S.miss,w:S.w,...HN()});
  const p=S.p,last=S.pi===S.list.length-1;
  if(S.cid!=='qq'){S.k=p.lay.steps.length;draw()}
  const praise=S.miss===0?'ノーミス！すごい！':'さいごまで できたね！';

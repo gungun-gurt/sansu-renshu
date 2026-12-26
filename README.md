@@ -7,6 +7,7 @@
 | 📋 **きょうの やること**＋さんすう・かんじ・えいご（アイコンは これ1つ） | https://gungun-gurt.github.io/sansu-renshu/ |
 | ✏️ **かんじ と けん** | https://gungun-gurt.github.io/sansu-renshu/kanji/ |
 | 🔤 **えいご ABC**（アルファベット・かんたんな えいご） | https://gungun-gurt.github.io/sansu-renshu/eigo/ |
+| 📖 **ことば れんしゅう**（意味から ことばを 答える。ことばは 設定画面から 入れる） | https://gungun-gurt.github.io/sansu-renshu/kotoba/ |
 
 ### さんすう れんしゅう に入っているアプリ
 

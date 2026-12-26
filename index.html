@@ -2,7 +2,7 @@
 <html lang="ja">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-prBOfQgF/Pln7ewxvwRXYeVlGM5br+OI2/mAWY4wByY='; style-src 'unsafe-inline'; img-src 'self' data: blob:; font-src data:; connect-src 'self'; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-R7EA6fX+Crb3wMwquo/Xb8mQFgdJJNQNgIE/2vUcz5g='; style-src 'unsafe-inline'; img-src 'self' data: blob:; font-src data:; connect-src 'self'; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>きょうの やること</title>
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -20,6 +20,7 @@ h1{font-size:34px;margin:0 0 14px}
 .me .hc{display:flex;align-items:center;gap:6px;font-size:20px}.me .hc b{font-size:34px;color:var(--pink)}
 .me .st{display:flex;align-items:center;gap:6px;font-size:17px;color:var(--mute)}.me .st b{color:var(--ink);font-size:22px}
 a.app{display:flex;align-items:center;gap:16px;background:#fff;border:3px solid var(--line);border-radius:22px;padding:16px 20px;margin-bottom:16px;color:inherit;text-decoration:none;font-size:24px}
+a.app[hidden]{display:none}.yr-kt{display:inline-flex;align-items:center;min-height:44px;margin-top:6px;border-radius:14px;background:#4dabf7;color:#fff;text-decoration:none;font-size:17px;font-weight:900;padding:2px 14px}.yr-kt.dn{background:#e7f5ff;color:#1864ab}
 a.app img{width:72px;height:72px;border-radius:16px}
 p{font-size:15px;font-weight:500;color:var(--mute);line-height:1.7}
 .card{background:#fff;border:3px solid var(--line);border-radius:22px;padding:12px 18px;margin-bottom:16px}.card h3{margin:0 0 8px;font-size:19px}
@@ -113,6 +114,7 @@ main,#yr,#par{overflow-anchor:none}.oy-msg.hint{border-color:var(--line);backgro
 <a class="app" href="hissan/"><img src="hissan/icon-180.png" alt="">かけ算・わり算の筆算</a>
 <a class="app" href="shosu/"><img src="shosu/icon-180.png" alt="">小数の たし算・ひき算</a>
 <a class="app" href="kanji/?top=1"><img src="kanji/icon-180.png" alt="">かんじ と けん</a>
+<a class="app" href="kotoba/" id="kotobaA" hidden><img src="kotoba/icon-180.png" alt="">ことば れんしゅう</a>
 <a class="app" href="eigo/?top=1"><img src="eigo/icon-180.png" alt="">えいご ABC</a>
 <details id="par"><summary>おうちの方へ</summary>
 <div class="oy-bar"><div class="r"><button class="oy-back" data-oy="menu" hidden>‹ もどる</button><b id="oyT"></b><button class="oy-x" data-oy="close">とじる</button></div><div id="oyM" class="oy-msg" role="status"></div></div>
@@ -758,18 +760,31 @@ return {mascot,noteSvg,crownSvg,boneSvg,stampSvg,N:STAMPS.length,getWear,setWear
    公開の プログラムには 書かない。「おうちの方へ」で 入れた ものを この端末の localStorage ouchi-v1 に ほぞんする。
    形：{v:1, at:日時, juku:{日付:{s:[],k:[],w:[],gk:[],gs:[],go:[],kd:[]}}, kt:{日付:[[1,10]]|'test1'|'test2'}, ch:[{id,name,goal,big,from,to}], kn:講習の よびかた,
         ks:{はんいの名前:[[番号,漢字,よみ,文（＿が 漢字の ところ）]]}, kj:{日付:[[はんいの名前,[番号…]]]|'miss'}}（塾の 漢字。もんだいの 文も ここだけに おき、公開の プログラムには 入れない）
+   go:{回の 名前:[['題',作品名] | ['★'か'◇',ことば,意味,文] | ['選',文,答え,ほかの 答え,せつめい]]}（ことば れんしゅう。もんだいは ここだけに おき、公開の プログラムには 入れない）
    入れかたは 1行に 1つ「日付 しゅるい 中身」。 */
 const OUCHI=(()=>{
 const K='ouchi-v1';
 const T={'さんすう':'s','こくご':'k','こうしゅう':'w','がっこうかんじ':'gk','がっこうさんすう':'gs','がっこう':'go','こうしゅうび':'kd'},TN=Object.fromEntries(Object.entries(T).map(([a,b])=>[b,a]));
 const isD=s=>{if(!/^\d{4}-\d\d-\d\d$/.test(s))return false;const [y,m,d]=s.split('-').map(Number),x=new Date(y,m-1,d);return x.getFullYear()===y&&x.getMonth()===m-1&&x.getDate()===d};
-const empty=()=>({v:1,at:'',juku:{},kt:{},ch:[],kn:'',ks:{},kj:{}});
+const empty=()=>({v:1,at:'',juku:{},kt:{},ch:[],kn:'',ks:{},kj:{},go:{}});
 const okRange=r=>Array.isArray(r)&&r.length===2&&r.every(n=>Number.isInteger(n)&&n>=1&&n<=60)&&r[0]<=r[1];
 const okPlan=p=>p==='test1'||p==='test2'||(Array.isArray(p)&&p.length>0&&p.every(okRange));
 const okSet=s=>typeof s==='string'&&/^[^\s｜|＋+,、#<>&"'`_＿]{1,16}$/.test(s)&&!(s in {});
 const okNo=n=>Number.isInteger(n)&&n>=1&&n<=200;
 const okQ=q=>Array.isArray(q)&&q.length===4&&okNo(q[0])&&typeof q[1]==='string'&&/^[\u4e00-\u9fff]{1,8}$/.test(q[1])&&typeof q[2]==='string'&&/^[ぁ-んァ-ヶー]{1,20}$/.test(q[2])&&typeof q[3]==='string'&&q[3].length<=80&&q[3].split('＿').length===2;
 const okJ=p=>p==='miss'||(Array.isArray(p)&&p.length>0&&p.every(x=>Array.isArray(x)&&x.length===2&&okSet(x[0])&&Array.isArray(x[1])&&x[1].length>0&&x[1].every(okNo)));
+/* ことば れんしゅう：ことばは {漢字/よみ} で ふりがな、うしろに =よみ で 文字ならべの よみ。意味は ; で くぎり、本で 使われている 意味に *。文は [ ] に 答えの 形。選は [ ] が 線の ことば、[] が 空らん */
+const okT=(s,n=300)=>typeof s==='string'&&s.trim()!==''&&s.length<=n&&!/[|｜\r\n]/.test(s);
+const one=s=>/^[^\[\]]*\[[^\[\]]*\][^\[\]]*$/.test(s),kana=s=>/^[ぁ-んー]{1,14}$/.test(s);
+const gy=s=>s.replace(/\{([^/{}]+)\/([^{}]+)\}/g,'$2');
+function okG(q){if(!Array.isArray(q)||!q.every(x=>okT(x)))return false;
+ if(q[0]==='題')return q.length===2;
+ if(q[0]==='選')return q.length===5&&one(q[1])&&q[3].split(';').every(x=>x.trim()&&x!==q[2]);
+ if(q[0]!=='★'&&q[0]!=='◇'||q.length!==4||!one(q[3]))return false;
+ const [w,y]=q[1].split('=');return kana((y||gy(w)).replace(/〜/g,''))&&kana(q[3].match(/\[(.*)\]/)[1])&&q[2].split(';').every(x=>x.replace(/^\*/,'').trim())}
+/* その日の 宿題の 文に 名前が 出てくる 回（「その2」と「その21」は 分ける） */
+function goIn(o,d){const j=o.juku[d]||{},L=[...(j.s||[]),...(j.k||[]),...(j.w||[]),...(j.go||[])];
+ return Object.keys(o.go).filter(n=>L.some(t=>{for(let i=t.indexOf(n);i>=0;i=t.indexOf(n,i+1))if(!/[0-9０-９]/.test(t[i+n.length]||''))return true;return false}))}
 /* 「1-10,15」→ 番号の ならび。よめないときは null */
 function nums(t){const a=[];for(const x of t.split(/[,、]/)){const m=x.trim().match(/^(\d{1,3})(?:[-〜~](\d{1,3}))?$/);if(!m)return null;const f=+m[1],e=+(m[2]||m[1]);if(!okNo(f)||!okNo(e)||f>e)return null;for(let i=f;i<=e;i++)if(!a.includes(i))a.push(i)}return a}
 const span=a=>{const o=[];for(let i=0;i<a.length;i++){let j=i;while(a[j+1]===a[j]+1)j++;o.push(j>i?`${a[i]}-${a[j]}`:`${a[i]}`);i=j}return o.join(',')};
@@ -780,6 +795,7 @@ function norm(o){const r=empty();if(!o||typeof o!=='object'||Array.isArray(o))re
  for(const d of Object.keys(o.kt||{}))if(isD(d)&&okPlan(o.kt[d]))r.kt[d]=o.kt[d];
  for(const s of Object.keys(o.ks||{}))if(okSet(s)&&Array.isArray(o.ks[s])){const a=o.ks[s].filter(okQ);if(a.length)r.ks[s]=a}
  for(const d of Object.keys(o.kj||{}))if(isD(d)&&okJ(o.kj[d]))r.kj[d]=o.kj[d];
+ for(const s of Object.keys(o.go||{}))if(okSet(s)&&Array.isArray(o.go[s])){const a=o.go[s].filter(okG).slice(0,80);if(a.length)r.go[s]=a}
  if(Array.isArray(o.ch))for(const c of o.ch)if(c&&/^[\w-]{1,40}$/.test(c.id)&&typeof c.name==='string'&&c.name&&isD(c.from)&&isD(c.to))r.ch.push({id:c.id,name:c.name.slice(0,60),goal:String(c.goal||'').slice(0,60),big:Math.max(1,Math.min(99,Math.round(+c.big)||1)),from:c.from,to:c.to});
  return r}
 function get(){try{return norm(JSON.parse(localStorage.getItem(K)||'null'))}catch(e){return empty()}}
@@ -791,6 +807,8 @@ function parse(text){const r=empty(),bad=[];let n=0;
   let m=ln.match(/^よびかた +(.+)$/);if(m){r.kn=m[1].slice(0,20);n++;return}
   m=ln.match(/^かんじ問題 +(.+)$/);if(m){const a=m[1].split(/[|｜]/).map(x=>x.trim()),q=[+a[1],a[2],a[3],(a[4]||'').replace(/_/g,'＿')];if(a.length!==5||!okSet(a[0])||!okQ(q)){ng('「かんじ問題 はんい｜番号｜漢字｜よみ｜文」の 形に してください（文の 漢字の ところは ＿ 1つ）');return}
    const L=r.ks[a[0]]=r.ks[a[0]]||[],i=L.findIndex(x=>x[0]===q[0]);if(i<0)L.push(q);else{ng('同じ番号が 2つ あります');return}n++;return}
+  m=ln.match(/^ことば +(.+)$/);if(m){const [s,...q]=m[1].split(/[|｜]/).map(x=>x.trim());if(!okSet(s)||!okG(q)){ng('「ことば 回の名前｜★｜ことば｜意味｜文」の 形に してください（文の 答えの ところは [ ] 1つ、よみは ひらがな）');return}
+   const L=r.go[s]=r.go[s]||[];if(L.length>=80){ng('1つの 回は 80行までです');return}L.push(q);n++;return}
   m=ln.match(/^(\S+) +(\S+) +(.+)$/);if(!m){ng('「日付 しゅるい 中身」の 形に なっていません');return}
   const [,d,k,t]=m;if(!isD(d)){ng('日付は 2027-01-31 の ように 書いてください');return}
   if(k==='かんじれんしゅう'){const p=/^テスト ?[12１２]$/.test(t)?(/[1１]$/.test(t)?'test1':'test2'):t.split(/[,、] */).map(x=>x.split(/[-〜~]/).map(Number));if(!okPlan(p)){ng('「1-10」か「テスト1」の ように 書いてください');return}r.kt[d]=p;n++;return}
@@ -801,17 +819,18 @@ function parse(text){const r=empty(),bad=[];let n=0;
   if(t.length>200){ng('中身が 長すぎます（200文字まで）');return}
   const x=r.juku[d]=r.juku[d]||{};(x[T[k]]=x[T[k]]||[]).push(t);n++});
  return {data:r,bad,n}}
-/* つけたす：同じ日・同じ しゅるい（塾の 漢字の 問題は 同じ はんい）は 新しいものに おきかえ、ほかは のこす */
-function merge(a,b){const r=norm(a);for(const d in b.juku)r.juku[d]=Object.assign(r.juku[d]||{},b.juku[d]);Object.assign(r.kt,b.kt);Object.assign(r.ks,b.ks);Object.assign(r.kj,b.kj);
+/* つけたす：同じ日・同じ しゅるい（塾の 漢字の 問題は 同じ はんい、ことばは 同じ 回）は 新しいものに おきかえ、ほかは のこす */
+function merge(a,b){const r=norm(a);for(const d in b.juku)r.juku[d]=Object.assign(r.juku[d]||{},b.juku[d]);Object.assign(r.kt,b.kt);Object.assign(r.ks,b.ks);Object.assign(r.kj,b.kj);Object.assign(r.go,b.go);
  for(const c of b.ch){const i=r.ch.findIndex(x=>x.id===c.id);if(i<0)r.ch.push(c);else r.ch[i]=c}if(b.kn)r.kn=b.kn;return r}
 function toText(o){const L=[];if(o.kn)L.push('よびかた '+o.kn);
  for(const c of o.ch)L.push(`${c.from} テスト ${c.id}｜${c.name}｜${c.goal}｜${c.big}｜${c.to}`);
  for(const s of Object.keys(o.ks))for(const q of o.ks[s])L.push(`かんじ問題 ${s}｜${q.join('｜')}`);
+ for(const s of Object.keys(o.go))for(const q of o.go[s])L.push(`ことば ${s}｜${q.join('｜')}`);
  for(const d of [...new Set([...Object.keys(o.juku),...Object.keys(o.kt),...Object.keys(o.kj)])].sort()){for(const c of Object.values(T))for(const t of (o.juku[d]||{})[c]||[])L.push(`${d} ${TN[c]} ${t}`);
   const p=o.kt[d];if(p)L.push(`${d} かんじれんしゅう ${p==='test1'?'テスト1':p==='test2'?'テスト2':p.map(r=>r.join('-')).join(',')}`);
   const j=o.kj[d];if(j)L.push(`${d} じゅくかんじ ${j==='miss'?'まちがい':j.map(x=>x[0]+' '+span(x[1])).join('＋')}`)}
  return L.join('\n')}
-return {K,get,has,put,parse,merge,toText,norm};
+return {K,get,has,put,parse,merge,toText,norm,goIn};
 })();
 
 const JUKU=OUCHI.get().juku;
@@ -1251,6 +1270,10 @@ function pastWait(){let h='';for(let k=3;k>=1;k--){const x=new Date();x.setDate(
   const W=listOf(dd).filter(q=>s2[q.id]==='wait');if(!W.length)continue;
   h+=`<h3 class="yr-past">${x.getMonth()+1}月${x.getDate()}日（${WD[x.getDay()]}）の ${WHO()}OK まち</h3><ul class="yr-list">${W.map(q=>row(q,'wait',dd)).join('')}</ul>${W.length>=2?`<button class="yr-mama big" data-a="okall" data-d="${dd}">まとめて ${WHO()}OK（${W.length}こ）</button>`:''}`}
  return h}
+/* 宿題の 文に ことばの 回（ouchi-v1 の go）が あれば、れんしゅうへの ボタンを 出す */
+const GO=OUCHI.get();
+function kotoba(q,d){if(q.id!=='j-k')return '';let L=[];try{L=JSON.parse(localStorage.getItem('kotoba-log-v1')||'[]')}catch(e){}if(!Array.isArray(L))L=[];
+ return OUCHI.goIn(GO,d).map(n=>{const dn=L.some(x=>x&&x.d===d&&x.n===n);return `<a class="yr-kt${dn?' dn':''}" href="kotoba/?s=${encodeURIComponent(n)}">${dn?'✓ ':''}「${esc(n)}」を れんしゅう ▶</a>`}).join(' ')}
 function row(q,t,dd){const da=dd?` data-d="${dd}"`:'';const sub=q.sub?`<small>${q.sub.map(esc).join('<br>')}</small>`:'';let act;
  if(t==='ok')act=hana(64,false,q.id.length*7+3);
  else if(q.app)act=`<a class="yr-go yrapp" href="${APPURL[q.app]}">やる ▶</a>`;
@@ -1258,7 +1281,7 @@ function row(q,t,dd){const da=dd?` data-d="${dd}"`:'';const sub=q.sub?`<small>${
  else act=`<button class="yr-go" data-a="done" data-id="${esc(q.id)}">できた！</button>`;
  const by=t==='ok'&&S.by&&S.by[dd||today()]&&S.by[dd||today()][q.id];
  const msg=q.id===X2&&t!=='ok'&&!kDay(dd||today())?'<small class="x2">はなまる 2ばい！</small>':by?'<small class="by">パパが チェック</small>':t==='wait'?`<small class="w">${WHO()}に 見てもらってね</small>`:q.app&&t!=='ok'?'<small>アプリで やると 自動で はなまる</small>':'';
- return `<li class="yr-q ${t}${q.app?' isapp':''}"><div class="ic">${face(q)}</div><div class="tx"><b>${esc(q.name)}</b>${sub}${msg}</div><div class="ac">${act}</div></li>`}
+ return `<li class="yr-q ${t}${q.app?' isapp':''}"><div class="ic">${face(q)}</div><div class="tx"><b>${esc(q.name)}</b>${sub}${msg}${dd?'':kotoba(q,today())}</div><div class="ac">${act}</div></li>`}
 function onClick(e){const b=e.target.closest('[data-a]');if(!b||!root.contains(b))return;const a=b.dataset.a,id=b.dataset.id,d=b.dataset.d||today(),s=st(d);
  if(a==='ch'){const c=CH.find(x=>x.id===b.dataset.c);if(!c||(S.chGot||{})[c.id])return;
   mama(()=>{if((S.chGot=S.chGot||{})[c.id])return;S.chGot[c.id]=today();(S.chBig=S.chBig||{})[c.id]=c.big;save();render();
@@ -1334,6 +1357,8 @@ const setV=(e,v)=>{if(e.type==='checkbox')e.checked=v;else e.value=v};
 function stash(box){box.querySelectorAll(FI).forEach(e=>{if(e.id==='ysD')return;if(curV(e)!==defV(e))drafts[e.id]=curV(e);else delete drafts[e.id]})}
 function unstash(box){box.querySelectorAll(FI).forEach(e=>{if(e.id in drafts)setV(e,drafts[e.id])})}
 const wipe=b=>b.closest('.row').querySelectorAll(FI).forEach(e=>setV(e,defV(e)));
+/* ことば れんしゅうの 答え方（kotoba-set-v1） */
+const kmode=()=>{try{const m=JSON.parse(localStorage.getItem('kotoba-set-v1')).m;return ['A','B','C'].includes(m)?m:'A'}catch(e){return 'A'}};
 function drawSet(box,v){const OU=OUCHI.get(),day=v==='day',d=day?(setD=setD||today()):today();stash(box);
  const tab=k=>!day&&secN===k;let h='';
  if(day){const L=(()=>{const off=S.off[d]||[];S.off[d]=[];const all=listOf(d);S.off[d]=off;if(!off.length)delete S.off[d];return all})(),off=S.off[d]||[];
@@ -1371,8 +1396,9 @@ function drawSet(box,v){const OU=OUCHI.get(),day=v==='day',d=day?(setD=setD||tod
  <ul class="chk">${(S.ot||[]).map((o,i)=>`<li>${esc(o.name)}（${o.need}回で ${o.yen}円・これまで ${o.paid*o.yen}円） <button class="del" data-delo="${i}">けす</button></li>`).join('')||'<li>まだ ありません</li>'}</ul>
  <div class="row"><input id="ysOn" placeholder="おてつだい（れい：おさらあらい）"><input type="number" id="ysOc" min="1" max="99" value="2" style="width:70px">回で<input type="number" id="ysOy" min="0" max="99999" value="100" style="width:100px">円<button data-s="addo">ついか</button></div>`;
  if(tab('hw'))h+=`<h4>宿題・講習・テストの ごほうび</h4>
- <p>日ごとの 宿題などを、1行に 1つ「日付 しゅるい 中身」で 入れます。この iPadの 中だけに ほぞんされます。${OUCHI.has()?`いま ${Object.keys(OU.juku).length}日分 入っています。${Object.keys(OU.ks).length?`塾の 漢字：${Object.keys(OU.ks).map(s=>`${esc(s)}（${OU.ks[s].length}もん）`).join('・')}。`:''}`:'<b>まだ 入っていません。</b>'}</p>
- <details class="opt"><summary>書きかた</summary><p>しゅるい：さんすう・こくご（塾の 宿題）／がっこうかんじ・がっこうさんすう・がっこう（学校の 宿題）／こうしゅうび（講習の日。メモが ないときは「-」）／こうしゅう（講習の 宿題）／かんじれんしゅう（れい：1-10、テスト1）／じゅくかんじ（かんじアプリの「塾の 漢字」で その日に 出す 番号。れい：A 1-10、まちがい）／テスト（しるし｜名前｜もくひょう｜はなまるの数｜おわりの日）</p><p>れい：<br>2030-04-08 さんすう ドリル p.10<br>2030-04-09 がっこう 絵の具の じゅんび<br>2030-04-10 テスト test-1｜かんじテスト｜90点 いじょう｜10｜2030-04-30</p><p>塾の 漢字の 問題は、日付なしで「かんじ問題 はんい｜番号｜漢字｜よみ｜文」。文の 漢字の ところは ＿ に します。れい：<br>かんじ問題 A｜1｜歩｜ある｜えきまで ＿く<br>2030-04-08 じゅくかんじ A 1-10</p></details>
+ <p>日ごとの 宿題などを、1行に 1つ「日付 しゅるい 中身」で 入れます。この iPadの 中だけに ほぞんされます。${OUCHI.has()?`いま ${Object.keys(OU.juku).length}日分 入っています。${Object.keys(OU.ks).length?`塾の 漢字：${Object.keys(OU.ks).map(s=>`${esc(s)}（${OU.ks[s].length}もん）`).join('・')}。`:''}${Object.keys(OU.go).length?`ことば：${Object.keys(OU.go).map(s=>`${esc(s)}（${OU.go[s].filter(q=>q[0]!=='題').length}こ）`).join('・')}。`:''}`:'<b>まだ 入っていません。</b>'}</p>
+ <details class="opt"><summary>書きかた</summary><p>しゅるい：さんすう・こくご（塾の 宿題）／がっこうかんじ・がっこうさんすう・がっこう（学校の 宿題）／こうしゅうび（講習の日。メモが ないときは「-」）／こうしゅう（講習の 宿題）／かんじれんしゅう（れい：1-10、テスト1）／じゅくかんじ（かんじアプリの「塾の 漢字」で その日に 出す 番号。れい：A 1-10、まちがい）／テスト（しるし｜名前｜もくひょう｜はなまるの数｜おわりの日）</p><p>れい：<br>2030-04-08 さんすう ドリル p.10<br>2030-04-09 がっこう 絵の具の じゅんび<br>2030-04-10 テスト test-1｜かんじテスト｜90点 いじょう｜10｜2030-04-30</p><p>塾の 漢字の 問題は、日付なしで「かんじ問題 はんい｜番号｜漢字｜よみ｜文」。文の 漢字の ところは ＿ に します。れい：<br>かんじ問題 A｜1｜歩｜ある｜えきまで ＿く<br>2030-04-08 じゅくかんじ A 1-10</p><p>ことば れんしゅうの 問題は、日付なしで「ことば 回の名前｜★｜ことば｜意味｜文」。★は かならず おぼえる ことば、◇は つぎの ことば。ふりがなは {漢字/かんじ}、意味が 2つ いじょうなら ; で くぎり、大事な 意味に * を つけます。文は 答えの ところを [ ] に。宿題の 文に 回の 名前が あると、その日の やることに れんしゅうの ボタンが 出ます。れい：<br>ことば その1｜題｜れいの お話<br>ことば その1｜★｜{走/はし}る｜*足で 速く 進む。;流れる。｜犬が 庭を [はしっ]た。<br>ことば その1｜選｜[すぐに]帰る。｜ただちに｜ゆっくり;たまに｜「ただちに」は、すぐに。</p></details>
+ ${Object.keys(OU.go).length?`<h4>ことば れんしゅうの 答え方</h4><div class="row">${[['A','文字を ならべる'],['B','自分で ○×'],['C','4つから えらぶ']].map(([k,n])=>`<button data-km="${k}" class="${kmode()===k?'':'del'}" aria-pressed="${kmode()===k}">${kmode()===k?'✓ ':''}${n}</button>`).join('')}</div>`:''}
  <textarea id="ysOu" rows="5" placeholder="ここに はりつける"></textarea>
  <div class="row"><button data-s="ouadd">つけたす（同じ日の 同じ しゅるいは おきかえ）</button><button data-s="oushow">いまの 中身を 出して 直す</button></div>${edOpen?`<textarea id="ysOuEd" rows="12">${esc(OUCHI.toText(OU))}</textarea><div class="row"><button data-s="ouall">この 中身に おきかえる</button></div>`:''}`;
  box.innerHTML=`<div class="yr-set">${h}</div>`;unstash(box);
@@ -1405,6 +1431,7 @@ function drawSet(box,v){const OU=OUCHI.get(),day=v==='day',d=day?(setD=setD||tod
   const sure=()=>{if(ds.sure==='1')return true;ds.sure='1';b.textContent='ほんとうに けす？';return false};
   if(ds.sec){stash(box);secN=ds.sec;msg('');drawSet(box,v);return}
   for(const k of Object.keys(ds))if(k.startsWith('dw-')){const q=S.items[+k.slice(3)],w=+ds[k];q.days[w]=q.days[w]?0:1;done(`「${q.name}」は ${WD[w]}曜に ${q.days[w]?'出します':'出しません'}`,q);return}
+  if(ds.km){try{localStorage.setItem('kotoba-set-v1',JSON.stringify({m:ds.km}))}catch(e){msg('ほぞん できませんでした。前の ままです。','ng');return}drawSet(box,v);msg('✓ 答え方を かえました');return}
   if(ds.deli!=null){const q=S.items[+ds.deli];if(!sure())return;S.items.splice(+ds.deli,1);done('「'+q.name+'」を けしました')}
   else if(ds.delx!=null){const x=S.extra[d].splice(+ds.delx,1)[0];if(!S.extra[d].length)delete S.extra[d];done(`「${x.name}」を けしました`)}
   else if(ds.evh!=null){const x=S.ev[+ds.evh];x.hana=x.hana?0:1;done(`「${x.name}」を はなまる ${x.hana?'あり':'なし'}に しました`)}
@@ -1439,7 +1466,7 @@ return {mount,render,oya:OYA,gate:f=>strict(f),norm,broken:()=>BROKEN,freeze:v=>
    ・じどうの ひかえ：1日1回、この端末の IndexedDB（yarukoto-safe）に。さいきんの 7日分
    暗号化は していない（名前や 学習の きろくが 読める）。 */
 const BK=(()=>{
-const OKKEY=/^(sansu|bunpai|shikaku|hissan|shosu|mondai|usagi|carrot|game|kanji|ken|neko|star|pair|bubble|fish|fuyu50|eigo|inu|dia|epair|hone|yarukoto|ouchi)-[a-z0-9-]{1,40}$/;
+const OKKEY=/^(sansu|bunpai|shikaku|hissan|shosu|mondai|usagi|carrot|game|kanji|ken|neko|star|pair|bubble|fish|fuyu50|eigo|inu|dia|epair|hone|yarukoto|ouchi|kotoba)-[a-z0-9-]{1,40}$/;
 const PART=/^(kanji-|ken-|neko-|star-|pair-|bubble-|fish-|fuyu50-|eigo-|inu-|dia-|epair-|hone-)/;
 const NOTE='sansu-backup-at',MAX=8e6;
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -1552,6 +1579,7 @@ return {make,read,plan,apply,makeForm,restoreForm,daily,snaps,OKKEY};
 function draw(){const s=DAILY.snap(),st=DAILY.streak();
 document.getElementById('me').innerHTML=`<div>${CUTE.mascot('happy',110)}</div><div>${DAILY.getName()?`<div class="hi">${DAILY.yobi('、')}きょうも がんばろう！</div>`:''}<div class="hc">${CUTE.heartSvg(36)} ハート <b>${s.h}</b> こ</div><div class="st">${CUTE.crownSvg(24)} いま <b>${st}</b> 日 れんぞく</div></div>`;
 document.getElementById('gm').innerHTML=GAME.card();YR.render();const nb=document.getElementById('nmbox');nb.innerHTML=DAILY.nameForm();const i=nb.querySelector('#nmin');let v='';nb.querySelector('#nmsave').addEventListener('click',()=>{v=i.value.trim().slice(0,12)},true);DAILY.bindName(nb,()=>{draw();YR.oya.say(DAILY.getName()===v?(v?`ほぞん しました。うさぎが「${v}」と よびます`:'ほぞん しました。名前は よびません'):'ほぞん できませんでした。前の ままです',DAILY.getName()===v?'ok':'ng')})}
+document.getElementById('kotobaA').hidden=!Object.keys(OUCHI.get().go).length;
 YR.mount(document.getElementById('yr'));draw();
 YR.oya.mount(document.getElementById('par'));BK.restoreForm(document.getElementById('hk'));BK.makeForm(document.getElementById('allbox'));setTimeout(BK.daily,3000);
 addEventListener('pageshow',e=>{if(e.persisted)location.reload()});

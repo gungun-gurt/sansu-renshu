@@ -1,6 +1,6 @@
 // トップ（アプリをえらぶ画面）だけを とっておく。各アプリは それぞれの sw.js が受けもつ
 // ここで けすのは この アプリの 古い キャッシュだけ。学習の きろく（localStorage）や ほかの アプリの ものには さわらない
-const C='top-d39feef3';
+const C='top-ac870cb5';
 const FILES=['./','index.html','manifest.webmanifest','icon-180.png'];
 const old=()=>caches.keys().then(ks=>Promise.all(ks.filter(k=>k.startsWith('top-')&&k!==C).map(k=>caches.delete(k))));
 self.addEventListener('install',e=>{e.waitUntil(caches.open(C).then(c=>c.addAll(FILES.map(f=>new Request(f,{cache:'reload'})))));self.skipWaiting()});

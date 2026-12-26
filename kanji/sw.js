@@ -1,6 +1,6 @@
 // 一度開いたら ネットなしでも動くように ファイルをとっておく
 // ここで けすのは この アプリの 古い キャッシュだけ。学習の きろく（localStorage）や ほかの アプリの ものには さわらない
-const C='kanji-4e17f5a5';
+const C='kanji-b5dc9457';
 const FILES=['./','index.html','manifest.webmanifest','icon-180.png','icon-512.png'];
 const old=()=>caches.keys().then(ks=>Promise.all(ks.filter(k=>k.startsWith('kanji-')&&k!==C).map(k=>caches.delete(k))));
 self.addEventListener('install',e=>{e.waitUntil(caches.open(C).then(c=>c.addAll(FILES.map(f=>new Request(f,{cache:'reload'})))));self.skipWaiting()});

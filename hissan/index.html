@@ -2,7 +2,7 @@
 <html lang="ja">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-1iU3nWUVyzhm5GObKO4pmZM6v1pEi8CN47AJ6bhIFCA=' 'sha256-YS+N4Xfkq8nRzadMd7rg/ZVMVYOEX+7+bgRGuFh76mo=' 'sha256-g7Caq0vw94dyzxxzsWmkP+xfynF3JfuQlG95yYoGXT0='; style-src 'unsafe-inline'; img-src 'self' data: blob:; font-src data:; connect-src 'self'; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-YS+N4Xfkq8nRzadMd7rg/ZVMVYOEX+7+bgRGuFh76mo=' 'sha256-dJ7cwoUwoDC7UOMiTin/y3lYjnJ8ZSOR/nMd3fnBeVA=' 'sha256-g7Caq0vw94dyzxxzsWmkP+xfynF3JfuQlG95yYoGXT0='; style-src 'unsafe-inline'; img-src 'self' data: blob:; font-src data:; connect-src 'self'; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>かけ算・わり算の筆算</title>
 <meta name="claude:search" content="小学4年生向けの、かけ算・わり算の筆算と九九の練習アプリ。マス目に1けたずつタップで入力。たてる・かける・ひく・おろすを1つずつ進め、位ごとに色分け。九九の表を見るボタン、ヒント、5問クリアのスタンプとやった日カレンダーつき。">
@@ -900,7 +900,7 @@ const MW=l=>{S.w=S.w||{};S.w[l]=(S.w[l]||0)+1};  /* まちがえた ところを
 const HP=l=>{S.hk=S.hk||{};S.hk[l]=(S.hk[l]||0)+1};const HN=()=>({h:Object.values(S.hk||{}).reduce((a,b)=>a+b,0),hk:S.hk,x:S.x?1:null});  /* ヒントを 見た 回数と、答えを 見せたか（2026-12-26）。画面には 出さない */
 const CN=id=>(PLAN.courses.find(c=>c.id===id)||{name:id==='w'?'ワーク':id}).name;
 function newProb(){
- const p=S.list[S.pi];S.p=p;S.k=0;S.miss=0;S.w={};S.hk={};S.x=0;S.tries=0;S.msg=null;S.bad=false;S.dan=false;S.vals=[];S.f=0;draw();
+ const p=S.list[S.pi];S.p=p;S.fin=false;S.k=0;S.miss=0;S.w={};S.hk={};S.x=0;S.tries=0;S.msg=null;S.bad=false;S.dan=false;S.vals=[];S.f=0;draw();
 }
 function dots(){return `<div class="dots">${S.list.map((_,i)=>`<i class="${i<S.pi?'on':i===S.pi?'now':''}"></i>`).join('')}</div>`}
 function danBox(d,cur){
@@ -952,6 +952,7 @@ function keyH(n){
  S.msg=['n',m];draw();
 }
 function keyQ(n){
+ if(S.fin)return; /* せいかいの あと、つぎの 画面が 出るまでは うけつけない（2回 おすと 2回分に なるため） */
  const p=S.p,rem=p.op==='÷'&&!!p.rm,want=rem?[String(p.a_),String(p.r)]:[String(p.a_)];
  if(n==='del'){S.vals[S.f]=String(S.vals[S.f]||'').slice(0,-1);draw();return}
  if(n==='hint'){HP('ヒント');S.msg=['h',p.h];draw();return}
@@ -970,7 +971,7 @@ function keyQ(n){
  draw();
 }
 function finish(){
- S.tm+=S.miss;
+ S.fin=true;S.tm+=S.miss;
  KIROKU.add({a:'hissan',c:S.cid,cn:CN(S.cid),q:S.p.e,m:S.miss,w:S.w,...HN()});
  const p=S.p,last=S.pi===S.list.length-1;
  if(S.cid!=='qq'){S.k=p.lay.steps.length;draw()}

@@ -2,7 +2,7 @@
 <html lang="ja">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-4T6ICerExiwK7BZzB3CgnoTR0wELzmcGCJRdb6+KGnY=' 'sha256-xqd/HBwPmpTZ1kUxKHDOhSlzXEqyWevHlBHY7z/Ig70='; style-src 'unsafe-inline'; img-src 'self' data: blob:; font-src data:; connect-src 'self'; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-IfmlMtxojNtjE5CefJHDCTPoEN0dtmj8zEFgY+C6mFw=' 'sha256-xqd/HBwPmpTZ1kUxKHDOhSlzXEqyWevHlBHY7z/Ig70='; style-src 'unsafe-inline'; img-src 'self' data: blob:; font-src data:; connect-src 'self'; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
 <title>かんじ と けん</title>
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -729,8 +729,10 @@ function jSpan(ids){const g={};ids.forEach(id=>(g[jSet(id)]=g[jSet(id)]||[]).pus
 const jst=()=>{const o=LS.get(JK,{}),x=o&&typeof o==='object'&&!Array.isArray(o)?o:{};if(!x.r||typeof x.r!=='object')x.r={};return x};
 const jWrong=()=>{const R=jst().r;return Object.keys(R).filter(id=>FI[id]&&R[id][1]===0).sort((a,b)=>R[a][0]<R[b][0]?-1:R[a][0]>R[b][0]?1:0)};
 const jDone=d=>log().some(x=>x.d===d&&x.juku==='day');
-/* きょう 出す もんだい：前の日までに 書けなかった 字 ＋ きょうの ぶん。とちゅうで やめたら のこりだけ */
-function jToday(){const td=ymd(new Date()),p=JSCH[td],R=jst().r;if(!p)return {all:[],left:[]};
+/* きょう 出す もんだい：前の日までに 書けなかった 字 ＋ きょうの ぶん。とちゅうで やめたら のこりだけ。
+   予定の ない 日は、前の日までに 書けなかった 字だけ（JCAP こまで）。1回 おわったら その日は もう 出さない */
+function jToday(){const td=ymd(new Date()),p=JSCH[td],R=jst().r;
+ if(!p){const a=jDone(td)?[]:jWrong().filter(id=>R[id][0]<td).slice(0,JCAP);return {all:a,left:a}}
  const old=jWrong().filter(id=>R[id][0]<td&&(p==='miss'||!p.includes(id))).slice(0,p==='miss'?JMAX:JCAP),all=p==='miss'?old:old.concat(p);
  const left=jDone(td)?all:all.filter(id=>!R[id]||R[id][0]!==td);
  return {all,left:left.length?left:all}}
@@ -748,8 +750,8 @@ function jukuCard(){const sets=Object.keys(JS);if(!sets.length)return '';
  const p=JSCH[td],R=jst().r,W=jWrong(),dn=jDone(td),T=jToday(),nx=ds.find(d=>d>td),nOld=p&&p!=='miss'?T.all.length-p.length:0;
  const pl=q=>q==='miss'?'まちがえた 字だけ':jSpan(q);
  const act=sets.filter(s=>ds.some(d=>dnum(d)>=dnum(td)-7&&JSCH[d]!=='miss'&&JSCH[d].some(id=>jSet(id)===s))),show=act.length?act:sets;
- const msg=p?p==='miss'&&!T.all.length?'きょうは まちがい直しの日。まちがえた 字は ないよ！ すごい！':`きょうは <b>${esc(pl(p))}</b>${nOld>0?`（＋前に 書けなかった 字 ${nOld}もん）`:''}${dn?' ✓ できたよ':''}`:nx?`つぎは ${mdj(nx)}。きょうは お休みだよ`:'やりたい ところを 下から えらんでね';
- const go=p&&T.all.length?`<button class="go" id="jgo">${dn?'もう1回 やる':T.left.length<T.all.length?'つづきから':'はじめる'}<small>${T.left.length}もん</small></button>`:'';
+ const msg=p?p==='miss'&&!T.all.length?'きょうは まちがい直しの日。まちがえた 字は ないよ！ すごい！':`きょうは <b>${esc(pl(p))}</b>${nOld>0?`（＋前に 書けなかった 字 ${nOld}もん）`:''}${dn?' ✓ できたよ':''}`:T.all.length?`きょうは <b>前に 書けなかった 字</b>の ふくしゅうだよ${nx?`（つぎの 予定は ${mdj(nx)}）`:''}`:dn?`きょうの ふくしゅうは できたよ ✓${nx?` つぎの 予定は ${mdj(nx)}`:''}`:nx?`つぎは ${mdj(nx)}。きょうは お休みだよ`:'やりたい ところを 下から えらんでね';
+ const go=T.all.length?`<button class="go" id="jgo">${dn?'もう1回 やる':T.left.length<T.all.length?'つづきから':'はじめる'}<small>${T.left.length}もん</small></button>`:'';
  const sel=show.map(s=>{const a=JS[s],b=[];for(let i=0;i<a.length;i+=10)b.push(a.slice(i,i+10));
   return `<h4>${esc(s)}（${a.filter(id=>R[id]&&R[id][1]).length} / ${a.length}）</h4><div class="fgrid">${a.map(id=>`<i class="${R[id]?R[id][1]?'ok':'ng':''}">${jNo(id)}</i>`).join('')}</div><div class="fsel">${b.map((x,i)=>`<button data-js="${esc(s)}" data-ji="${i}">${esc(jSpan(x).slice(s.length+1))}</button>`).join('')}</div>`}).join('');
  const sch=ds.filter(d=>dnum(d)>=dnum(td)-7).map(d=>`<span class="${jDone(d)?'dn':d===td?'now':''}">${jDone(d)?'✓ ':''}${mdj(d)} ${esc(pl(JSCH[d]))}</span>`).join('');

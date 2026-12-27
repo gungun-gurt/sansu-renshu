@@ -2,7 +2,7 @@
 <html lang="ja">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-XRcAiarCNaTM9BnUfwXHBUODAKFdsfSxxzkQGidzF4Q=' 'sha256-YS+N4Xfkq8nRzadMd7rg/ZVMVYOEX+7+bgRGuFh76mo=' 'sha256-g7Caq0vw94dyzxxzsWmkP+xfynF3JfuQlG95yYoGXT0='; style-src 'unsafe-inline'; img-src 'self' data: blob:; font-src data:; connect-src 'self'; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-1iU3nWUVyzhm5GObKO4pmZM6v1pEi8CN47AJ6bhIFCA=' 'sha256-YS+N4Xfkq8nRzadMd7rg/ZVMVYOEX+7+bgRGuFh76mo=' 'sha256-g7Caq0vw94dyzxxzsWmkP+xfynF3JfuQlG95yYoGXT0='; style-src 'unsafe-inline'; img-src 'self' data: blob:; font-src data:; connect-src 'self'; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>かけ算・わり算の筆算</title>
 <meta name="claude:search" content="小学4年生向けの、かけ算・わり算の筆算と九九の練習アプリ。マス目に1けたずつタップで入力。たてる・かける・ひく・おろすを1つずつ進め、位ごとに色分け。九九の表を見るボタン、ヒント、5問クリアのスタンプとやった日カレンダーつき。">
@@ -976,13 +976,15 @@ function finish(){
  if(S.cid!=='qq'){S.k=p.lay.steps.length;draw()}
  const praise=S.miss===0?'ノーミス！すごい！':'さいごまで できたね！';
  const chk=p.chk?`<div class="chkline">答え ${p.ans}</div>${p.lay&&p.lay.kind==='div'?`<div>たしかめ　${p.chk}</div>`:''}`:`<div class="chkline">${p.e}＝${p.ans}</div>`;
- setTimeout(()=>{
+ /* さいごの 問題の きろくは すぐに のこす（「ぜんぶ おわり！」が 出る 前に もどっても 消えないように） */
+ const me=S,daily=S.key.endsWith('-n');let R0,r;
+ if(last){if(!daily){saved[S.key]=new Date().toLocaleDateString('ja-JP');save()}
+  const first=daily&&!LOG.some(x=>x.d===today()&&String(x.set).endsWith('-n'));
+  R0=DAILY.snap();LOG.push({d:today(),t:Date.now(),set:S.key,miss:S.tm});saveLog();CAL=null;SEL=null;
+  r=first?PLAN.result(S.tm):null}
+ setTimeout(()=>{if(S!==me)return;
   if(!last){bigbox.innerHTML=`${CUTE.mascot('happy',120)}<div class="maru"></div><h2>せいかい！</h2>${chk}<div>${praise}</div><button class="next" id="nx">つぎの問題へ</button>`;big.classList.add('show');$('nx').onclick=()=>{big.classList.remove('show');S.pi++;newProb()};$('nx').focus();}
-  else{const daily=S.key.endsWith('-n');if(!daily){saved[S.key]=new Date().toLocaleDateString('ja-JP');save()}
-   const first=daily&&!LOG.some(x=>x.d===today()&&String(x.set).endsWith('-n'));
-   const R0=DAILY.snap();LOG.push({d:today(),t:Date.now(),set:S.key,miss:S.tm});saveLog();CAL=null;SEL=null;
-   const r=first?PLAN.result(S.tm):null;
-   const top=DAILY.reward(R0,daily?`<div class="stampwrap">${CUTE.stampSvg(PLAN.dayIndex(LOG,today()),150)}</div>`:'');
+  else{const top=DAILY.reward(R0,daily?`<div class="stampwrap">${CUTE.stampSvg(PLAN.dayIndex(LOG,today()),150)}</div>`:'');
    const line=r?PLAN.msg(r):daily?'もう1回 できたね！ すごい！':'カレンダーに きょうの日づけを 記録したよ。';
    bigbox.innerHTML=`${top}${CUTE.mascot('cheer',110)}<h2>${S.list.length}問ぜんぶ おわり！</h2><div>${line}</div><button class="next" id="nx">はじめの画面へ</button>`;big.classList.add('show');$('nx').onclick=()=>{home();window.scrollTo(0,0)};}
  },S.cid==='qq'?250:700);

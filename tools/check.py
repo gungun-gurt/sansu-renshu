@@ -51,6 +51,8 @@ def main():
                     bad.append(f'{name}: CSP のハッシュが古い（作り直しが必要）')
             if re.search(r'<script[^>]+>|\son(click|error|load|change|input)="', text):
                 bad.append(f'{name}: CSP で動かない書き方がある')
+            if re.search(r'(?<![\w.])(?:Function|eval)\(', plain):
+                bad.append(f'{name}: CSP で止まる書き方（Function・eval）がある')
     print('\n'.join(bad) if bad else 'OK: 問題は見つかりませんでした')
     return 1 if bad else 0
 

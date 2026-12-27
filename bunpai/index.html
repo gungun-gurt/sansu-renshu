@@ -2,7 +2,7 @@
 <html lang="ja">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-8qFftWPUnQT+NqinvHwrrfwa9jWDq9rjQWd02amGCZg=' 'sha256-xG3/0ZTHzTbPaBAL2/w4T558Wfe6xb0IEkhMnP2HwLQ='; style-src 'unsafe-inline'; img-src 'self' data: blob:; font-src data:; connect-src 'self'; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-prTvwM9fD3Hml4EPw1QTYx3bve/Z8MbsmvjWktWWxmQ=' 'sha256-xG3/0ZTHzTbPaBAL2/w4T558Wfe6xb0IEkhMnP2HwLQ='; style-src 'unsafe-inline'; img-src 'self' data: blob:; font-src data:; connect-src 'self'; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>かっこで計算をかんたんに</title>
 <meta name="claude:search" content="小学4年生向けの計算のくふう（分配法則）練習アプリ。かっこで「まとめる」「分ける」式を、とちゅうの式を1つずつえらんだり数字をタップで入れたりして進め、その場で○×が出る。ヒントボタンと、5問クリアでもらえる「できた！」スタンプカードつき。iPadなどのタブレットで遊べる算数ドリル。">
@@ -662,7 +662,8 @@ const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(saved))}catch(e){}};
 const $=id=>document.getElementById(id);
 const app=$('app'),big=$('big'),bigbox=$('bigbox');
 const fx=(s,vals,focus,bad)=>{let k=-1;return s.replace(/\{([cbg]):(\d+)\}/g,'<span class=$1>$2</span>').replace(/\*/g,'×').replace(/\+/g,'＋').replace(/-/g,'−').replace(/\[\]/g,()=>{k++;const v=vals&&vals[k]!==undefined&&vals[k]!==''?vals[k]:'';return `<button class="blank${k===focus?' f':''}${bad?' bad':''}" data-b="${k}">${v}</button>`})};
-const val=s=>Function('return '+s.replace(/\{[cbg]:(\d+)\}/g,'$1'))();
+/* かっこの 中の 計算（数・＋・－・× だけ）。Function や eval は CSP で 止まるので 使わない */
+const val=s=>s.replace(/\{[cbg]:(\d+)\}/g,'$1').split(/(?=[+-])/).reduce((t,x)=>t+(x[0]==='-'?-1:1)*x.replace(/^[+-]/,'').split('*').reduce((a,b)=>a*b,1),0);
 const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
 let S=null;
 const today=()=>{const n=new Date();return n.getFullYear()+'-'+String(n.getMonth()+1).padStart(2,'0')+'-'+String(n.getDate()).padStart(2,'0')};
@@ -788,13 +789,15 @@ function advance(){
  draw();
  const last=S.pi===S.list.length-1;
  S.setMiss=(S.setMiss||0)+S.miss;KIROKU.add({a:'bunpai',c:S.cid,cn:CN(S.cid),q:PLAINE(S.p.e),m:S.miss,w:S.w,...HN()});const praise=S.miss===0?'ノーミス！すごい！':'さいごまで できたね！';
- setTimeout(()=>{
+ /* さいごの 問題の きろくは すぐに のこす（「ぜんぶ おわり！」が 出る 前に もどっても 消えないように） */
+ const me=S,daily=S.key.endsWith('-n');let R0,r;
+ if(last){if(!daily){saved[S.key]=new Date().toLocaleDateString('ja-JP');save()}
+  const first=daily&&!LOG.some(r=>r.d===today()&&String(r.set).endsWith('-n'));
+  R0=DAILY.snap();LOG.push({d:today(),t:Date.now(),set:S.key,miss:S.setMiss});saveLog();
+  r=first?PLAN.result(S.setMiss):null}
+ setTimeout(()=>{if(S!==me)return;
   if(!last){bigbox.innerHTML=`<div class="okrow"><div class="maru"></div>${CUTE.mascot('cheer')}</div><h2>せいかい！</h2><div>${praise}</div><button class="next" id="nx">つぎの問題へ</button>`;big.classList.add('show');$('nx').onclick=()=>{big.classList.remove('show');S.pi++;newProb()};$('nx').focus();}
-  else{const daily=S.key.endsWith('-n');if(!daily){saved[S.key]=new Date().toLocaleDateString('ja-JP');save()}
-   const first=daily&&!LOG.some(r=>r.d===today()&&String(r.set).endsWith('-n'));
-   const R0=DAILY.snap();LOG.push({d:today(),t:Date.now(),set:S.key,miss:S.setMiss});saveLog();
-   const r=first?PLAN.result(S.setMiss):null;
-   const top=DAILY.reward(R0,daily?`<div class="stamp">${CUTE.stampSvg(PLAN.dayIndex(LOG,today()),170)}</div>`:'');
+  else{const top=DAILY.reward(R0,daily?`<div class="stamp">${CUTE.stampSvg(PLAN.dayIndex(LOG,today()),170)}</div>`:'');
    const line=r?PLAN.msg(r):daily?'もう1回 できたね！ すごい！':'カレンダーに きょうの日づけを 記録したよ。';
    bigbox.innerHTML=`${top}<div class="okrow">${CUTE.mascot('cheer',110)}</div><h2>5問ぜんぶ おわり！</h2><div>${line}</div><button class="next" id="nx">はじめの画面へ</button>`;big.classList.add('show');$('nx').onclick=()=>{home();window.scrollTo(0,0)};}
  },350);

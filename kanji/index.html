@@ -2,7 +2,7 @@
 <html lang="ja">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-YJnkIffIScu3ju2rcfHkJYET7YFhp7WrAJQWzPOixK0=' 'sha256-xqd/HBwPmpTZ1kUxKHDOhSlzXEqyWevHlBHY7z/Ig70='; style-src 'unsafe-inline'; img-src 'self' data: blob:; font-src data:; connect-src 'self'; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-dSZhq97dAx+jtQf682bm4446clFTUGw7Vjtb6MrB4WM=' 'sha256-xqd/HBwPmpTZ1kUxKHDOhSlzXEqyWevHlBHY7z/Ig70='; style-src 'unsafe-inline'; img-src 'self' data: blob:; font-src data:; connect-src 'self'; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
 <title>かんじ と けん</title>
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -478,7 +478,7 @@ function makePad(host,{chars,guide,onChar,onDone,say,strict}){kwReset();
   idx++;wrong=0;hinted=false;ht.innerHTML='';drawGuide();
   if(idx>=refs.length){busy=true;onChar&&onChar(ci,chars[ci]);
    const cell=host.querySelector(`[data-c="${ci}"]`);if(cell){cell.className='c done';cell.innerHTML=kanjiSvg(chars[ci])}
-   setTimeout(()=>{ci++;if(ci>=chars.length){onDone(miss);return}
+   nextIn(()=>{ci++;if(ci>=chars.length){onDone(miss);return}
     const nc=host.querySelector(`[data-c="${ci}"]`);if(nc)nc.classList.add('now');
     refs=refOf(chars[ci]);idx=0;adj=[0,0];offs=[];ink.innerHTML='';busy=false;drawGuide()},700)}}
  /* まちがえた画は 赤で のこす。「1画 けす」で けすまで つぎは 書けない（ぬけた画が あると ○に ならない） */
@@ -553,7 +553,12 @@ function pop(html,ms=800){const el=$('#pop');el.innerHTML=html;el.classList.add(
 const okMark=`<svg viewBox="0 0 100 100" width="220" height="220"><circle cx="50" cy="50" r="38" fill="none" stroke="#ff6b8b" stroke-width="11" opacity=".9"/></svg>`;
 function qShell(st,ask,body){APP.innerHTML=`<div class="qtop"><button class="back" id="quit">‹ やめる</button><div class="dots">${st?st.qs.map((q,i)=>`<i class="${i<st.i?'ok':i===st.i?'now':''}"></i>`).join(''):''}</div></div>
  <div class="qgrid"><div class="qleft"><div class="ask"><div id="cat">${NEKO.mascot('normal',86)}</div><div class="say" id="say">${ask}</div>${body.word||''}</div>${body.side||''}</div><div class="qwrap" id="qw">${body.main||''}</div></div>`;
- $('#quit').onclick=()=>home();scrollTo(0,0)}
+ $('#quit').onclick=()=>{leave();home()};scrollTo(0,0)}
+/* つぎの 画面へ すすむ 待ち時間。とちゅうで「やめる」を おしたら、待たずに さいごまで すすめて きろくを のこしてから、はじめの 画面へ もどる
+   （前は もどった あとに つぎの 問題が ひらいていた） */
+let WAIT=null,LEAVING=false;
+function nextIn(f,ms){const go=()=>{if(WAIT!==go)return;WAIT=null;clearTimeout(t);f()},t=setTimeout(go,ms);WAIT=go}
+function leave(){LEAVING=true;try{for(let i=0;WAIT&&i<9;i++)WAIT()}finally{LEAVING=false;WAIT=null}}
 const setCat=(m,t)=>{const c=$('#cat');if(c)c.innerHTML=NEKO.mascot(m,86);if(t!=null){const s=$('#say');if(s)s.innerHTML=t}};
 
 /* あたらしい字：書きじゅんを 見る */
@@ -567,21 +572,21 @@ function learnK(st,k,next){const x=KI[k],n=D.S[k].length;
  $('#go').onclick=()=>traceK(st,k,next)}
 function traceK(st,k,next){const [w,r]=KI[k].w[0];
  qShell(st,'うすい 字を なぞってね。ピンクの まるから 書きはじめるよ',{word:`<div class="word"><div class="w">${ruby(w,r)}</div></div>`,main:'<div class="padside" id="ph"></div>'});
- makePad($('#ph'),{chars:[k],guide:true,onDone:()=>{setCat('happy','じょうず！ こんどは 見ないで 書いてみよう');pop(okMark,600);setTimeout(()=>recallK(st,k,next,true),900)}})}
+ makePad($('#ph'),{chars:[k],guide:true,onDone:()=>{setCat('happy','じょうず！ こんどは 見ないで 書いてみよう');pop(okMark,600);nextIn(()=>recallK(st,k,next,true),900)}})}
 function wordHtml(w,r,k,done){return `<div class="word"><div class="yomi">${esc(r)}</div><div class="w">${[...w].map(c=>c===k?`<span class="bx${done?' done':''}">${done?esc(c):''}</span>`:`<span>${esc(c)}</span>`).join('')}</div></div>`}
 function recallK(st,k,next,afterTrace){const x=KI[k],[w,r]=pick(x.w);
  qShell(st,`<span class="tag">${x.g}年</span>${afterTrace?'見ないで 書けるかな？':'□に 入る かんじを 書こう'}`,{word:wordHtml(w,r,k),main:'<div class="padside" id="ph"></div>'});
  makePad($('#ph'),{chars:[k],guide:false,onDone:m=>{
   document.querySelector('.word').outerHTML=wordHtml(w,r,k,true);
   setCat(m?'happy':'cheer',m?`${yobi()}できたね！ また れんしゅう しよう`:`${yobi()}かんぺき！`);pop(okMark,700);
-  setTimeout(()=>next(m),1200)}})}
+  nextIn(()=>next(m),1200)}})}
 function runK(st,q,next){if(q.nw)learnK(st,q.k,next);else recallK(st,q.k,next)}
 /* 都道府県：ばしょ */
 function runP(st,id,next){kwReset();const p=PI[id],ids=regionIds(p.r);let miss=0,done=false;
  qShell(st,`<span class="tag">${D.R[p.r]}</span>どこかな？ 地図を タップしてね`,{word:`<div class="word"><div class="kname">${kenName(id)}</div></div>`,main:mapSvg({ids})});
  APP.querySelector('.qgrid').classList.add('wide');const svg=APP.querySelector('.map');fitMap(svg,ids);
  svg.addEventListener('click',e=>{if(done)return;const el=e.target.closest('.okbox')?svg.querySelector('[data-id="okinawa"]'):e.target.closest('[data-id]');if(!el)return;const t=el.dataset.id;
-  if(t===id){done=true;el.setAttribute('class','ok');setCat(miss?'happy':'cheer',`${yobi()}せいかい！ ${kenName(id)}は ここだよ`);pop(okMark,600);APP.querySelector('.ask').insertAdjacentHTML('beforeend',meibutsu(id));setTimeout(()=>next(miss),2600);return}
+  if(t===id){done=true;el.setAttribute('class','ok');setCat(miss?'happy':'cheer',`${yobi()}せいかい！ ${kenName(id)}は ここだよ`);pop(okMark,600);APP.querySelector('.ask').insertAdjacentHTML('beforeend',meibutsu(id));nextIn(()=>next(miss),2600);return}
   miss++;kw('ちがう 県を タップ');const was=el.getAttribute('class');el.setAttribute('class','ng');setTimeout(()=>{if(!done)el.setAttribute('class',was)},700);
   setCat('think',`そこは ${kenName(t)}${miss>=2?'。ピカピカ ひかっている ところを タップしてね':'。もう いちど さがしてみよう'}`);
   if(miss>=2){const c=svg.querySelector(`[data-id="${id}"]`);c.classList.remove('blink');c.getBoundingClientRect();c.classList.add('blink')}})}
@@ -591,7 +596,7 @@ function runW(st,id,next,guide){const p=PI[id],ids=regionIds(p.r),ch=[...p.n];
  qShell(st,`<span class="tag">${D.R[p.r]}</span>${guide?'ピンクの ところの 名まえを なぞって 書こう':'ピンクの ところの 名まえを 漢字で 書こう'}`,{word:`<div class="wrow">${boxes(0)}<div class="smap">${mapSvg({ids,hl:id,cls:'sm'})}</div></div>`,main:`<div class="padside" id="ph"></div>`});
  const svg=APP.querySelector('.map');fitMap(svg,[id],.9,110,80);
  makePad($('#ph'),{chars:ch,guide,onChar:i=>{document.querySelector('.word').outerHTML=boxes(i+1)},onDone:m=>{
-  setCat(m?'happy':'cheer',`${yobi()}${m?'書けたね！':'かんぺき！'}`);pop(okMark,700);APP.querySelector('.ask').insertAdjacentHTML('beforeend',meibutsu(id));setTimeout(()=>next(m),2600)}})}
+  setCat(m?'happy':'cheer',`${yobi()}${m?'書けたね！':'かんぺき！'}`);pop(okMark,700);APP.querySelector('.ask').insertAdjacentHTML('beforeend',meibutsu(id));nextIn(()=>next(m),2600)}})}
 
 /* ---- きょうの もんだい ---- */
 function startSet(){const before=snap(),st={qs:buildSet(),i:0,res:[]};
@@ -649,9 +654,9 @@ function runF(st,no,test,next0){const f=FI[no],ch=[...f.k];let miss=0,fin=0;cons
    else{miss++;kw('おくりがな');b.classList.add('ng');b.disabled=true;setCat('think',`「${esc(f.k)}${esc(b.dataset.o)}」では ないよ。もう 一回 えらんでね`)}})};
  const fix=()=>{setCat('think',`まちがい直し：書きじゅんを 見て、もう一回 書こう`);
   $('#ph').innerHTML=`<div class="big"><div id="anim">${ch.map(c=>animSvg(c,Math.min(200,innerWidth*.4))).join('')}</div>${ch.map(c=>`<div class="order">${D.S[c].map((_,i)=>kanjiSvg(c,{upto:i+1,hiLast:true})).join('')}</div>`).join('')}<div class="tools"><button class="main" id="re">見ないで 書く</button></div></div>`;
-  $('#re').onclick=()=>{$('#ph').innerHTML='';makePad($('#ph'),{chars:ch,guide:false,onDone:()=>{setCat('cheer',`${yobi()}なおせたね！ つぎも がんばろう`);pop(okMark,600);setTimeout(()=>next(miss),1100)}})}};
- const end=()=>{if(miss&&!test)return setTimeout(fix,900);
-  setCat(miss?'happy':'cheer',test?(miss?'つぎへ いこう':`${yobi()}せいかい！`):`${yobi()}かんぺき！`);pop(okMark,600);setTimeout(()=>next(miss),test?900:1200)};
+  $('#re').onclick=()=>{$('#ph').innerHTML='';makePad($('#ph'),{chars:ch,guide:false,onDone:()=>{setCat('cheer',`${yobi()}なおせたね！ つぎも がんばろう`);pop(okMark,600);nextIn(()=>next(miss),1100)}})}};
+ const end=()=>{if(miss&&!test)return nextIn(fix,900);
+  setCat(miss?'happy':'cheer',test?(miss?'つぎへ いこう':`${yobi()}せいかい！`):`${yobi()}かんぺき！`);pop(okMark,600);nextIn(()=>next(miss),test?900:1200)};
  const pad=makePad($('#ph'),{chars:ch,guide:false,onChar:i=>{if(typeof no==='string'){cm[i]={m:pad.miss-cm.reduce((a,x)=>a+x.m,0),w:KW,s:KS};kwReset()}if(i<ch.length-1)document.querySelector('.fsen').outerHTML=fSen(f,false,false,ch.slice(0,i+1).join(''))},onDone:m=>{miss+=m;document.querySelector('.fsen').outerHTML=fSen(f,true,false);okuri(end)}})}
 function startF(p){const items=fItems(p);if(!items.length){fuyuHome('まちがえた 字は ないよ！ すごい！');return}
  const test=typeof p==='string'&&p.startsWith('test'),td=ymd(new Date()),before=snap();let o=fst();
@@ -793,7 +798,7 @@ function bindMove(){const b=$('#mvcode');if(!b)return;b.onclick=()=>{const c=mov
  if(done){ok();return}
  try{navigator.clipboard.writeText(c).then(ok,ng)}catch(e){ng()}}}
 /* ---- はじめの 画面 ---- */
-function home(){const s=snap(),P=plan(),S=srsAll(SRSK),nK=D.K.filter(x=>(S[x[0]]||[0])[0]>=3).length,nP=D.P.filter(p=>kenLv(p[0])>=3).length;
+function home(){WAIT=null;const s=snap(),P=plan(),S=srsAll(SRSK),nK=D.K.filter(x=>(S[x[0]]||[0])[0]>=3).length,nP=D.P.filter(p=>kenLv(p[0])>=3).length;
  const left=D.K.filter(x=>x[1]===P.g&&!S[x[0]]).length;
  APP.innerHTML=`${TOPBACK()}<section class="card hero"><h1>かんじ と けん<small>${P.g}年の かんじ・${esc(D.R[Math.min(P.r,D.R.length-1)])}</small></h1>
  <div>${NEKO.mascot(s.today?'cheer':'happy',140)}</div>

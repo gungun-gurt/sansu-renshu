@@ -2,7 +2,7 @@
 <html lang="ja">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-yqrl1mVLyEiR3TghIdKfm5SHI5BsXoodDy20CGishRE='; style-src 'unsafe-inline'; img-src 'self' data: blob:; font-src data:; connect-src 'self'; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-K+s5VKKiRHyeFADQPay7CartOFUFZ4h5YOA+ltPzrq0='; style-src 'unsafe-inline'; img-src 'self' data: blob:; font-src data:; connect-src 'self'; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>きょうの やること</title>
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -1239,6 +1239,8 @@ function render(){if(!root)return;const d=today(),dt=new Date(),s=st(d),L=listOf
  let auto=0;for(let k=3;k>=0;k--){const x=new Date();x.setDate(x.getDate()-k);const dd=ymd(x);
   listOf(dd).forEach(q=>{if(q.app&&(S.st[dd]||{})[q.id]!=='ok'&&didApp(q.app,dd)&&give(dd,q.id))auto++})}if(auto){prune();save()}
  const ok=L.filter(q=>s[q.id]==='ok').length,wait=L.filter(q=>s[q.id]==='wait').length,done=L.length&&ok===L.length;
+ /* のこりを「この日だけ なし」などに して ぜんぶ できた とき：表示だけで なく、ボーナスも 1日1回 つける */
+ if(done&&!S.all[d]){S.all[d]=1;S.hana+=bonus(d);save()}
  const nm0=typeof DAILY!=='undefined'?DAILY.getName():'',nm=nm0?DAILY.yobi('、'):'';
  root.innerHTML=`${BROKEN?'<div class="yr-warn">やることの きろくが よめませんでした。おうちの方へ：いちばん下の「おうちの方へ」→「きろくの バックアップ」→「じどうの ひかえ」から もどせます。</div>':''}${!OUCHI.has()&&Object.keys(S.st).length?'<div class="yr-warn">おうちの方へ：塾や 学校の 宿題の せっていが まだ 入っていません。「おうちの方へ」→「せってい」の ⑨から 入れてください。</div>':''}<section class="yr-head"><div class="yr-m">${friends(done)}</div>
  <div><h1>${nm0?esc(nm0)+'の やること':'きょうの やること'}</h1><div class="yr-date">${dt.getMonth()+1}月${dt.getDate()}日（${WD[dt.getDay()]}）${schoolOff(d)?'<span class="yr-tag">学校 お休み</span>':''}${kDay(d)?'<span class="yr-tag x2">講習の日：はなまる ぜんぶ 2ばい</span>':hasX2(d)?'<span class="yr-tag x2">かんじは はなまる 2ばい</span>':''}</div>

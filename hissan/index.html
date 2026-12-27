@@ -2,7 +2,7 @@
 <html lang="ja">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-XRcAiarCNaTM9BnUfwXHBUODAKFdsfSxxzkQGidzF4Q=' 'sha256-YS+N4Xfkq8nRzadMd7rg/ZVMVYOEX+7+bgRGuFh76mo=' 'sha256-g7Caq0vw94dyzxxzsWmkP+xfynF3JfuQlG95yYoGXT0='; style-src 'unsafe-inline'; img-src 'self' data: blob:; font-src data:; connect-src 'self'; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-3QgR9ErQ7sq9az3brn/Hicoy0r10VW/ffqtfjn/3GHU=' 'sha256-XRcAiarCNaTM9BnUfwXHBUODAKFdsfSxxzkQGidzF4Q=' 'sha256-YS+N4Xfkq8nRzadMd7rg/ZVMVYOEX+7+bgRGuFh76mo='; style-src 'unsafe-inline'; img-src 'self' data: blob:; font-src data:; connect-src 'self'; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>かけ算・わり算の筆算</title>
 <meta name="claude:search" content="小学4年生向けの、かけ算・わり算の筆算と九九の練習アプリ。マス目に1けたずつタップで入力。たてる・かける・ひく・おろすを1つずつ進め、位ごとに色分け。九九の表を見るボタン、ヒント、5問クリアのスタンプとやった日カレンダーつき。">
@@ -360,7 +360,7 @@ function nameForm(){return `<h4>よびかける なまえ</h4><p class="pt">う�
 function bindName(root,redraw){const b=root.querySelector('#nmsave'),i=root.querySelector('#nmin');if(!b||!i)return;
  b.onclick=()=>{try{localStorage.setItem(NKEY,i.value.trim().slice(0,12))}catch(e){}redraw()}}
 /* ---- ハート・れんぞく・きせかえ ---- */
-const LOGS=['bunpai-log-v1','shikaku-log-v1','hissan-log-v1','shosu-log-v1'];  /* 2026-12-16 小数を 追加 */
+const LOGS=['bunpai-log-v1','shikaku-log-v1','hissan-log-v1','shosu-log-v1','memori-log-v1'];  /* 2026-12-16 小数を 追加 */
 const ITEMS=[{id:'flower',name:'花かんむり',need:10},{id:'glasses',name:'まるメガネ',need:20},{id:'beret',name:'ベレーぼう',need:30},{id:'scarf',name:'マフラー',need:40},{id:'wand',name:'ほしの ステッキ',need:50},{id:'witch',name:'まじょの ぼうし',need:60},{id:'wings',name:'てんしの はね',need:70},{id:'tiara',name:'ティアラ',need:80},{id:'crown',name:'おうかん',streak:7}];
 const SLOT={flower:'head',beret:'head',witch:'head',tiara:'head',crown:'head',glasses:'face',scarf:'neck',wand:'hand',wings:'back'};
 const MILES=[3,7,14,21,30,50,75,100];
@@ -460,7 +460,7 @@ const get=k=>{try{return localStorage.getItem(k)}catch(e){return null}};
 const set=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}};
 function bests(){let b={};try{b=JSON.parse(get(BKEY)||'{}')||{}}catch(e){}const old=+(get('carrot-best-v1')||0);if(old>(b.carrot||0))b.carrot=old;return b}
 /* 2026-12-14：きょうの もんだいを クリアした 回数だけ あそべる（3つのアプリ あわせて）。おなじ日に もう1回 やれば もう1回 あそべる */
-function clears(){const td=ymd(new Date());let n=0;for(const k of ['bunpai-log-v1','shikaku-log-v1','hissan-log-v1','shosu-log-v1']){try{const a=JSON.parse(get(k)||'[]');if(Array.isArray(a))n+=a.filter(x=>x&&x.d===td&&String(x.set).endsWith('-n')).length}catch(e){}}return n}
+function clears(){const td=ymd(new Date());let n=0;for(const k of ['bunpai-log-v1','shikaku-log-v1','hissan-log-v1','shosu-log-v1','memori-log-v1']){try{const a=JSON.parse(get(k)||'[]');if(Array.isArray(a))n+=a.filter(x=>x&&x.d===td&&String(x.set).endsWith('-n')).length}catch(e){}}return n}
 function used(){const td=ymd(new Date());let u=null;try{u=JSON.parse(get(UKEY)||'null')}catch(e){}if(u&&u.d===td)return u.n|0;return get(PKEY)===td?1:0}
 const useOne=()=>set(UKEY,JSON.stringify({d:ymd(new Date()),n:used()+1}));
 const left=()=>Math.max(0,clears()-used());
@@ -629,7 +629,7 @@ return {card,clearBtn,pick,run,played,bests};
 /* 1問ごとの きろく（2026-12-17 追加）。トップの「おうちの方へ → にがて いちらん」で 読む。
    localStorage mondai-v1：[{d:日付, t:時刻, a:アプリ, c:コース, cn:コース名, q:問題, m:まちがえた回数, w:{まちがえた ところ:回数}, h:ヒントを 見た回数, hk:{ヒントの しゅるい:回数}, x:1=答えを 見た}]
    h は さんすうだけ（2026-12-26 から。h が ない さんすうの きろくは「ヒントを 見たか 不明」）。かんじ・えいごの ヒントは w と m に 入っている。
-   a は hissan / shosu / shikaku / bunpai / kanji / ken / eigo。かんじ・えいごの app.js にも 同じ形の KIROKU がある（そろえて 直す）。
+   a は hissan / shosu / memori / shikaku / bunpai / kanji / ken / eigo。かんじ・えいごの app.js にも 同じ形の KIROKU がある（そろえて 直す）。
    ふえすぎないように 新しい 5000問ぶんだけ のこす。 */
 const KIROKU=(()=>{const K='mondai-v1',MAX=5000;
 const ymd=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');

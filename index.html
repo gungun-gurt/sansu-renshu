@@ -2,7 +2,7 @@
 <html lang="ja">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-R7EA6fX+Crb3wMwquo/Xb8mQFgdJJNQNgIE/2vUcz5g='; style-src 'unsafe-inline'; img-src 'self' data: blob:; font-src data:; connect-src 'self'; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-yqrl1mVLyEiR3TghIdKfm5SHI5BsXoodDy20CGishRE='; style-src 'unsafe-inline'; img-src 'self' data: blob:; font-src data:; connect-src 'self'; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>きょうの やること</title>
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -1235,7 +1235,9 @@ function prune(){const ks=Object.keys(S.st).sort();while(ks.length>60)delete S.s
 /* ---- 画面 ---- */
 let root=null;
 function render(){if(!root)return;const d=today(),dt=new Date(),s=st(d),L=listOf(d),ev=eventsOf(d);
- let auto=0;L.forEach(q=>{if(q.app&&s[q.id]!=='ok'&&didApp(q.app,d)){give(d,q.id);auto++}});if(auto){prune();save()}
+ /* アプリの はなまるは 自動。やった日に この画面を ひらかなくても つくように、前の 3日分（OKまちと 同じ）も たしかめる */
+ let auto=0;for(let k=3;k>=0;k--){const x=new Date();x.setDate(x.getDate()-k);const dd=ymd(x);
+  listOf(dd).forEach(q=>{if(q.app&&(S.st[dd]||{})[q.id]!=='ok'&&didApp(q.app,dd)&&give(dd,q.id))auto++})}if(auto){prune();save()}
  const ok=L.filter(q=>s[q.id]==='ok').length,wait=L.filter(q=>s[q.id]==='wait').length,done=L.length&&ok===L.length;
  const nm0=typeof DAILY!=='undefined'?DAILY.getName():'',nm=nm0?DAILY.yobi('、'):'';
  root.innerHTML=`${BROKEN?'<div class="yr-warn">やることの きろくが よめませんでした。おうちの方へ：いちばん下の「おうちの方へ」→「きろくの バックアップ」→「じどうの ひかえ」から もどせます。</div>':''}${!OUCHI.has()&&Object.keys(S.st).length?'<div class="yr-warn">おうちの方へ：塾や 学校の 宿題の せっていが まだ 入っていません。「おうちの方へ」→「せってい」の ⑨から 入れてください。</div>':''}<section class="yr-head"><div class="yr-m">${friends(done)}</div>

@@ -2,7 +2,7 @@
 <html lang="ja">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-R7EA6fX+Crb3wMwquo/Xb8mQFgdJJNQNgIE/2vUcz5g='; style-src 'unsafe-inline'; img-src 'self' data: blob:; font-src data:; connect-src 'self'; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-jFHjo54+4UOtD031a01Q/myhGVdmiX88xLyHPr5kt/8='; style-src 'unsafe-inline'; img-src 'self' data: blob:; font-src data:; connect-src 'self'; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>きょうの やること</title>
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -113,6 +113,7 @@ main,#yr,#par{overflow-anchor:none}.oy-msg.hint{border-color:var(--line);backgro
 <a class="app" href="bunpai/"><img src="bunpai/icon-180.png" alt="">かっこで計算をかんたんに</a>
 <a class="app" href="hissan/"><img src="hissan/icon-180.png" alt="">かけ算・わり算の筆算</a>
 <a class="app" href="shosu/"><img src="shosu/icon-180.png" alt="">小数の たし算・ひき算</a>
+<a class="app" href="memori/"><img src="memori/icon-180.png" alt="">目もりを 読もう</a>
 <a class="app" href="kanji/?top=1"><img src="kanji/icon-180.png" alt="">かんじ と けん</a>
 <a class="app" href="kotoba/" id="kotobaA" hidden><img src="kotoba/icon-180.png" alt="">ことば れんしゅう</a>
 <a class="app" href="eigo/?top=1"><img src="eigo/icon-180.png" alt="">えいご ABC</a>
@@ -308,7 +309,7 @@ function nameForm(){return `<h4>よびかける なまえ</h4><p class="pt">う�
 function bindName(root,redraw){const b=root.querySelector('#nmsave'),i=root.querySelector('#nmin');if(!b||!i)return;
  b.onclick=()=>{try{localStorage.setItem(NKEY,i.value.trim().slice(0,12))}catch(e){}redraw()}}
 /* ---- ハート・れんぞく・きせかえ ---- */
-const LOGS=['bunpai-log-v1','shikaku-log-v1','hissan-log-v1','shosu-log-v1'];  /* 2026-12-16 小数を 追加 */
+const LOGS=['bunpai-log-v1','shikaku-log-v1','hissan-log-v1','shosu-log-v1','memori-log-v1'];  /* 2026-12-16 小数を 追加 */
 const ITEMS=[{id:'flower',name:'花かんむり',need:10},{id:'glasses',name:'まるメガネ',need:20},{id:'beret',name:'ベレーぼう',need:30},{id:'scarf',name:'マフラー',need:40},{id:'wand',name:'ほしの ステッキ',need:50},{id:'witch',name:'まじょの ぼうし',need:60},{id:'wings',name:'てんしの はね',need:70},{id:'tiara',name:'ティアラ',need:80},{id:'crown',name:'おうかん',streak:7}];
 const SLOT={flower:'head',beret:'head',witch:'head',tiara:'head',crown:'head',glasses:'face',scarf:'neck',wand:'hand',wings:'back'};
 const MILES=[3,7,14,21,30,50,75,100];
@@ -408,7 +409,7 @@ const get=k=>{try{return localStorage.getItem(k)}catch(e){return null}};
 const set=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}};
 function bests(){let b={};try{b=JSON.parse(get(BKEY)||'{}')||{}}catch(e){}const old=+(get('carrot-best-v1')||0);if(old>(b.carrot||0))b.carrot=old;return b}
 /* 2026-12-14：きょうの もんだいを クリアした 回数だけ あそべる（3つのアプリ あわせて）。おなじ日に もう1回 やれば もう1回 あそべる */
-function clears(){const td=ymd(new Date());let n=0;for(const k of ['bunpai-log-v1','shikaku-log-v1','hissan-log-v1','shosu-log-v1']){try{const a=JSON.parse(get(k)||'[]');if(Array.isArray(a))n+=a.filter(x=>x&&x.d===td&&String(x.set).endsWith('-n')).length}catch(e){}}return n}
+function clears(){const td=ymd(new Date());let n=0;for(const k of ['bunpai-log-v1','shikaku-log-v1','hissan-log-v1','shosu-log-v1','memori-log-v1']){try{const a=JSON.parse(get(k)||'[]');if(Array.isArray(a))n+=a.filter(x=>x&&x.d===td&&String(x.set).endsWith('-n')).length}catch(e){}}return n}
 function used(){const td=ymd(new Date());let u=null;try{u=JSON.parse(get(UKEY)||'null')}catch(e){}if(u&&u.d===td)return u.n|0;return get(PKEY)===td?1:0}
 const useOne=()=>set(UKEY,JSON.stringify({d:ymd(new Date()),n:used()+1}));
 const left=()=>Math.max(0,clears()-used());
@@ -577,7 +578,7 @@ return {card,clearBtn,pick,run,played,bests};
 /* 1問ごとの きろく（2026-12-17 追加）。トップの「おうちの方へ → にがて いちらん」で 読む。
    localStorage mondai-v1：[{d:日付, t:時刻, a:アプリ, c:コース, cn:コース名, q:問題, m:まちがえた回数, w:{まちがえた ところ:回数}, h:ヒントを 見た回数, hk:{ヒントの しゅるい:回数}, x:1=答えを 見た}]
    h は さんすうだけ（2026-12-26 から。h が ない さんすうの きろくは「ヒントを 見たか 不明」）。かんじ・えいごの ヒントは w と m に 入っている。
-   a は hissan / shosu / shikaku / bunpai / kanji / ken / eigo。かんじ・えいごの app.js にも 同じ形の KIROKU がある（そろえて 直す）。
+   a は hissan / shosu / memori / shikaku / bunpai / kanji / ken / eigo。かんじ・えいごの app.js にも 同じ形の KIROKU がある（そろえて 直す）。
    ふえすぎないように 新しい 5000問ぶんだけ のこす。 */
 const KIROKU=(()=>{const K='mondai-v1',MAX=5000;
 const ymd=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
@@ -839,10 +840,11 @@ const JUKU=OUCHI.get().juku;
             *-log-v1（1回ごとの まちがえた回数。前から ある分）、kanji-srs-v1 / ken-srs-v1 / eigo-srs-v1（おぼえぐあい）
    どれも この iPad の中だけ。外には おくらない。 */
 const NIGATE=(()=>{
-const APPS=[['hissan','かけ算・わり算の筆算'],['shosu','小数の たし算・ひき算'],['shikaku','□に入る数を見つけよう'],['bunpai','かっこで計算をかんたんに']];
-const OLDLOG={hissan:'hissan-log-v1',shosu:'shosu-log-v1',shikaku:'shikaku-log-v1',bunpai:'bunpai-log-v1',kanji:'kanji-log-v1',eigo:'eigo-log-v1'};
+const APPS=[['hissan','かけ算・わり算の筆算'],['shosu','小数の たし算・ひき算'],['memori','目もりを 読もう'],['shikaku','□に入る数を見つけよう'],['bunpai','かっこで計算をかんたんに']];
+const OLDLOG={hissan:'hissan-log-v1',shosu:'shosu-log-v1',memori:'memori-log-v1',shikaku:'shikaku-log-v1',bunpai:'bunpai-log-v1',kanji:'kanji-log-v1',eigo:'eigo-log-v1'};
 const OLDC={hissan:{qq:'九九チャレンジ',m1:'かけ算の筆算（×1けた）',m2:'かけ算の筆算（×2けた）',d1:'わり算の筆算（÷1けた）',d2:'わり算の筆算（÷2けた）',mx:'筆算ミックス'},
  shosu:{a:'小数の たし算',s1:'小数の ひき算（くり下がり）',s2:'小数の ひき算（0を 書きたす）',bun:'小数の 文章題',mx:'ミックス',w:'ワーク'},
+ memori:{a:'小数の しくみ',t1:'目もり（1目もりが 0.1）',t2:'目もり（1目もりが 0.01）',t3:'目もり（1目もりが 0.001）',mx:'目もり ミックス'},
  shikaku:{ts:'たし算・ひき算',kw:'かけ算・わり算',mx:'ミックス'},bunpai:{s1:'まとめる',s2:'かっこをはずす',s3:'分ける',s5:'ミックス'}};
 const esc=t=>String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const ymd=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
@@ -923,11 +925,11 @@ function srsPart(){const K=getJ('kanji-srs-v1',{}),P=getJ('ken-srs-v1',{}),E=get
 /* ---- AIに そうだんする 文（2026-12-26） ----
    出してよい ものだけを 集めて 作る（名前・予定・日づけ・ごほうび・暗証番号は 読みもしない）。数は ここで 計算し、AIに 数えさせない。
    コース名・つまずきの 名前は 下の 一覧に ある ものだけ、問題は 式・漢字・県名・英単語の 形の ものだけ。それ以外は「その他」か、出さない。 */
-const STEPS=['たてる','かける','ひく','おろす','たす','一の位をかける','十の位をかける','こたえ','あまり','そろえる','くり上がり','くり下がり','小数点','0を けす','たし算か ひき算か（文章題）','ひく じゅんばん（文章題）','□は ぜんぶか ぶぶんか','計算の しゅるい（たす・ひく など）を えらぶ','しきを つくる','計算','まとめるか 分けるか','＋と−が かわった','かっこの中の 数','かっこを わすれた','かたほうにしか かけていない','しきを えらぶ'];
+const STEPS=['たてる','かける','ひく','おろす','たす','一の位をかける','十の位をかける','こたえ','あまり','そろえる','くり上がり','くり下がり','小数点','0を けす','たし算か ひき算か（文章題）','ひく じゅんばん（文章題）','□は ぜんぶか ぶぶんか','計算の しゅるい（たす・ひく など）を えらぶ','しきを つくる','計算','まとめるか 分けるか','＋と−が かわった','かっこの中の 数','かっこを わすれた','かたほうにしか かけていない','しきを えらぶ','数字と 数字の 間','いくつに 分かれているか','1目もりの 大きさ','なん目もり すすむか','目もりを 読む','いくつずつ ふえるか','じゅんばんの 数','10こに 分ける','10こ あつめる','位の 数','数を つくる'];
 const AIDS=['ヒント','九九の表','図'];
 const ENAME={lw:'文字を書く',la:'聞いて文字を選ぶ',lm:'大文字と小文字',wm:'絵と単語',wl:'聞いて絵を選ぶ',sp:'文字を並べて単語を作る',ww:'単語を書く'};
 const flat=s=>String(s).replace(/ /g,'');
-const QOK={math:/^[0-9.+＋\-−－×÷=＝□() （）]{3,40}(（文章題）)?$/,kanji:/^[一-龠々]$/,ken:/^[一-龠々]{2,4}$/,eigo:/^[A-Za-z][A-Za-z' ]{0,19}$/};
+const QOK={math:/^[0-9.+＋\-−－×÷=＝□() （）]{3,40}(（文章題）)?$|^(目もり|じゅんばん|しくみ) [0-9.〜→、（）こがに分ける ]{1,60}$/,kanji:/^[一-龠々]$/,ken:/^[一-龠々]{2,4}$/,eigo:/^[A-Za-z][A-Za-z' ]{0,19}$/};
 const qOf=r=>{const q=String(r.q||'');return QOK[isM(r)?'math':r.a]&&QOK[isM(r)?'math':r.a].test(q)?q:''};
 const sums=(rows,key,ok)=>{const o={};rows.forEach(r=>{for(const k in (r[key]||{})){const l=ok.includes(k)?flat(k):'その他';o[l]=(o[l]||0)+num(r[key][k])}});return Object.entries(o).filter(x=>x[1]).sort((a,b)=>b[1]-a[1])};
 function daysAgo(n){const t=new Date();t.setDate(t.getDate()-n);return ymd(t)}
@@ -1148,7 +1150,7 @@ function eventsOf(d){const wd=pd(d).getDay(),eo=S.evOff[d]||[],jo=jukuOff(d),J=(
  if(isK(J))e.unshift(kNote(J)?`${KN}（${kNote(J)}）`:KN);return e}
 
 /* ---- べんきょうアプリの きろく ---- */
-const LOGS={sansu:['shikaku-log-v1','bunpai-log-v1','hissan-log-v1','shosu-log-v1'],kanji:['kanji-log-v1'],eigo:['eigo-log-v1']};
+const LOGS={sansu:['shikaku-log-v1','bunpai-log-v1','hissan-log-v1','shosu-log-v1','memori-log-v1'],kanji:['kanji-log-v1'],eigo:['eigo-log-v1']};
 function didApp(app,d){return (LOGS[app]||[]).some(k=>{try{const a=JSON.parse(localStorage.getItem(k)||'[]');return Array.isArray(a)&&a.some(x=>x&&x.d===d)}catch(e){return false}})}
 const APPURL={sansu:'#apps',kanji:'kanji/?top=1',eigo:'eigo/?top=1'};
 
@@ -1466,7 +1468,7 @@ return {mount,render,oya:OYA,gate:f=>strict(f),norm,broken:()=>BROKEN,freeze:v=>
    ・じどうの ひかえ：1日1回、この端末の IndexedDB（yarukoto-safe）に。さいきんの 7日分
    暗号化は していない（名前や 学習の きろくが 読める）。 */
 const BK=(()=>{
-const OKKEY=/^(sansu|bunpai|shikaku|hissan|shosu|mondai|usagi|carrot|game|kanji|ken|neko|star|pair|bubble|fish|fuyu50|eigo|inu|dia|epair|hone|yarukoto|ouchi|kotoba)-[a-z0-9-]{1,40}$/;
+const OKKEY=/^(sansu|bunpai|shikaku|hissan|shosu|memori|mondai|usagi|carrot|game|kanji|ken|neko|star|pair|bubble|fish|fuyu50|eigo|inu|dia|epair|hone|yarukoto|ouchi|kotoba)-[a-z0-9-]{1,40}$/;
 const PART=/^(kanji-|ken-|neko-|star-|pair-|bubble-|fish-|fuyu50-|eigo-|inu-|dia-|epair-|hone-)/;
 const NOTE='sansu-backup-at',MAX=8e6;
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -1526,7 +1528,7 @@ function plan(packs){const cur=current(),next={};
   else next[k]=v}
  return next}
 function facts(o){const days=ks=>ks.reduce((n,k)=>{const a=J(o[k]||'[]');return n+(Array.isArray(a)?new Set(a.map(x=>x&&x.d)).size:0)},0),y=J(o['yarukoto-v1']||'{}')||{},m=J(o['mondai-v1']||'[]');
- return [['ハート',days(['bunpai-log-v1','shikaku-log-v1','hissan-log-v1','shosu-log-v1'])+'こ'],['かんじの 星',days(['kanji-log-v1'])+'こ'],['えいごの ダイヤ',days(['eigo-log-v1'])+'こ'],['あつめた はなまる',(+y.hana||0)+'こ'],['1問ごとの きろく',(Array.isArray(m)?m.length:0)+'問'],['いつもの やること',(Array.isArray(y.items)?y.items.length:0)+'こ']]}
+ return [['ハート',days(['bunpai-log-v1','shikaku-log-v1','hissan-log-v1','shosu-log-v1','memori-log-v1'])+'こ'],['かんじの 星',days(['kanji-log-v1'])+'こ'],['えいごの ダイヤ',days(['eigo-log-v1'])+'こ'],['あつめた はなまる',(+y.hana||0)+'こ'],['1問ごとの きろく',(Array.isArray(m)?m.length:0)+'問'],['いつもの やること',(Array.isArray(y.items)?y.items.length:0)+'こ']]}
 
 /* ---- ひかえ（IndexedDB） ---- */
 function db(){return new Promise((ok,ng)=>{const r=indexedDB.open('yarukoto-safe',1);r.onupgradeneeded=()=>r.result.createObjectStore('snap',{keyPath:'t'});r.onsuccess=()=>ok(r.result);r.onerror=()=>ng(r.error)})}

@@ -2,7 +2,7 @@
 <html lang="ja">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-dhDBtOdy0ZBeXRX+kADnFqnokrwxkpewRCX0xNrRAy0=' 'sha256-j2XhMrbKx7uph37A6iNfT376BqqBucr4vQDKyonBELo='; style-src 'unsafe-inline'; img-src 'self' data: blob:; font-src data:; connect-src 'self'; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-j2XhMrbKx7uph37A6iNfT376BqqBucr4vQDKyonBELo=' 'sha256-xHesDuQn6rUO4F8QT42Xf5nstii4sp1sgkn2Q6W9IEY='; style-src 'unsafe-inline'; img-src 'self' data: blob:; font-src data:; connect-src 'self'; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
 <title>えいご ABC</title>
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -530,6 +530,20 @@ function freeJudge(u,refs,done){const cand=[],U=unitsOf(refs),free=ks=>ks.every(
  cand.sort((x,y)=>x.d-y.d);return cand[0]||null}
 const doneAll=(refs,done)=>unitsOf(refs).keys.every(k=>done[k])
 
+/* 見ないで 書いた 字の さいごの たしかめ：画は 合っていても、字 ぜんたいが まちがえやすい ほかの字（n と h、a と d など）に
+   はっきり 近いときは、その字を かえす（まよう くらいの 字は 今までどおり 正解）。4本線の 高さで 見分けるので、たての 位置と 大きさは 少ししか よせない。
+   NEAR は「お手本どおりの ほかの字が、画だけの くらべかたでは 正解に なる」組。形が ほとんど 同じ I・l・i と、大きさだけの W・w は 入れない */
+const NEAR={K:'FR',N:'H',W:'H',R:'K',H:'N',F:'P',E:'R',V:'Uy',U:'V',d:'a',q:'a',x:'a',A:'d',a:'dq',t:'efo',z:'e',y:'g',n:'h',h:'n',v:'r',f:'t',c:'z'};
+const dots=ps=>[].concat(...ps.map(p=>resample(p,Math.max(3,Math.ceil(resample(p,2).len/3))).pts));
+function fitErr(U,k){const R=dots(refOf(k).map(r=>r.pts)),cl=(v,a)=>Math.max(-a,Math.min(a,v));
+ const box=P=>[0,1].map(t=>{const a=P.map(p=>p[t]),lo=Math.min(...a),hi=Math.max(...a);return [(lo+hi)/2,hi-lo]}),u=box(U),r=box(R);
+ const s=[1.25,1.1].map((m,t)=>u[t][1]>8?Math.max(1/m,Math.min(m,r[t][1]/u[t][1])):1),o=[14,6].map((m,t)=>cl(r[t][0]-u[t][0],m));
+ const V=U.map(p=>[0,1].map(t=>(p[t]-u[t][0])*s[t]+u[t][0]+o[t]));
+ const far=(A,B)=>{let t=0;for(const p of A){let m=1e9;for(const q of B)m=Math.min(m,(p[0]-q[0])**2+(p[1]-q[1])**2);t+=m*m}return t/A.length};
+ return ((far(V,R)+far(R,V))/2)**.25}
+function lookLike(strokes,k){if(!NEAR[k])return null;const U=dots(strokes);let lim=fitErr(U,k)*.8,hit=null;
+ for(const y of NEAR[k]){const e=fitErr(U,y);if(e<lim){lim=e;hit=y}}return hit}
+
 /* ---- 4本線の 字の 絵 ---- */
 function lines4(){return `<path d="M2 18h105M2 101h105" stroke="#c9dcf2" stroke-width=".9"/><path d="M2 46h105" stroke="#c9dcf2" stroke-width=".9" stroke-dasharray="3 3"/><path d="M2 74h105" stroke="#ff9e9e" stroke-width="1.1"/>`}
 function letterSvg(k,{upto,hiLast,size,cls}={}){const ss=D.L[k];const n=upto==null?ss.length:upto;
@@ -556,6 +570,8 @@ function makePad(host,{chars,guide,onChar,onDone}){
   p.getBoundingClientRect();p.style.transition=`stroke-dashoffset ${Math.max(.4,r.len/80)}s linear`;p.style.strokeDashoffset=0;clearTimeout(hint.t);hint.t=setTimeout(()=>{ht.innerHTML=''},2600)}
  const strokePath=(pts,col)=>{const path=document.createElementNS(NS,'path');path.setAttribute('d','M'+pts.map(p=>p[0].toFixed(1)+' '+p[1].toFixed(1)).join('L'));
   path.setAttribute('fill','none');path.setAttribute('stroke',col);path.setAttribute('stroke-width','5.4');path.setAttribute('stroke-linecap','round');path.setAttribute('stroke-linejoin','round');return path};
+ /* お手本を うすく 見せる */
+ const model=ms=>{ht.innerHTML=refs.map(r=>`<path d="${r.d}" fill="none" stroke="#ffc2d8" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>`).join('');clearTimeout(hint.t);hint.t=setTimeout(()=>{ht.innerHTML=''},ms)};
  function commit(pts){ink.appendChild(strokePath(pts,'#3a3040'));
   idx++;wrong=0;hinted=false;ht.innerHTML='';drawGuide();
   if(idx>=refs.length){busy=true;onChar&&onChar(ci,chars[ci]);
@@ -579,7 +595,7 @@ function makePad(host,{chars,guide,onChar,onDone}){
   m.keys.forEach(k=>done[k]=true);fdone.push(m.keys);
   const c=a=>a.reduce((s,q)=>[s[0]+q[0]/N,s[1]+q[1]/N],[0,0]),cu=c(u0.pts),cr=c(m.pts);offs.push([cu[0]-cr[0],cu[1]-cr[1]]);
   adj=[0,1].map(t=>Math.max(-12,Math.min(12,offs.reduce((s,o)=>s+o[t],0)/offs.length)));
-  ink.appendChild(strokePath(pts,'#3a3040'));wrong=0;hinted=false;ht.innerHTML='';
+  ink.appendChild(strokePath(pts,'#3a3040'));wrong=0;hinted=false;ht.innerHTML='';msg.style.opacity=0;
   fpts.push(pts);
   if(doneAll(refs,done)){
    const cor=fpts.map(q=>q.map(([x,y])=>[x-adj[0],y-adj[1]]));
@@ -587,6 +603,9 @@ function makePad(host,{chars,guide,onChar,onDone}){
     setTimeout(()=>{done={};fdone=[];fpts=[];adj=[0,0];offs=[];ink.innerHTML='';busy=false;hint()},1200);return}
    if(mirrored(fpts.map(q=>q.map(([x,y])=>[x-adj[0],y-adj[1]])),refs)){wrong++;miss++;kw('左右 反対に 書いた');busy=true;tell('左右が はんたいだよ。もう一回 書いてみよう','var(--ng)',true);
     setTimeout(()=>{done={};fdone=[];fpts=[];adj=[0,0];offs=[];ink.innerHTML='';busy=false;hint()},1200);return}
+   const lk=lookLike(fpts,chars[ci]);
+   if(lk){miss++;kw('ほかの 字の 形に なった');busy=true;tell(`「${lk}」に 見えるよ。もう いちど 書こう`,'var(--ng)',true);
+    setTimeout(()=>{done={};fdone=[];fpts=[];adj=[0,0];offs=[];ink.innerHTML='';busy=false;model(2600)},1500);return}
    busy=true;onChar&&onChar(ci,chars[ci]);
    nextIn(()=>{ci++;if(ci>=chars.length){onDone(miss);return}
     refs=refOf(chars[ci]);done={};fdone=[];fpts=[];idx=0;adj=[0,0];offs=[];ink.innerHTML='';busy=false},700)}}
@@ -617,7 +636,7 @@ function makePad(host,{chars,guide,onChar,onDone}){
  host.querySelector('[data-t="clear"]').onclick=()=>{if(busy)return;done={};fdone=[];fpts=[];bg.innerHTML='';badOn=false;ink.innerHTML='';idx=0;offs=[];adj=[0,0];wrong=0;hinted=false;msg.style.opacity=0;drawGuide()};
  host.querySelector('[data-t="hint"]').onclick=()=>{if(busy)return;if(!hinted&&!guide){miss++;hinted=true;kw('ヒントを 見た')}hint()};
  host.querySelector('[data-t="show"]').onclick=()=>{if(busy)return;if(!guide){miss++;kw('お手本を 見た')}
-  ht.innerHTML=refs.map(r=>`<path d="${r.d}" fill="none" stroke="#ffc2d8" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>`).join('');clearTimeout(hint.t);hint.t=setTimeout(()=>{ht.innerHTML=''},1800);tell('よく 見てね','var(--accd)')};
+  model(1800);tell('よく 見てね','var(--accd)')};
  drawGuide();
  return {get miss(){return miss}}}
 

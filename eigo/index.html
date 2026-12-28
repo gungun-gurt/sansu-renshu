@@ -2,7 +2,7 @@
 <html lang="ja">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-j2XhMrbKx7uph37A6iNfT376BqqBucr4vQDKyonBELo=' 'sha256-xHesDuQn6rUO4F8QT42Xf5nstii4sp1sgkn2Q6W9IEY='; style-src 'unsafe-inline'; img-src 'self' data: blob:; font-src data:; connect-src 'self'; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-ffQyIL9tAAy7hpvBBzkJSlEsuKfs6S0igGKoJfw0UKQ=' 'sha256-j2XhMrbKx7uph37A6iNfT376BqqBucr4vQDKyonBELo='; style-src 'unsafe-inline'; img-src 'self' data: blob:; font-src data:; connect-src 'self'; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
 <title>えいご ABC</title>
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -467,8 +467,13 @@ function advanceTheme(){const P=plan();if(P.t>=D.T.length-1)return null;
 const SAMP=document.createElementNS(NS,'svg');SAMP.setAttribute('style','position:absolute;width:0;height:0;overflow:hidden');
 const SPATH=document.createElementNS(NS,'path');SAMP.appendChild(SPATH);document.body.appendChild(SAMP);
 const N=24,RC={};
-function refOf(k){if(RC[k])return RC[k];
- return RC[k]=D.L[k].map(d=>{SPATH.setAttribute('d',d);const L=SPATH.getTotalLength(),a=[];
+/* 見ないで 書くとき、同じ 字でも 形に はばが ある 字の べつの お手本（M の まん中の 深さ・足の 広がり、W・w の まん中の 高さ）。
+   どれか 1つに 合えば よい。画の 数と 順は、もとの お手本と 同じに する */
+const mm=(a,b,m,s)=>[`M${a-s} 74 L${a} 18`,`M${a} 18 L54.5 ${m}`,`M54.5 ${m} L${b} 18`,`M${b} 18 L${b+s} 74`];
+const ALT={M:[mm(29,80,46,0),mm(29,80,36,0),mm(36,73,62,10),mm(36,73,46,10),mm(36,73,36,10),mm(24,85,50,12)],W:[['M22 18 L37 74 L54.5 44 L72 74 L87 18'],['M22 18 L37 74 L54.5 58 L72 74 L87 18']],w:[['M25 46 L38 74 L54.5 60 L71 74 L84 46']]};
+const formsOf=k=>[refOf(k)].concat((ALT[k]||[]).map((_,i)=>refOf(k+'~'+i)));
+function refOf(k){if(RC[k])return RC[k];const [c,v]=k.split('~');
+ return RC[k]=(v?ALT[c][v]:D.L[c]).map(d=>{SPATH.setAttribute('d',d);const L=SPATH.getTotalLength(),a=[];
   for(let i=0;i<N;i++){const p=SPATH.getPointAtLength(L*i/(N-1));a.push([p.x,p.y])}return {d,len:L,pts:a}})}
 function resample(pts,n){if(pts.length<2)pts=[pts[0],[pts[0][0]+.01,pts[0][1]]];
  const cum=[0];for(let i=1;i<pts.length;i++)cum.push(cum[i-1]+Math.hypot(pts[i][0]-pts[i-1][0],pts[i][1]-pts[i-1][1]));
@@ -522,18 +527,29 @@ function wholeOk(us,refs){const R=[].concat(...refs.map(r=>resample(r.pts,Math.m
  return nnMean(R,U)<8&&nnMean(U,R)<8&&nnQ(R,U)<13&&nnQ(U,R)<13&&tl>rl*.6&&tl<rl*1.7+20}
 /* 9わりの 点が この きょりより 近い（はしっこの 画が まるごと ない、を みつける） */
 function nnQ(P,Q){const a=P.map(p=>{let m=1e9;for(const q of Q){const d=(p[0]-q[0])**2+(p[1]-q[1])**2;if(d<m)m=d}return Math.sqrt(m)}).sort((x,y)=>x-y);return a[Math.floor(a.length*.9)]}
+/* 2画より 多く つなげて 書いた ときの お手本（M を「棒＋残り ぜんぶ」の 2画や 1画で、m を 1画で 書く など）。
+   画の おわりから つぎの 画の はじめまでが 近いか、いま 書いた 線の 上を もどれる ときだけ つなぐ。o は 画の 順、f は 書きじゅん・向きが お手本どおりか */
+const CC={};
+function chainsOf(refs){const id=refs.map(r=>r.d).join('|');if(CC[id])return CC[id];const out=[];
+ const joins=(path,q)=>{const e=path[path.length-1],g=Math.hypot(q[0]-e[0],q[1]-e[1]);if(g<12)return true;
+  return Array.from({length:9},(_,t)=>[e[0]+(q[0]-e[0])*t/8,e[1]+(q[1]-e[1])*t/8]).every(p=>path.some(z=>Math.hypot(z[0]-p[0],z[1]-p[1])<4))};
+ const go=(o,path,f)=>{if(o.length>1){const r=resample(path,N);out.push({o,f,r:{len:r.len,pts:r.pts}})}
+  refs.forEach((r,j)=>{if(o.includes(j))return;for(const rv of [0,1]){const q=rv?r.pts.slice().reverse():r.pts;if(!o.length||joins(path,q[0]))go(o.concat(j),path.concat(q),f&&!rv&&(!o.length||j===o[o.length-1]+1))}})};
+ go([],[],true);return CC[id]=out}
 function freeJudge(u,refs,done){const cand=[],U=unitsOf(refs),free=ks=>ks.every(k=>!done[k]);
  U.runs.forEach(x=>{if(!free(x.keys))return;for(const v of [u,revOf(u)]){const j=judge(v,x.r);if(j.ok)cand.push({keys:x.keys,pts:x.r.pts,d:j.d+(x.part?1:0)})}});
  const whole=refs.map((r,i)=>U.keys.filter(k=>k.split(':')[0]==i));
  refs.forEach((a,i)=>refs.forEach((b,k)=>{if(i===k||!free(whole[i])||!free(whole[k]))return;const r=joinRef(a,b);
   for(const v of [u,revOf(u)]){const j=judge(v,r);if(j.ok&&u.len>(a.len+b.len)*.6)cand.push({keys:whole[i].concat(whole[k]),pts:r.pts,d:j.d+3})}}));
+ chainsOf(refs).forEach(c=>{if(!c.o.every(i=>free(whole[i])))return;const j=judge(u,c.r);if(j.ok&&u.len>c.r.len*.6)cand.push({keys:[].concat(...c.o.map(i=>whole[i])),pts:c.r.pts,d:j.d+.5*c.o.length})});
  cand.sort((x,y)=>x.d-y.d);return cand[0]||null}
 const doneAll=(refs,done)=>unitsOf(refs).keys.every(k=>done[k])
 
 /* 見ないで 書いた 字の さいごの たしかめ：画は 合っていても、字 ぜんたいが まちがえやすい ほかの字（n と h、a と d など）に
    はっきり 近いときは、その字を かえす（まよう くらいの 字は 今までどおり 正解）。4本線の 高さで 見分けるので、たての 位置と 大きさは 少ししか よせない。
-   NEAR は「お手本どおりの ほかの字が、画だけの くらべかたでは 正解に なる」組。形が ほとんど 同じ I・l・i と、大きさだけの W・w は 入れない */
-const NEAR={K:'FR',N:'H',W:'H',R:'K',H:'N',F:'P',E:'R',V:'Uy',U:'V',d:'a',q:'a',x:'a',A:'d',a:'dq',t:'efo',z:'e',y:'g',n:'h',h:'n',v:'r',f:'t',c:'z'};
+   NEAR は「ほかの字が、画だけの くらべかたでは 正解に なる ことが ある」組（つなげ方・乱れを 総当たりで 調べた もの）。
+   形が ほとんど 同じ I・l・i と、大きさだけ ちがう W・w などは 入れない */
+const NEAR={A:'BKRabd',B:'Rb',D:'OPb',E:'R',F:'PRf',H:'KMN',I:'s',K:'AFRX',M:'HKNRm',N:'HMW',O:'U',R:'BK',T:'Y',U:'OV',V:'KUWYy',W:'HMUV',Y:'PTVv',a:'Adkoqsux',b:'ABhkp',c:'z',d:'Aa',e:'psz',f:'EFPTdt',h:'bkn',k:'Rbhq',m:'HM',n:'hopw',o:'abduvw',p:'ben',q:'Aag',r:'eptv',s:'ac',t:'efor',u:'ax',v:'UYaruwy',w:'Hmuv',x:'aehkty',y:'g',z:'etx'};
 const dots=ps=>[].concat(...ps.map(p=>resample(p,Math.max(3,Math.ceil(resample(p,2).len/3))).pts));
 function fitErr(U,k){const R=dots(refOf(k).map(r=>r.pts)),cl=(v,a)=>Math.max(-a,Math.min(a,v));
  const box=P=>[0,1].map(t=>{const a=P.map(p=>p[t]),lo=Math.min(...a),hi=Math.max(...a);return [(lo+hi)/2,hi-lo]}),u=box(U),r=box(R);
@@ -541,7 +557,7 @@ function fitErr(U,k){const R=dots(refOf(k).map(r=>r.pts)),cl=(v,a)=>Math.max(-a,
  const V=U.map(p=>[0,1].map(t=>(p[t]-u[t][0])*s[t]+u[t][0]+o[t]));
  const far=(A,B)=>{let t=0;for(const p of A){let m=1e9;for(const q of B)m=Math.min(m,(p[0]-q[0])**2+(p[1]-q[1])**2);t+=m*m}return t/A.length};
  return ((far(V,R)+far(R,V))/2)**.25}
-function lookLike(strokes,k){if(!NEAR[k])return null;const U=dots(strokes);let lim=fitErr(U,k)*.8,hit=null;
+function lookLike(strokes,k){if(!NEAR[k])return null;const U=dots(strokes);let lim=Math.min(...formsOf(k).map((_,i)=>fitErr(U,i?k+'~'+(i-1):k)))*.8,hit=null;
  for(const y of NEAR[k]){const e=fitErr(U,y);if(e<lim){lim=e;hit=y}}return hit}
 
 /* ---- 4本線の 字の 絵 ---- */
@@ -556,7 +572,7 @@ function animSvg(k,size){const ss=D.L[k];let t=0;
 function padSize(host){const W=innerWidth,H=innerHeight,land=W>H&&W>=900,top=host.getBoundingClientRect().top+(window.scrollY||0);
  return Math.round(Math.max(260,Math.min(land?W*.5:W-40,H-top-92,560)))}
 function makePad(host,{chars,guide,onChar,onDone}){
- const size=padSize(host);let ci=0,idx=0,wrong=0,miss=0,hinted=false,cur=null,penSeen=false,busy=false,adj=[0,0],offs=[],badOn=false;
+ const size=padSize(host);let ci=0,idx=0,wrong=0,miss=0,hinted=false,cur=null,penSeen=false,busy=false,adj=[0,0],offs=[],badOn=false,gn=[],ng=0;
  host.innerHTML=`<div class="pad" style="--ps:${size}px"><svg viewBox="0 0 109 109">${lines4()}<g class="gd"></g><g class="ink"></g><g class="bad"></g><g class="ht"></g></svg><canvas></canvas><div class="msg"></div></div>
  <div class="tools"><button data-t="undo">1画 けす</button><button data-t="clear">ぜんぶ けす</button><button data-t="hint">ヒント</button><button data-t="show">お手本</button></div>`;
  const pad=host.querySelector('.pad'),cv=pad.querySelector('canvas'),ctx=cv.getContext('2d'),gd=pad.querySelector('.gd'),ink=pad.querySelector('.ink'),ht=pad.querySelector('.ht'),bg=pad.querySelector('.bad'),msg=pad.querySelector('.msg');
@@ -572,25 +588,29 @@ function makePad(host,{chars,guide,onChar,onDone}){
   path.setAttribute('fill','none');path.setAttribute('stroke',col);path.setAttribute('stroke-width','5.4');path.setAttribute('stroke-linecap','round');path.setAttribute('stroke-linejoin','round');return path};
  /* お手本を うすく 見せる */
  const model=ms=>{ht.innerHTML=refs.map(r=>`<path d="${r.d}" fill="none" stroke="#ffc2d8" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>`).join('');clearTimeout(hint.t);hint.t=setTimeout(()=>{ht.innerHTML=''},ms)};
- function commit(pts){ink.appendChild(strokePath(pts,'#3a3040'));
-  idx++;wrong=0;hinted=false;ht.innerHTML='';drawGuide();
+ function nextChar(){ci++;if(ci>=chars.length){onDone(miss);return}
+  refs=refOf(chars[ci]);done={};fdone=[];fpts=[];idx=0;gn=[];ng=0;adj=[0,0];offs=[];ink.innerHTML='';busy=false;drawGuide()}
+ /* 同じ 字で なんども ×に なったら（字 ぜんたいで 3回、画も 合わせて 6回）、お手本を 見せて つぎへ すすむ。まちがいとして 数えて あるので、あとで ふくしゅうに 出る。
+    判定が 合わない ときに、れんしゅうが おわらず ゲームも できなく なるのを ふせぐ */
+ function skip(n){ng+=n;if(ng<6)return false;busy=true;badOn=false;bg.innerHTML='';ink.innerHTML='';tell('よく がんばったね。つぎへ いこう','var(--accd)',true);model(1700);onChar&&onChar(ci,chars[ci]);nextIn(nextChar,1800);return true}
+ function commit(pts,n){ink.appendChild(strokePath(pts,'#3a3040'));gn.push(n);
+  idx+=n;wrong=0;hinted=false;ht.innerHTML='';drawGuide();
   if(idx>=refs.length){busy=true;onChar&&onChar(ci,chars[ci]);
-   nextIn(()=>{ci++;if(ci>=chars.length){onDone(miss);return}
-    refs=refOf(chars[ci]);idx=0;adj=[0,0];offs=[];ink.innerHTML='';busy=false;drawGuide()},700)}}
+   nextIn(nextChar,700)}}
  /* まちがえた画は 赤で のこす。「1画 けす」で けすまで つぎは 書けない */
- function bad(pts,t){wrong++;if(!guide){miss++;kw('画を まちがえた');if(!KS.includes(idx+1))KS.push(idx+1)}badOn=true;bg.appendChild(strokePath(pts,'#ff6b6b'));
+ function bad(pts,t){wrong++;if(!guide){miss++;kw('画を まちがえた');if(!KS.includes(idx+1))KS.push(idx+1)}if(skip(1))return;badOn=true;bg.appendChild(strokePath(pts,'#ff6b6b'));
   tell(t+'。「1画 けす」で けしてね','var(--ng)',true);
   if(wrong>=2)hint()}
  function undo(){if(busy)return;
   if(!guide&&!badOn){if(fdone.length){fdone.pop().forEach(k=>done[k]=false);fpts.pop();ink.lastChild&&ink.removeChild(ink.lastChild);offs.pop();adj=offs.length?[0,1].map(t=>Math.max(-12,Math.min(12,offs.reduce((m,o)=>m+o[t],0)/offs.length))):[0,0];wrong=0;hinted=false}return}
   if(badOn){bg.innerHTML='';badOn=false;msg.style.opacity=0;return}
-  if(idx>0){ink.lastChild&&ink.removeChild(ink.lastChild);idx--;offs.pop();
+  if(idx>0){ink.lastChild&&ink.removeChild(ink.lastChild);idx-=gn.pop()||1;offs.pop();
    adj=offs.length?[0,1].map(t=>Math.max(-12,Math.min(12,offs.reduce((m,o)=>m+o[t],0)/offs.length))):[0,0];wrong=0;hinted=false;drawGuide()}}
  /* 見ないで 書くとき：書いた 画が お手本の どれかの 画（順番・向きは 自由）に 合えば OK */
  let done={},fdone=[],fpts=[];
  function freeUp(pts){ctx.clearRect(0,0,size,size);
   const u0=resample(pts,N),u={len:u0.len,pts:u0.pts.map(([x,y])=>[x-adj[0],y-adj[1]])};
-  const m=freeJudge(u,refs,done);
+  const F=formsOf(chars[ci]),m=F.map(f=>freeJudge(u,f,done)).filter(Boolean).sort((a,b)=>a.d-b.d)[0];
   if(!m){bad(pts,'その 画は ちがうよ');return}
   m.keys.forEach(k=>done[k]=true);fdone.push(m.keys);
   const c=a=>a.reduce((s,q)=>[s[0]+q[0]/N,s[1]+q[1]/N],[0,0]),cu=c(u0.pts),cr=c(m.pts);offs.push([cu[0]-cr[0],cu[1]-cr[1]]);
@@ -599,16 +619,15 @@ function makePad(host,{chars,guide,onChar,onDone}){
   fpts.push(pts);
   if(doneAll(refs,done)){
    const cor=fpts.map(q=>q.map(([x,y])=>[x-adj[0],y-adj[1]]));
-   if(!wholeOk(cor,refs)){wrong++;miss++;kw('形が ちがった');busy=true;tell('かたちが ちがうよ。もう一回 書いてみよう','var(--ng)',true);
+   if(!F.some(f=>wholeOk(cor,f))){wrong++;miss++;kw('形が ちがった');if(skip(2))return;busy=true;tell('かたちが ちがうよ。もう一回 書いてみよう','var(--ng)',true);
     setTimeout(()=>{done={};fdone=[];fpts=[];adj=[0,0];offs=[];ink.innerHTML='';busy=false;hint()},1200);return}
-   if(mirrored(fpts.map(q=>q.map(([x,y])=>[x-adj[0],y-adj[1]])),refs)){wrong++;miss++;kw('左右 反対に 書いた');busy=true;tell('左右が はんたいだよ。もう一回 書いてみよう','var(--ng)',true);
+   if(mirrored(fpts.map(q=>q.map(([x,y])=>[x-adj[0],y-adj[1]])),refs)){wrong++;miss++;kw('左右 反対に 書いた');if(skip(2))return;busy=true;tell('左右が はんたいだよ。もう一回 書いてみよう','var(--ng)',true);
     setTimeout(()=>{done={};fdone=[];fpts=[];adj=[0,0];offs=[];ink.innerHTML='';busy=false;hint()},1200);return}
    const lk=lookLike(fpts,chars[ci]);
-   if(lk){miss++;kw('ほかの 字の 形に なった');busy=true;tell(`「${lk}」に 見えるよ。もう いちど 書こう`,'var(--ng)',true);
+   if(lk){miss++;kw('ほかの 字の 形に なった');if(skip(2))return;busy=true;tell(`「${lk}」に 見えるよ。もう いちど 書こう`,'var(--ng)',true);
     setTimeout(()=>{done={};fdone=[];fpts=[];adj=[0,0];offs=[];ink.innerHTML='';busy=false;model(2600)},1500);return}
    busy=true;onChar&&onChar(ci,chars[ci]);
-   nextIn(()=>{ci++;if(ci>=chars.length){onDone(miss);return}
-    refs=refOf(chars[ci]);done={};fdone=[];fpts=[];idx=0;adj=[0,0];offs=[];ink.innerHTML='';busy=false},700)}}
+   nextIn(nextChar,700)}}
  /* ヒント：まだ 書いていない 画を 1つ 見せる */
  const nextIdx=()=>guide?idx:refs.findIndex((_,i)=>unitsOf(refs).keys.some(k=>k.split(':')[0]==i&&!done[k]));
  const pt=e=>{const r=cv.getBoundingClientRect();return [(e.clientX-r.left)/r.width*109,(e.clientY-r.top)/r.height*109]};
@@ -623,17 +642,20 @@ function makePad(host,{chars,guide,onChar,onDone}){
   if(!guide){freeUp(pts);return}
   const r=refs[idx];if(!r){live();return}
   const u0=resample(pts,N),u={len:u0.len,pts:u0.pts.map(([x,y])=>[x-adj[0],y-adj[1]])};
-  const j=judge(u,r);
+  /* なぞる ときも、つづきの 画を お手本の 順に つなげて 書いて よい。M・N は 棒を 上から 書いても 下から 書いても よい */
+  const both='MN'.includes(chars[ci]),cs=[{n:1,r}];if(both)cs.push({n:1,r:revOf(r)});
+  chainsOf(refs).forEach(c=>{if((c.f||both)&&c.o.every((_,t)=>c.o.includes(idx+t)))cs.push({n:c.o.length,r:c.r})});
+  const best=cs.map(c=>({...c,j:judge(u,c.r)})).filter(c=>c.j.ok&&(c.n===1||u.len>c.r.len*.6)).sort((a,b)=>a.j.d-b.j.d)[0];
   const other=refs.slice(idx+1).map(rr=>judge(u,rr)).filter(o=>o.ok);
-  if(j.ok&&!other.some(o=>o.d<j.d)){ctx.clearRect(0,0,size,size);
-   const c=a=>a.reduce((m,q)=>[m[0]+q[0]/N,m[1]+q[1]/N],[0,0]),cu=c(u0.pts),cr=c(r.pts);offs.push([cu[0]-cr[0],cu[1]-cr[1]]);
-   adj=[0,1].map(t=>Math.max(-12,Math.min(12,offs.reduce((m,o)=>m+o[t],0)/offs.length)));commit(pts);return}
+  if(best&&!other.some(o=>o.d<best.j.d)){ctx.clearRect(0,0,size,size);
+   const c=a=>a.reduce((m,q)=>[m[0]+q[0]/N,m[1]+q[1]/N],[0,0]),cu=c(u0.pts),cr=c(best.r.pts);offs.push([cu[0]-cr[0],cu[1]-cr[1]]);
+   adj=[0,1].map(t=>Math.max(-12,Math.min(12,offs.reduce((m,o)=>m+o[t],0)/offs.length)));commit(pts,best.n);return}
   ctx.clearRect(0,0,size,size);
   bad(pts,other.length>0?'書きじゅんが ちがうよ':'その 画は ちがうよ')};
  cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',e=>{if(cur&&e.pointerId===cur.id){cur=null;live()}});
  pad.addEventListener('touchmove',e=>e.preventDefault(),{passive:false});
  host.querySelector('[data-t="undo"]').onclick=undo;
- host.querySelector('[data-t="clear"]').onclick=()=>{if(busy)return;done={};fdone=[];fpts=[];bg.innerHTML='';badOn=false;ink.innerHTML='';idx=0;offs=[];adj=[0,0];wrong=0;hinted=false;msg.style.opacity=0;drawGuide()};
+ host.querySelector('[data-t="clear"]').onclick=()=>{if(busy)return;done={};fdone=[];fpts=[];bg.innerHTML='';badOn=false;ink.innerHTML='';idx=0;gn=[];offs=[];adj=[0,0];wrong=0;hinted=false;msg.style.opacity=0;drawGuide()};
  host.querySelector('[data-t="hint"]').onclick=()=>{if(busy)return;if(!hinted&&!guide){miss++;hinted=true;kw('ヒントを 見た')}hint()};
  host.querySelector('[data-t="show"]').onclick=()=>{if(busy)return;if(!guide){miss++;kw('お手本を 見た')}
   model(1800);tell('よく 見てね','var(--accd)')};
